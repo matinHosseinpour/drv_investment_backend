@@ -36,3 +36,11 @@ test('fixed-origin jobs validate dates, keep result/point/export ownership and o
  const full=JSON.parse(readFileSync(models.owned(created.id,owner.id).result_path,'utf8'));assert.ok(full.modelSpecifications.every(m=>m.coef===undefined&&m.intercept===undefined));assert.equal(full.v20Inputs,undefined);assert.equal(full.shanghaiPremium,undefined);
  let csvText='';const response={type(){return this;},attachment(){return this;},send(text){csvText=text;return this;}};models.download(created.id,owner.id,'csv',response);assert.ok(csvText.includes('training_cutoff')&&csvText.includes('V20_price')&&csvText.includes('2024-02-01'));
 });
+
+
+test('Treasury overlays use the report snapshot and leave fitted forecasts and frozen backtests unchanged',()=>{
+ const snapshot=models.current(),raw=JSON.parse(readFileSync(snapshot.default_path,'utf8')),report=models.reportFor(snapshot.default_path,snapshot.id),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8'));
+ assert.equal(report.treasuryYields.snapshotId,snapshot.id);assert.deepEqual(report.records,raw.records);assert.deepEqual(report.models,raw.models);
+ for(const series of report.treasuryYields.series){const expected=dataset.series[series.id].filter(([day,value])=>day>=raw.settings.start&&day<=raw.settings.end&&day<=dataset.asOfDate&&typeof value==='number'&&Number.isFinite(value));assert.equal(series.observations,expected.length);assert.deepEqual(series.points.filter(([,value])=>value!==null),expected);}
+ const frozen=path.join(dir,'frozen-overlay-test.json');writeFileSync(frozen,JSON.stringify({schemaVersion:'gold_fixed_origin_five_month_backtest_1',settings:{start:'2024-01-01',end:'2024-06-01'},records:[]}));assert.equal(models.reportFor(frozen,snapshot.id).treasuryYields,undefined);
+});

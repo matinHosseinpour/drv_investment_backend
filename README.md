@@ -189,3 +189,7 @@ A requested date without joint gold/2Y/10Y observations falls back to the last j
 Only after all forecasts and their fingerprint are frozen does the engine attach exact observed gold closes for comparison. Missing/weekend/provisional/future actuals are not fabricated or scored. The daily path is one correlated historical experiment, not many independent success trials. MAPE and a constant-origin-price baseline describe its errors. Current revised source archives and post-hoc model/threshold selection still limit point-in-time validity; the UI and exports disclose this.
 
 `test/fixed-origin.test.mjs` mutates every post-origin market series, unreleased reports and document coefficients, and requires identical predictions/fits/fingerprint while comparison errors change. The API tests cover private jobs, details and exports; browser tests cover the added sidebar/mobile view and fixed-path chart.
+
+## Treasury chart context
+
+Main forecast reports and authenticated JSON/CSV downloads include observed DGS2 and DGS10 yields from the report's own immutable data snapshot. They are annual percentage values, not fractional rates. Missing publication days are explicit nulls; no future projection or forward fill is added. This display context never changes model inputs, fitted coefficients, metrics, or fixed-origin backtests. Existing cached default reports are enriched when read, so this additive field needs no recalculation or migration.
