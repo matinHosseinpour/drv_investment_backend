@@ -1,8 +1,8 @@
 # Chart on Pole (Iran)
 
-Pole is the intended host. The last SSH attempt timed out **before authentication**.
-Mirror support does not fix that network issue. Nothing in this document claims
-that a mirror is reachable from Pole, an image was pulled there, or Chart is live.
+Pole is the intended host. Start from an authenticated saved Termius session.
+Mirror support does not fix SSH transport failures. This procedure alone is not
+evidence that a pull, build, deployment or live verification has succeeded.
 
 ## Trust and credentials
 
@@ -43,7 +43,8 @@ not overwrite `/etc/docker/daemon.json`, restart Docker, or affect other sites.
 ```sh
 # In the backend checkout, with the frontend checked out beside it as ../front:
 cp deploy/iran.env.example deploy/iran.env
-python3 tools/verify-pole-mirrors.py --env-file deploy/iran.env
+# Save the verified architecture-specific digest after all checks pass:
+python3 tools/verify-pole-mirrors.py --env-file deploy/iran.env --write-platform-env
 # Add --edge only if the optional container Nginx/Certbot setup will be used.
 ```
 
@@ -54,6 +55,13 @@ Python artifacts against committed hashes. Each stage fails closed. It does not
 alter running applications or deploy Chart. Python 3/pip and Docker must already
 be installed through trusted OS/vendor sources. `--packages-only` explicitly
 skips Docker/APT verification and **is not a full preflight**.
+
+A platform is accepted only when its manifest belongs to the exact upstream-pinned
+image index. This handles mirrors that cannot serve all OCI attestation manifests;
+it does not disable any signature policy or replace a pin with an unverified tag.
+Docker Buildx is required. The slim-image APT bootstrap uses Node's embedded Mozilla
+CA roots until the signed OS CA package is installed, and treats every failed index
+download as an error. Existing OS CA bundles and Debian Signed-By keys are preserved.
 
 A successful check on a workstation is not evidence about reachability from Pole.
 If a mirror fails, use a reachable HTTPS official source or another explicitly
