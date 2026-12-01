@@ -122,7 +122,11 @@ sudo ln -s /etc/nginx/sites-available/gold.darvishipioneers.com /etc/nginx/sites
 sudo nginx -t
 sudo systemctl reload nginx
 # After DNS and inbound ports are ready:
-sudo certbot --nginx --redirect -d gold.darvishipioneers.com
+sudo mkdir -p /var/www/certbot
+sudo certbot certonly --webroot -w /var/www/certbot -d gold.darvishipioneers.com
+sudo cp deploy/nginx/host-gold-https.conf /etc/nginx/sites-available/gold.darvishipioneers.com
+sudo nginx -t
+sudo systemctl reload nginx
 ```
 
 Production login requires HTTPS; the initial HTTP config is for certificate
@@ -170,3 +174,7 @@ collisions get numeric suffixes. Email becomes nullable. The generated-admin
 operator command backs up an existing legacy database before migration. Runtime
 accounts and the local credentials file are excluded from Git and images; run
 account provisioning on each actual deployment separately.
+
+For **Pole in Iran**, see [the verified-mirror and deployment procedure](deploy/POLE.md).
+The opt-in mirror profile preserves TLS, APT signatures and package hashes. Local
+credentials, including the weak development password, are never production inputs.

@@ -1,0 +1,23 @@
+{
+  "recordedAtUTC": "2026-12-01T08:56:46.519331+00:00",
+  "images": {
+    "node": {
+      "repository": "library/node",
+      "tag": "24-bookworm-slim",
+      "digest": "sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+      "source": "https://hub.docker.com/v2/repositories/library/node/tags/24-bookworm-slim"
+    },
+    "nginx": {
+      "repository": "library/nginx",
+      "tag": "1.28-alpine",
+      "digest": "sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236",
+      "source": "https://hub.docker.com/v2/repositories/library/nginx/tags/1.28-alpine"
+    },
+    "certbot": {
+      "repository": "certbot/certbot",
+      "tag": "latest",
+      "digest": "sha256:c5698da859429ccee0fcc299a8000368198222d1f9e789ab6e388b491e8ce06d",
+      "source": "https://hub.docker.com/v2/repositories/certbot/certbot/tags/latest"
+    }
+  }
+}

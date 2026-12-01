@@ -2,6 +2,13 @@ services:
   backend:
     build:
       context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        DEBIAN_MIRROR: ${DEBIAN_MIRROR:-https://deb.debian.org/debian}
+        DEBIAN_SECURITY_MIRROR: ${DEBIAN_SECURITY_MIRROR:-https://deb.debian.org/debian-security}
+        PYPI_INDEX_URL: ${PYPI_INDEX_URL:-https://pypi.org/simple}
+        SOURCE_COMMIT: ${BACKEND_COMMIT:-unknown}
     environment:
       APP_ORIGIN: https://${DOMAIN:-gold.darvishipioneers.com}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:?Run npm run init first}
@@ -10,6 +17,8 @@ services:
       TRUST_PROXY: "true"
     volumes:
       - gold-data:/app/storage
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
     expose: ["3401"]
     restart: unless-stopped
     healthcheck:
@@ -21,14 +30,20 @@ services:
   front:
     build:
       context: ../front
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        SOURCE_COMMIT: ${FRONTEND_COMMIT:-unknown}
     depends_on:
       backend:
         condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
     expose: ["3000"]
     ports: ["127.0.0.1:${FRONT_PORT:-3100}:3000"]
     restart: unless-stopped
   nginx:
-    image: nginx:1.28-alpine
+    image: ${NGINX_IMAGE:-nginx:1.28-alpine}
     profiles: ["edge"]
     depends_on: [front]
     ports: ["80:80", "443:443"]
@@ -40,13 +55,13 @@ services:
     command: ["sh", "/reload.sh"]
     restart: unless-stopped
   certbot:
-    image: certbot/certbot:latest
+    image: ${CERTBOT_IMAGE:-certbot/certbot:latest}
     profiles: ["certificate"]
     volumes:
       - certificates:/etc/letsencrypt
       - challenges:/var/www/certbot
   certificate-renewal:
-    image: certbot/certbot:latest
+    image: ${CERTBOT_IMAGE:-certbot/certbot:latest}
     profiles: ["tls"]
     volumes:
       - certificates:/etc/letsencrypt

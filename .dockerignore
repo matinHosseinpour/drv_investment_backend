@@ -9,3 +9,25 @@ storage
 artifacts
 **/__pycache__
 *.log
+
+# No development identity, auth configuration or key material in build contexts.
+*.sqlite*
+*.sqlite3
+*.db
+*-credentials.txt
+.vault/
+.ssh/
+.npmrc
+.pypirc
+.netrc
+pip.conf
+*.key
+*.pem
+id_rsa
+id_ed25519
+**/.env
+**/.env.*
+**/*.sqlite*
+**/*-credentials.txt
+**/.vault
+**/.ssh

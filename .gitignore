@@ -12,3 +12,21 @@ __pycache__/
 *.tsbuildinfo
 .DS_Store
 *.log
+deploy/iran.env
+deploy/release.env
+
+# Local secrets and runtime databases must never become source artifacts.
+*.sqlite*
+*.sqlite3
+*.db
+*-credentials.txt
+.vault/
+.ssh/
+.npmrc
+.pypirc
+.netrc
+pip.conf
+*.key
+*.pem
+id_rsa
+id_ed25519
