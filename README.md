@@ -178,3 +178,14 @@ account provisioning on each actual deployment separately.
 For **Pole in Iran**, see [the verified-mirror and deployment procedure](deploy/POLE.md).
 The opt-in mirror profile preserves TLS, APT signatures and package hashes. Local
 credentials, including the weak development password, are never production inputs.
+
+
+## Fixed-origin five-month backtest
+
+`POST /api/models/jobs/backtest` accepts `{ "originDate": "2024-02-01", "excludeFlagged": false }` under the existing session guard and job ownership rules. The result uses schema `gold_fixed_origin_five_month_backtest_1`. Progress, cancellation, point details and JSON/CSV downloads use the normal job endpoints.
+
+A requested date without joint gold/2Y/10Y observations falls back to the last joint date, at most seven days earlier. The window ends five calendar months after that effective origin. The engine truncates dated market observations before constructing features, additionally filters COT/CPI by their release dates, and fits one direct Ridge model per exact daily horizon and registered feature structure. All training labels mature by the fixed origin. There are no reference coefficients, generated training labels, recursive future-feature scenarios, return interpolation or later refits. Calendar exposures use known festival/January dates for each horizon.
+
+Only after all forecasts and their fingerprint are frozen does the engine attach exact observed gold closes for comparison. Missing/weekend/provisional/future actuals are not fabricated or scored. The daily path is one correlated historical experiment, not many independent success trials. MAPE and a constant-origin-price baseline describe its errors. Current revised source archives and post-hoc model/threshold selection still limit point-in-time validity; the UI and exports disclose this.
+
+`test/fixed-origin.test.mjs` mutates every post-origin market series, unreleased reports and document coefficients, and requires identical predictions/fits/fingerprint while comparison errors change. The API tests cover private jobs, details and exports; browser tests cover the added sidebar/mobile view and fixed-path chart.
