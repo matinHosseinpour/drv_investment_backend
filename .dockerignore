@@ -1,0 +1,11 @@
+.git
+node_modules
+.next*
+dist
+storage
+.venv
+.env
+.env.*
+artifacts
+**/__pycache__
+*.log

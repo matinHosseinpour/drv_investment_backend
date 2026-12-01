@@ -1,0 +1,59 @@
+services:
+  backend:
+    build:
+      context: .
+    environment:
+      APP_ORIGIN: https://${DOMAIN:-gold.darvishipioneers.com}
+      BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:?Run npm run init first}
+      COOKIE_SECURE: "true"
+      AUTO_REFRESH: "true"
+      TRUST_PROXY: "true"
+    volumes:
+      - gold-data:/app/storage
+    expose: ["3401"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3401/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+  front:
+    build:
+      context: ../front
+    depends_on:
+      backend:
+        condition: service_healthy
+    expose: ["3000"]
+    ports: ["127.0.0.1:${FRONT_PORT:-3100}:3000"]
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.28-alpine
+    profiles: ["edge"]
+    depends_on: [front]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ${NGINX_CONFIG:-./deploy/nginx/http.conf}:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/reload.sh:/reload.sh:ro
+      - certificates:/etc/letsencrypt:ro
+      - challenges:/var/www/certbot:ro
+    command: ["sh", "/reload.sh"]
+    restart: unless-stopped
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["certificate"]
+    volumes:
+      - certificates:/etc/letsencrypt
+      - challenges:/var/www/certbot
+  certificate-renewal:
+    image: certbot/certbot:latest
+    profiles: ["tls"]
+    volumes:
+      - certificates:/etc/letsencrypt
+      - challenges:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 43200 & wait $$!; done"]
+    restart: unless-stopped
+volumes:
+  gold-data:
+  certificates:
+  challenges:

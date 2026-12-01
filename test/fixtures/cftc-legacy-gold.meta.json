@@ -1,0 +1,7 @@
+{
+  "source": "https://www.cftc.gov/dea/newcot/deafut.txt",
+  "report": "Legacy Futures Only",
+  "contract": "088691",
+  "reportDate": "2026-11-24",
+  "note": "One actual published gold row, kept as a parser fixture; never injected as live data."
+}

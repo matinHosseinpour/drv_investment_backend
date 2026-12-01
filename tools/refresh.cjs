@@ -1,0 +1,4 @@
+/* Explicit local operator command; no HTTP credential in argv or output. */
+process.env.AUTO_REFRESH='false';
+const {Db}=require('../dist/db.js');const {ModelsService}=require('../dist/models.js');const {RefreshService,SourceCollector}=require('../dist/refresh.js');
+(async()=>{const db=new Db(),models=new ModelsService(db),collector=new SourceCollector(),service=new RefreshService(db,models,collector);try{if(!models.current())await models.onModuleInit();const result=await service.run();console.log(JSON.stringify({status:result.status,successfulSources:result.result?.successfulSources,totalSources:result.result?.totalSources,nextAt:result.nextAt}));if(result.status==='failed')process.exitCode=1;}finally{await service.onModuleDestroy();db.onApplicationShutdown();}})().catch(()=>{console.error('Refresh did not complete; the last published snapshot is preserved.');process.exitCode=1;});

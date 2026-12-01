@@ -1,0 +1,14 @@
+node_modules/
+.next*/
+dist/
+storage/
+.venv/
+.env
+.env.*
+!.env.example
+artifacts/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+.DS_Store
+*.log

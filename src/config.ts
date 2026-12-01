@@ -1,0 +1,12 @@
+import path from 'node:path';
+import {existsSync} from 'node:fs';
+import dotenv from 'dotenv';
+export const backendRoot=path.resolve(__dirname,'..');
+dotenv.config({path:path.join(backendRoot,'.env'),quiet:true});
+export const storage=path.resolve(process.env.STORAGE_DIR||path.join(backendRoot,'storage'));
+export const origin=process.env.APP_ORIGIN||'http://localhost:3000';
+export const secureCookie=process.env.COOKIE_SECURE==='true'||(process.env.NODE_ENV==='production'&&process.env.COOKIE_SECURE!=='false');
+export const cookieName=secureCookie?'__Host-gold_session':'gold_session';
+export const bootstrapToken=process.env.BOOTSTRAP_TOKEN||'';
+export const python=process.env.PYTHON_BIN||(existsSync(path.join(backendRoot,'.venv/bin/python'))?path.join(backendRoot,'.venv/bin/python'):'python3');
+export const refreshMs=12*60*60*1000;
