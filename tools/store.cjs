@@ -1,8 +1,8 @@
 const Database=require('better-sqlite3');
 const {mkdirSync}=require('node:fs');const path=require('node:path');const crypto=require('node:crypto');
 function openStore(directory){mkdirSync(directory,{recursive:true,mode:0o700});const db=new Database(path.join(directory,'gold.sqlite'));db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');db.exec(`
-CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,name TEXT NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','user')),created_at TEXT NOT NULL,disabled INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT NOT NULL COLLATE NOCASE UNIQUE,email TEXT UNIQUE,name TEXT NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','user')),created_at TEXT NOT NULL,disabled INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at TEXT NOT NULL,id TEXT UNIQUE,created_at TEXT,last_seen_at TEXT,device TEXT,television_until TEXT);
 CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY,expires_at TEXT NOT NULL,used INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY,count INTEGER NOT NULL,until_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -10,7 +10,27 @@ CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY,dataset_path TEXT NOT N
 CREATE TABLE IF NOT EXISTS refreshes(id TEXT PRIMARY KEY,started_at TEXT NOT NULL,finished_at TEXT,status TEXT NOT NULL,next_at TEXT NOT NULL,result TEXT);
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),snapshot_id TEXT NOT NULL,type TEXT NOT NULL,status TEXT NOT NULL,progress TEXT,result_path TEXT,error TEXT,created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS leases(key TEXT PRIMARY KEY,owner TEXT NOT NULL,expires INTEGER NOT NULL);
-`);return db;}
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,actor_id TEXT,target_id TEXT,action TEXT NOT NULL,created_at TEXT NOT NULL,details TEXT NOT NULL);
+`);
+// Rebuild the legacy email-only table without changing user IDs or password hashes.
+const columns=db.prepare('PRAGMA table_info(users)').all();
+if(!columns.some(c=>c.name==='username')||columns.find(c=>c.name==='email').notnull){
+ db.pragma('foreign_keys = OFF');
+ try{db.transaction(()=>{
+  const users=db.prepare('SELECT * FROM users ORDER BY created_at,id').all(),used=new Set();
+  db.exec('CREATE TABLE users_migrated(id TEXT PRIMARY KEY,username TEXT NOT NULL COLLATE NOCASE UNIQUE,email TEXT UNIQUE,name TEXT NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN (\'admin\',\'user\')),created_at TEXT NOT NULL,disabled INTEGER NOT NULL DEFAULT 0)');
+  const insert=db.prepare('INSERT INTO users_migrated VALUES(?,?,?,?,?,?,?,?)');
+  for(const u of users){const stem=(u.username||u.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,30)||'user';let username=stem.length>=3?stem:'user_'+stem,n=1;while(used.has(username))username=stem+'_'+(++n);used.add(username);insert.run(u.id,username,u.email||null,u.name,u.password,u.role,u.created_at,u.disabled);}
+  db.exec('DROP TABLE users; ALTER TABLE users_migrated RENAME TO users');
+  if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('User migration integrity failed');
+ })();}finally{db.pragma('foreign_keys = ON');}
+}
+const sessionColumns=new Set(db.prepare('PRAGMA table_info(sessions)').all().map(c=>c.name));
+for(const column of ['id','created_at','last_seen_at','device','television_until'])if(!sessionColumns.has(column))db.exec('ALTER TABLE sessions ADD COLUMN '+column+' TEXT');
+const updateId=db.prepare('UPDATE sessions SET id=? WHERE hash=?');
+for(const row of db.prepare('SELECT hash FROM sessions WHERE id IS NULL').all())updateId.run(crypto.randomUUID(),row.hash);
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS sessions_id ON sessions(id); CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id); PRAGMA user_version = 2');
+return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}
 function verifyPassword(password,encoded){try{const [method,cost,salt,expected]=encoded.split('$');if(method!=='scrypt'||cost!=='32768')return false;const b=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}),a=Buffer.from(expected,'hex');return a.length===b.length&&crypto.timingSafeEqual(a,b);}catch{return false;}}

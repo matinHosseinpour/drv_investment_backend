@@ -22,8 +22,8 @@ npm start
 ```
 
 `init` creates private mode-0600 `.env` configuration without printing its random
-bootstrap token. `setup` prompts for administrator name/email and a hidden
-password; it never passes passwords in arguments. No default account exists.
+bootstrap token. `setup` prompts for administrator name/username, an optional email and a hidden
+password; it never passes passwords in arguments. No shared default password exists. Login uses a case-insensitive username; email is optional. `npm run setup:generated` explicitly creates an `admin` account and saves a random password to `storage/admin-initial-credentials.txt` with mode 0600. It refuses to overwrite accounts or credential files. `ADMIN_USERNAME`, `ADMIN_NAME` and optional `ADMIN_EMAIL` customize the profile without passing a password in arguments.
 The server binds to 127.0.0.1:3401 locally. Start the
 [Next frontend](https://github.com/matinHosseinpour/drv_investment_front) on
 http://localhost:3000; its origin must match `APP_ORIGIN` exactly.
@@ -143,3 +143,30 @@ every six hours. It must not compete with an existing host Nginx.
 Git publication, local tests and Compose validation do not prove deployment.
 Docker image builds, Nginx runtime and live HTTPS are verified on the deployment
 host in the later server task, as requested by the owner.
+
+## Television and user administration
+
+The chart's Television button fills the screen, using native fullscreen where
+supported and a full-viewport fallback otherwise. Exit or Escape restores the
+same chart and selections. Screen Wake Lock is requested when available.
+While displayed, a 30-second heartbeat renews only the existing authenticated
+session and its HttpOnly cookie for 24 hours. Normal browsing has no automatic
+renewal. Exiting stops heartbeats and clears display presence; an interrupted
+browser's presence lease expires after two minutes. Tokens remain finite and
+revocable, never stored in URLs or browser storage.
+
+Administrators can search/paginate users, create accounts, edit profiles and
+roles, disable/re-enable access, reset passwords, list active sessions and revoke
+one or all sessions. Self-demotion/self-blocking and removal of the final active
+administrator are rejected. Security changes revoke sessions. An audit records
+actor, target and action, without passwords, token values or token hashes.
+Authenticated SSE immediately notifies connected browsers of revocation; a
+15-second check handles expiry and missed notifications. Nginx honors the SSE
+`X-Accel-Buffering: no` header. Revocation still works in television mode.
+
+Existing email accounts are migrated without changing user IDs, password hashes,
+sessions or job ownership. Their lowercase email prefix becomes the username;
+collisions get numeric suffixes. Email becomes nullable. The generated-admin
+operator command backs up an existing legacy database before migration. Runtime
+accounts and the local credentials file are excluded from Git and images; run
+account provisioning on each actual deployment separately.
