@@ -395,7 +395,22 @@ invented or frozen indefinitely to extend recursive scenarios beyond coverage.
 
 The twelve-hour collector now refreshes CPIAUCNS and retains validated OHLC
 from the existing authenticated gold source pipeline. Run `npm test` for the
-53 backend checks, `.venv/bin/python test/collector_test.py` and
+backend checks, `.venv/bin/python test/collector_test.py` and
 `.venv/bin/python test/collector_v22_test.py` for public-source normalization,
 and `node test/e2e.mjs` (or `GOLD_QA_BROWSER=webkit node test/e2e.mjs`) for
 mobile/browser integration. All temporary users and servers are isolated.
+
+
+## Historical factor detail tabs
+
+The authenticated factor-context endpoint accepts start dates from 2000-01-01
+for read-only history views. Forecast and backtest validation remain unchanged.
+The frontend opens `/factors/[id]` in a new browser tab, preserving the selected
+snapshot, feature-definition profile and OHLC quality flag. Session cookies stay
+HttpOnly and never enter URLs; the tab performs the same SSR authentication and
+private API checks as the main dashboard. The history endpoint still rejects
+invalid dates, unsupported profiles, unknown factors and unauthenticated calls.
+
+The browser suite covers compact toolbar placement, scrollable factor selection,
+independent formula/plot switches, authenticated new tabs, export choices and
+icon-only television controls, in addition to the existing model/auth flows.

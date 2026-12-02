@@ -51,3 +51,11 @@ test('precomputed horizon cache matches the default applied factor selection',as
  const snapshot=models.current(),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')),features=dataset.models.at(-1).featureIds,options=models.options({featureIds:features},'horizons');
  const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
 });
+
+test('authenticated factor history accepts the full archive from 2000 and rejects earlier dates',async()=>{
+ if(!models.current())await models.onModuleInit();
+ const snapshot=models.current(),context=models.factorSeries(['Y2'],'2000-01-01','2026-11-27',snapshot.id,false,'v22');
+ assert.ok(context.series[0].observations>5000);assert.ok(context.series[0].points[0][0]<'2015-01-01');
+ assert.throws(()=>models.factorSeries(['Y2'],'1999-12-31','2026-11-27',snapshot.id));
+ assert.throws(()=>models.factorSeries(['Y2'],'2000-01-01','2026-11-27',snapshot.id,false,'unknown'));
+});
