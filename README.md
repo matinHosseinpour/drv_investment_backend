@@ -534,3 +534,66 @@ monthly features may hold their last computable value for at most 45 days, with
 per-factor dates and basis in `originBasis.featureCarry`, visibly disclosed in the
 UI. Missing daily technical inputs are never filled. Live cache keys include
 snapshot, selected factors, current Tehran origin, quality filter and live mode.
+
+## Member messaging and group authorization
+
+The existing private bug-report conversation is preserved. `/api/chat/threads`
+now combines authorized support, direct and group conversations. Group/direct
+messages use explicit membership checks, including on every binary attachment
+and byte-range request. A platform administrator can read support reports but
+cannot read an unrelated member conversation merely by being an administrator.
+
+New permissions are opt-in and appear in the user/role editor:
+
+- `chat.read`: read conversations in which the user is a member.
+- `chat.direct.send`: start/send private messages; both parties must have this
+  permission. Either party can block further private messages and group invites.
+- `chat.group.send`: send in joined groups. Read-only membership needs only
+  `chat.read`; an admin-only group additionally checks the member's group role.
+- `chat.groups.create`: create groups; includes the permissions needed to manage
+  the creator's own groups.
+- `chat.groups.manage`: edit groups in which the user is an owner/admin. It never
+  grants membership or access to other groups. Only the owner can promote/demote
+  admins or transfer ownership. Promoted admins need this system permission too.
+
+`chat-member` and `chat-organizer` are optional system role presets. Existing
+users, custom roles and analyst grants are not silently expanded. The existing
+role/user change mechanism invalidates sessions immediately; current recipient
+grants are checked again before each private send.
+
+Messages support replies, a 15-minute self-edit window, deletion for oneself,
+48-hour self-deletion for everyone (group admins can moderate their own group),
+reactions, personal stars, literal-text search, forwarding and read receipts.
+Group receipts mean every current member has read through the message.
+Personal archive/pin/mute settings do not affect other members. Groups allow
+100 members. Adding a member exposes the group's existing history; removing or
+leaving revokes history and attachment access. Owners must transfer ownership
+before leaving a group with other members.
+
+Image (PNG/JPEG), voice (MP4/WebM/Ogg), video (MP4/WebM) and PDF attachments are
+signature-checked, private, capped at 6 MiB each / 100 MiB per uploader and served
+with no-store/nosniff headers. PDFs download with a sandbox policy. Forwarding
+copies attachments under a new ID after checking both source and destination;
+retries use an idempotency key. Unbound uploads expire after 24 hours. Deleted
+messages no longer expose text, context or attachments through the API. This is
+application deletion, not a promise of forensic erasure from SQLite or backups.
+
+`/api/chat/events` is an authenticated SSE invalidation stream with heartbeat and
+immediate session revocation. Payloads contain no message text or identifiers;
+the client refetches only authorized data. Typing expires after six seconds.
+A five-second visible-page poll provides reconnection fallback. The paired HTTPS Nginx templates include unbuffered `/api/chat/events` proxying
+and a 6 MiB upload allowance scoped to the four chat media endpoints. Apply those
+site-template changes during a separately authorized deployment.
+This implementation is single-instance: SSE/typing signals are in memory, while
+messages, membership and reads persist in SQLite. Multi-instance deployment
+requires a shared event bus. These chats use the application's HTTPS/session
+security, not WhatsApp's end-to-end encryption protocol. Audio/video calls,
+WhatsApp interoperability, phone-number discovery and background Web Push are
+not implemented.
+
+The idempotent SQLite migration preserves existing support thread IDs, histories,
+media and reads. `npm run build && npm test` includes authorization, removal,
+forwarding, migration, privacy and SSE checks. Run the paired browser suite with
+`GOLD_QA_CHAT_FOCUS=true node test/e2e.mjs` (add `GOLD_QA_BROWSER=webkit` for Safari's
+engine), or `GOLD_QA_MESSENGER_FOCUS=true` for the focused two-user member flow.
+Neither command deploys or modifies the production store.

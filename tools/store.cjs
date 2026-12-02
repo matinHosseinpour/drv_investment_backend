@@ -39,6 +39,28 @@ CREATE INDEX IF NOT EXISTS chat_messages_thread ON chat_messages(thread_id,id);
 CREATE INDEX IF NOT EXISTS chat_attachments_message ON chat_attachments(message_id);
 CREATE INDEX IF NOT EXISTS chat_attachments_owner ON chat_attachments(owner_id);
 `);
+// Preserve support IDs and attachments while allowing multiple direct/group conversations.
+if(!db.prepare('PRAGMA table_info(chat_threads)').all().some(c=>c.name==='kind')){
+ db.pragma('foreign_keys = OFF');
+ try{db.transaction(()=>{
+  db.exec(`CREATE TABLE chat_threads_next(id TEXT PRIMARY KEY,user_id TEXT UNIQUE REFERENCES users(id),created_at TEXT NOT NULL,updated_at TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'support' CHECK(kind IN ('support','direct','group')),title TEXT NOT NULL DEFAULT '',description TEXT NOT NULL DEFAULT '',creator_id TEXT REFERENCES users(id),pair_key TEXT UNIQUE,admins_only INTEGER NOT NULL DEFAULT 0,revision INTEGER NOT NULL DEFAULT 1);
+  INSERT INTO chat_threads_next(id,user_id,created_at,updated_at) SELECT id,user_id,created_at,updated_at FROM chat_threads;
+  DROP TABLE chat_threads; ALTER TABLE chat_threads_next RENAME TO chat_threads;`);
+  if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('Chat migration integrity failed');
+ })();}finally{db.pragma('foreign_keys = ON');}
+}
+const messageColumns=new Set(db.prepare('PRAGMA table_info(chat_messages)').all().map(c=>c.name));
+for(const [name,type] of [['reply_to','INTEGER REFERENCES chat_messages(id)'],['edited_at','TEXT'],['deleted_at','TEXT'],['forwarded','INTEGER NOT NULL DEFAULT 0']])if(!messageColumns.has(name))db.exec('ALTER TABLE chat_messages ADD COLUMN '+name+' '+type);
+if(!db.prepare('PRAGMA table_info(chat_attachments)').all().some(c=>c.name==='filename'))db.exec("ALTER TABLE chat_attachments ADD COLUMN filename TEXT NOT NULL DEFAULT ''");
+db.exec(`
+CREATE TABLE IF NOT EXISTS chat_members(thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','admin','member')),joined_at TEXT NOT NULL,PRIMARY KEY(thread_id,user_id));
+CREATE INDEX IF NOT EXISTS chat_members_user ON chat_members(user_id,thread_id);
+CREATE TABLE IF NOT EXISTS chat_preferences(thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),archived INTEGER NOT NULL DEFAULT 0,pinned INTEGER NOT NULL DEFAULT 0,muted INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(thread_id,user_id));
+CREATE TABLE IF NOT EXISTS chat_reactions(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),emoji TEXT NOT NULL,PRIMARY KEY(message_id,user_id));
+CREATE TABLE IF NOT EXISTS chat_hidden(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(message_id,user_id));
+CREATE TABLE IF NOT EXISTS chat_stars(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(message_id,user_id));
+CREATE TABLE IF NOT EXISTS chat_blocks(user_id TEXT NOT NULL REFERENCES users(id),blocked_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(user_id,blocked_id));
+`);
 db.exec(`
 CREATE TABLE IF NOT EXISTS forecast_issues(
  id TEXT PRIMARY KEY,scope TEXT NOT NULL,snapshot_id TEXT NOT NULL REFERENCES snapshots(id),selection_key TEXT NOT NULL,
