@@ -1,6 +1,9 @@
-import {Controller,Get,Inject,Injectable,NotFoundException,OnApplicationBootstrap,OnModuleDestroy,Param} from '@nestjs/common';
+import {Controller,Get,Inject,Injectable,NotFoundException,OnApplicationBootstrap,OnModuleDestroy,Param,Req} from '@nestjs/common';
 import {Interval} from '@nestjs/schedule';
 import {Db} from './db';
+import {AuthRequest} from './auth';
+import {can,demand} from './access';
+const {marketResource}=require('../engine/access.cjs');
 const market=require('../engine/markets.cjs'),metals=require('../engine/commodities.cjs');
 const allAssets=[...new Map([...market.assets,...metals.commodities,...metals.benchmarks,metals.rebarExchange].map((a:any)=>[a.id,a])).values()] as any[];
 const QUOTE_MS=30_000,HISTORY_MS=6*60*60_000;
@@ -73,6 +76,7 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
 @Controller('markets')
 export class MarketsController{
  constructor(@Inject(MarketsService) private service:MarketsService){}
- @Get() summary(){return this.service.summary();}
- @Get(':id/history') history(@Param('id') id:string){return this.service.history(id);}
+ private view(user:any,item:any){if(item.premium?.inputs?.some((input:any)=>!can(user,(marketResource(input.id)||'invalid')+'.chart.read'))){const {premium,...clean}=item;return clean;}return item;}
+ @Get() async summary(@Req() req:AuthRequest){const result=await this.service.summary(),filter=(items:any[])=>items.filter(item=>can(req.user,(marketResource(item.id)||'invalid')+'.chart.read')).map(item=>this.view(req.user,item));return {...result,items:filter(result.items),commodities:filter(result.commodities)};}
+ @Get(':id/history') async history(@Param('id') id:string,@Req() req:AuthRequest){const resource=marketResource(id);if(!resource)throw new NotFoundException();demand(req.user,resource+'.chart.read');const result=await this.service.history(id);return {...result,asset:this.view(req.user,result.asset)};}
 }

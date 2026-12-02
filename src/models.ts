@@ -7,6 +7,8 @@ import {Worker} from 'node:worker_threads';
 import {Db} from './db';
 import {ForecastHistory} from './forecast-history';
 import {AuthRequest} from './auth';
+import {can,demand,Require} from './access';
+const {forecastReport}=require('../engine/access-report.cjs');
 import {backendRoot,storage,refreshMs} from './config';
 const factors=require('../engine/factor-selection.cjs');
 const calendar=require('../engine/gold-ridge-engine.js');
@@ -52,13 +54,19 @@ export class ModelsService implements OnModuleInit,OnModuleDestroy{
 @Controller('models')
 export class ModelsController{
  constructor(@Inject(ModelsService) private models:ModelsService){}
- @Get('metadata') metadata(){return this.models.metadata();}
- @Get('factors') factors(@Query('ids') ids:string,@Query('start') start:string,@Query('end') end:string,@Query('snapshotId') snapshotId:string,@Query('excludeFlagged') excludeFlagged:string,@Query('profile') profile:string){return this.models.factorSeries(ids?ids.split(','):[],start,end,snapshotId,excludeFlagged==='true',profile);}
- @Get('prediction-history') history(@Req() req:AuthRequest,@Query('targetDate') targetDate:string,@Query('featureIds') ids:string,@Query('excludeFlagged') excludeFlagged:string,@Query('cursor') cursor:string){return this.models.predictionHistory(req.user.id,targetDate,ids,excludeFlagged,cursor);}
- @Get('default') defaults(){return this.models.defaultReport();}
- @Post('jobs/:type') create(@Req() req:AuthRequest,@Param('type') type:string){return this.models.create(req.user.id,type,req.body);}
- @Get('jobs/:id') job(@Req() req:AuthRequest,@Param('id') id:string){return this.models.job(id,req.user.id);}
- @Post('jobs/:id/cancel') cancel(@Req() req:AuthRequest,@Param('id') id:string){return this.models.cancel(id,req.user.id);}
- @Get('jobs/:id/point') point(@Req() req:AuthRequest,@Param('id') id:string,@Query('record') record:string,@Query('model') model:string){return this.models.point(id,req.user.id,record,model);}
- @Get('jobs/:id/download') download(@Req() req:AuthRequest,@Param('id') id:string,@Query('format') format:string,@Res() res:Response){return this.models.download(id,req.user.id,format,res);}
+ @Require('gold.chart.read') @Get('metadata') metadata(@Req() req:AuthRequest){const m=this.models.metadata();if(can(req.user,'gold.factors.read'))return m;return {snapshotId:m.snapshotId,asOfDate:m.asOfDate,lastGoldDate:m.lastGoldDate,lastPublishedAt:m.lastPublishedAt,liveForecastOriginDate:m.liveForecastOriginDate,latestGold:m.latestGold,activeModelId:m.activeModelId};}
+ @Require('gold.chart.read') @Get('prices') prices(){const snap=this.models.current(),d=read(snap.dataset_path);return {snapshotId:snap.id,points:d.gold.map(([date,value]:any)=>({date,value})),unit:'USD / اونس'};}
+ @Require('gold.forecast.read') @Get('horizons') async horizons(@Req() req:AuthRequest){const snap=this.models.current(),file=await this.models.prepareHorizons(snap.dataset_path,snap.id);return {snapshotId:snap.id,report:this.visible(req,read(file))};}
+ private visible(req:AuthRequest,report:any){return can(req.user,'gold.factors.read')?report:forecastReport(report);}
+ private options(req:AuthRequest){if(!can(req.user,'gold.factors.write')){const b=req.body||{},allowed=['start','end','targetDate','originDate','excludeFlagged','mode'];if(Object.keys(b).some(key=>!allowed.includes(key))||b.mode==='reference')throw new ForbiddenException('تغییر عوامل و سناریو برای این حساب مجاز نیست.');}}
+ private jobAccess(req:AuthRequest,id:string){const j=this.models.owned(id,req.user.id);demand(req.user,j.type==='backtest'?'gold.backtest.run':j.type==='revision'?'gold.forecast.run':'gold.forecast.read');return j;}
+ @Require('gold.factors.read') @Get('factors') factors(@Query('ids') ids:string,@Query('start') start:string,@Query('end') end:string,@Query('snapshotId') snapshotId:string,@Query('excludeFlagged') excludeFlagged:string,@Query('profile') profile:string){return this.models.factorSeries(ids?ids.split(','):[],start,end,snapshotId,excludeFlagged==='true',profile);}
+ @Require('gold.forecast.read') @Get('prediction-history') history(@Req() req:AuthRequest,@Query('targetDate') targetDate:string,@Query('featureIds') ids:string,@Query('excludeFlagged') excludeFlagged:string,@Query('cursor') cursor:string){if(ids!==undefined&&!can(req.user,'gold.factors.write'))throw new ForbiddenException();const result=this.models.predictionHistory(req.user.id,targetDate,ids,excludeFlagged,cursor);if(can(req.user,'gold.factors.read'))return result;return this.historyView(result);}
+ private historyView(result:any){const point=(r:any)=>Object.fromEntries(['id','issuedAt','issuedDay','originDate','targetDate','price','lower','upper','calibrationSamples'].filter(k=>r[k]!==undefined).map(k=>[k,r[k]]));return {targetDate:result.targetDate,actual:result.actual,nextCursor:result.nextCursor,total:result.total,daily:result.daily?.map(point),updates:result.updates?.map(point),timeline:result.timeline?.map(point),availableTargetRange:result.availableTargetRange,archiveStartedAt:result.archiveStartedAt};}
+ @Require('gold.forecast.read') @Get('default') defaults(@Req() req:AuthRequest){const result=this.models.defaultReport();return {...result,report:this.visible(req,result.report)};}
+ @Post('jobs/:type') create(@Req() req:AuthRequest,@Param('type') type:string){demand(req.user,type==='backtest'?'gold.backtest.run':'gold.forecast.run');this.options(req);return this.models.create(req.user.id,type,req.body);}
+ @Get('jobs/:id') job(@Req() req:AuthRequest,@Param('id') id:string){this.jobAccess(req,id);const result=this.models.job(id,req.user.id);return {...result,...(result.report?{report:this.visible(req,result.report)}:{})};}
+ @Post('jobs/:id/cancel') cancel(@Req() req:AuthRequest,@Param('id') id:string){this.jobAccess(req,id);demand(req.user,'gold.forecast.run');return this.models.cancel(id,req.user.id);}
+ @Require('gold.factors.read') @Get('jobs/:id/point') point(@Req() req:AuthRequest,@Param('id') id:string,@Query('record') record:string,@Query('model') model:string){this.jobAccess(req,id);return this.models.point(id,req.user.id,record,model);}
+ @Require('gold.export') @Get('jobs/:id/download') download(@Req() req:AuthRequest,@Param('id') id:string,@Query('format') format:string,@Res() res:Response){this.jobAccess(req,id);if(can(req.user,'gold.factors.read'))return this.models.download(id,req.user.id,format,res);const result=this.models.job(id,req.user.id);if(!result.report)throw new BadRequestException();const clean=forecastReport(result.report);if(format==='csv'){const ids=clean.modelSpecifications.map((m:any)=>m.id),rows=[['date','actual',...ids.map((id:string)=>id+'_price')],...(clean.records||[]).map((r:any)=>[r.date,r.actual,...ids.map((id:string)=>r.predictions?.[id]?.price)])];res.type('text/csv; charset=utf-8').attachment('gold-forecast.csv').send('\ufeff'+rows.map((r:any[])=>r.map(v=>v==null?'':'\"'+String(v).replaceAll('\"','\"\"')+'\"').join(',')).join('\r\n'));return;}res.type('application/json').attachment('gold-forecast.json').json(clean);}
 }

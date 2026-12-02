@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {mkdirSync,readFileSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {Db} from './db';
+import {Require} from './access';
 import {Admin} from './auth';
 import {ModelsService,calculate,read} from './models';
 import {backendRoot,storage,refreshMs,python} from './config';
@@ -49,6 +50,6 @@ export class RefreshService implements OnApplicationBootstrap,OnModuleDestroy{
 @Controller('refresh')
 export class RefreshController{
  constructor(@Inject(RefreshService) private service:RefreshService){}
- @Get() status(){return this.service.status();}
- @Admin() @Post() start(){return this.service.start();}
+ @Require('gold.factors.read') @Get() status(){return this.service.status();}
+ @Require('system.refresh') @Post() start(){return this.service.start();}
 }

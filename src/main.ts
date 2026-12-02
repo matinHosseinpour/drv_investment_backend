@@ -6,12 +6,13 @@ import cookieParser from 'cookie-parser';
 import {json,raw} from 'express';
 import helmet from 'helmet';
 import {Db} from './db';
+import {AccessService} from './access';
 import {MarketsController,MarketsService} from './markets';import {AuthController,AuthGuard,AuthService,Public,sessionToken} from './auth';import {ModelsController,ModelsService} from './models';import {RefreshController,RefreshService,SourceCollector} from './refresh';
 import {ChatController,ChatService} from './chat';
-import {origin} from './config';import {UsersController} from './users';
+import {origin} from './config';import {UsersController,AccessController} from './users';
 @Controller()
 class HealthController{@Public() @Get('health') health(){return {ok:true,service:'gpp-gold',revision:/^[a-f0-9]{40}$/.test(process.env.APP_REVISION||'')?process.env.APP_REVISION:null};}}
-@Module({imports:[ScheduleModule.forRoot()],providers:[Db,MarketsService,AuthService,ModelsService,RefreshService,SourceCollector,ChatService,{provide:APP_GUARD,useClass:AuthGuard}],controllers:[MarketsController,HealthController,AuthController,ModelsController,RefreshController,UsersController,ChatController]})
+@Module({imports:[ScheduleModule.forRoot()],providers:[Db,AccessService,MarketsService,AuthService,ModelsService,RefreshService,SourceCollector,ChatService,{provide:APP_GUARD,useClass:AuthGuard}],controllers:[AccessController,MarketsController,HealthController,AuthController,ModelsController,RefreshController,UsersController,ChatController]})
 export class AppModule{}
 export async function bootstrap(){const app=await NestFactory.create(AppModule,{logger:['error','warn','log'],bodyParser:false});app.setGlobalPrefix('api');app.enableShutdownHooks();const express=app.getHttpAdapter().getInstance();express.disable('x-powered-by');
  // Only the deployment's trusted reverse proxy may supply client-address headers.

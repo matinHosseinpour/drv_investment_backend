@@ -55,6 +55,21 @@ CREATE TABLE IF NOT EXISTS forecast_values(
 CREATE INDEX IF NOT EXISTS forecast_issues_selection ON forecast_issues(selection_key,scope,issued_at,id);
 CREATE INDEX IF NOT EXISTS forecast_values_target ON forecast_values(target_date,issue_id);
 `);
+if(!db.prepare('PRAGMA table_info(invites)').all().some(c=>c.name==='role_ids'))db.exec('ALTER TABLE invites ADD COLUMN role_ids TEXT');
+// One-time migration preserves existing users; newly created users receive explicit roles.
+db.exec(`
+CREATE TABLE IF NOT EXISTS access_roles(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE,description TEXT NOT NULL,permissions TEXT NOT NULL,system INTEGER NOT NULL DEFAULT 0,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS user_roles(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role_id TEXT NOT NULL REFERENCES access_roles(id) ON DELETE RESTRICT,PRIMARY KEY(user_id,role_id));
+CREATE TABLE IF NOT EXISTS user_access(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,allow TEXT NOT NULL DEFAULT '[]',deny TEXT NOT NULL DEFAULT '[]',revision INTEGER NOT NULL DEFAULT 1);
+`);
+db.transaction(()=>{
+ const {presets}=require('../engine/access.cjs'),now=new Date().toISOString();
+ for(const r of presets)db.prepare('INSERT OR IGNORE INTO access_roles(id,name,description,permissions,system,created_at,updated_at) VALUES(?,?,?,?,1,?,?)').run(r.id,r.name,r.description,JSON.stringify(r.permissions),now,now);
+ if(!db.prepare("SELECT 1 FROM settings WHERE key='rbac_migration_v1'").get()){
+  db.prepare("INSERT OR IGNORE INTO user_roles SELECT id,'analyst' FROM users WHERE role='user'").run();
+  db.prepare("INSERT INTO settings(key,value) VALUES('rbac_migration_v1',?)").run(now);
+ }
+})();
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}

@@ -1,0 +1,24 @@
+// Registered resources are the authorization boundary. New resources start denied.
+const resources=[
+ {id:'gold',name:'اونس طلا',primary:true,forecast:true,factors:true},
+ {id:'usd',name:'دلار',primary:true}, {id:'silver',name:'نقره',primary:true}, {id:'copper',name:'مس',primary:true},
+ ...[['eur','یورو'],['usdt','تتر'],['gold18','طلای ۱۸ عیار'],['mithqal','مثقال طلا'],['rebar','میلگرد'],['zinc','روی']].map(([id,name])=>({id,name})),
+];
+const actions=[['chart.read','مشاهدهٔ قیمت و نمودار'],['forecast.read','مشاهدهٔ پیش‌بینی آینده'],['factors.read','مشاهدهٔ عوامل و فرمول'],['factors.write','تغییر ترکیب عوامل'],['forecast.run','اجرای تحلیل و بازآموزی شخصی'],['backtest.run','اجرای بک‌تست'],['export','دریافت خروجی داده']];
+const globalActions=[['users.read','مشاهدهٔ کاربران'],['users.write','ساخت و ویرایش کاربران'],['users.sessions','مشاهده و قطع نشست‌ها'],['users.passwords','بازنشانی رمز کاربران'],['roles.read','مشاهدهٔ نقش‌ها'],['roles.write','ساخت و ویرایش نقش‌ها'],['audit.read','مشاهدهٔ تاریخچهٔ مدیریت'],['invites.create','ساخت دعوت‌نامه'],['system.refresh','دریافت منابع سرور']];
+const permissions=resources.flatMap(r=>actions.filter(([a])=>a==='chart.read'||a==='export'||r.forecast).map(([action,name])=>({id:r.id+'.'+action,name,resource:r.id}))).concat(globalActions.map(([id,name])=>({id,name,resource:'administration'})));
+const known=new Set(permissions.map(p=>p.id));
+function dependencies(id){const r=resources.find(r=>id.startsWith(r.id+'.'));if(r){const a=id.slice(r.id.length+1),chart=r.id+'.chart.read',forecast=r.id+'.forecast.read';return a==='chart.read'?[]:a==='export'?[chart]:a==='forecast.read'?[chart]:a==='factors.read'?[forecast]:a==='forecast.run'?[forecast]:a==='factors.write'?[r.id+'.factors.read',r.id+'.forecast.run']:a==='backtest.run'?[r.id+'.forecast.run']:[];}return ({'users.write':['users.read','roles.read'],'users.sessions':['users.read'],'users.passwords':['users.read'],'roles.write':['roles.read'],'invites.create':['roles.read']})[id]||[];}
+function normalize(values){if(!Array.isArray(values)||values.length>permissions.length||values.some(v=>typeof v!=='string'||!known.has(v)))throw Error('INVALID_PERMISSIONS');const result=new Set(values);for(const id of result)for(const d of dependencies(id))result.add(d);return [...result].sort();}
+function effective(grants,deny=[]){const result=new Set(normalize(grants));for(const id of deny)result.delete(id);let changed;do{changed=false;for(const id of result)if(dependencies(id).some(d=>!result.has(d))){result.delete(id);changed=true;}}while(changed);return [...result].sort();}
+function can(user,id){return known.has(id)&&(user?.role==='admin'||user?.access?.permissions?.includes(id)===true);}
+function requirePermission(user,id){if(!can(user,id))throw Error('PERMISSION_DENIED');}
+const chartPermissions=permissions.filter(p=>p.resource!=='administration').map(p=>p.id);
+const presets=[
+ {id:'viewer',name:'مشاهده‌گر طلا',description:'فقط نمودار قیمت اونس طلا',permissions:['gold.chart.read'],system:true},
+ {id:'forecast-viewer',name:'مشاهده‌گر پیش‌بینی طلا',description:'نمودار قیمت و پیش‌بینی آینده؛ بدون عوامل',permissions:normalize(['gold.forecast.read']),system:true},
+ {id:'analyst',name:'تحلیل‌گر',description:'همهٔ امکانات فعلی چارت‌ها؛ بدون مدیریت کاربران',permissions:chartPermissions,system:true},
+];
+const aliases={gold_world:'gold',silver_world:'silver',copper_world:'copper',zinc_world:'zinc',rebar_exchange:'rebar'};
+const marketResource=id=>aliases[id]||resources.find(r=>r.id===id)?.id||null;
+module.exports={resources,actions,globalActions,permissions,known,dependencies,normalize,effective,can,presets,marketResource};
