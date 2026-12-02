@@ -6,16 +6,20 @@ const resources=[
 ];
 const actions=[['chart.read','مشاهدهٔ قیمت و نمودار'],['forecast.read','مشاهدهٔ پیش‌بینی آینده'],['factors.read','مشاهدهٔ عوامل و فرمول'],['factors.write','تغییر ترکیب عوامل'],['forecast.run','اجرای تحلیل و بازآموزی شخصی'],['backtest.run','اجرای بک‌تست'],['export','دریافت خروجی داده']];
 const globalActions=[['users.read','مشاهدهٔ کاربران'],['users.write','ساخت و ویرایش کاربران'],['users.sessions','مشاهده و قطع نشست‌ها'],['users.passwords','بازنشانی رمز کاربران'],['roles.read','مشاهدهٔ نقش‌ها'],['roles.write','ساخت و ویرایش نقش‌ها'],['audit.read','مشاهدهٔ تاریخچهٔ مدیریت'],['invites.create','ساخت دعوت‌نامه'],['system.refresh','دریافت منابع سرور']];
-const chatActions=[['chat.read','مشاهدهٔ چت اعضا'],['chat.direct.send','ارسال پیام خصوصی'],['chat.group.send','ارسال پیام در گروه'],['chat.groups.create','ساخت گروه'],['chat.groups.manage','مدیریت گروه‌های خود']];
+// Mailbox access is explicitly assigned, including for platform administrators.
+const explicitOnly=new Set(['support.inbox']);
+const chatActions=[['support.inbox','دریافت و پاسخ به گزارش‌های پشتیبانی'],['chat.read','مشاهدهٔ چت اعضا'],['chat.direct.send','ارسال پیام خصوصی'],['chat.group.send','ارسال پیام در گروه'],['chat.groups.create','ساخت گروه'],['chat.groups.manage','مدیریت گروه‌های خود']];
 const permissions=resources.flatMap(r=>actions.filter(([a])=>a==='chart.read'||a==='export'||r.forecast).map(([action,name])=>({id:r.id+'.'+action,name,resource:r.id}))).concat(chatActions.map(([id,name])=>({id,name,resource:'chat'}))).concat(globalActions.map(([id,name])=>({id,name,resource:'administration'})));
 const known=new Set(permissions.map(p=>p.id));
 function dependencies(id){const r=resources.find(r=>id.startsWith(r.id+'.'));if(r){const a=id.slice(r.id.length+1),chart=r.id+'.chart.read',forecast=r.id+'.forecast.read';return a==='chart.read'?[]:a==='export'?[chart]:a==='forecast.read'?[chart]:a==='factors.read'?[forecast]:a==='forecast.run'?[forecast]:a==='factors.write'?[r.id+'.factors.read',r.id+'.forecast.run']:a==='backtest.run'?[r.id+'.forecast.run']:[];}return ({'users.write':['users.read','roles.read'],'users.sessions':['users.read'],'users.passwords':['users.read'],'roles.write':['roles.read'],'invites.create':['roles.read'],'chat.direct.send':['chat.read'],'chat.group.send':['chat.read'],'chat.groups.manage':['chat.group.send'],'chat.groups.create':['chat.groups.manage']})[id]||[];}
 function normalize(values){if(!Array.isArray(values)||values.length>permissions.length||values.some(v=>typeof v!=='string'||!known.has(v)))throw Error('INVALID_PERMISSIONS');const result=new Set(values);for(const id of result)for(const d of dependencies(id))result.add(d);return [...result].sort();}
 function effective(grants,deny=[]){const result=new Set(normalize(grants));for(const id of deny)result.delete(id);let changed;do{changed=false;for(const id of result)if(dependencies(id).some(d=>!result.has(d))){result.delete(id);changed=true;}}while(changed);return [...result].sort();}
-function can(user,id){return known.has(id)&&(user?.role==='admin'||user?.access?.permissions?.includes(id)===true);}
+function resolve(role,grants,deny=[]){const assigned=effective(grants,deny);return role==='admin'?[...new Set([...permissions.filter(p=>!explicitOnly.has(p.id)).map(p=>p.id),...assigned])].sort():assigned;}
+function can(user,id){return known.has(id)&&((user?.role==='admin'&&!explicitOnly.has(id))||user?.access?.permissions?.includes(id)===true);}
 function requirePermission(user,id){if(!can(user,id))throw Error('PERMISSION_DENIED');}
 const chartPermissions=permissions.filter(p=>resources.some(r=>r.id===p.resource)).map(p=>p.id);
 const presets=[
+ {id:'support-agent',name:'پشتیبانی',description:'صندوق مشترک گزارش‌ها و پاسخ به کاربران؛ بدون مدیریت سامانه یا چارت‌ها',permissions:['support.inbox'],system:true},
  {id:'chat-member',name:'عضو چت',description:'پیام خصوصی و گروهی؛ ساخت گروه نیاز به مجوز جدا دارد',permissions:normalize(['chat.direct.send','chat.group.send']),system:true},
  {id:'chat-organizer',name:'سازمان‌دهندهٔ چت',description:'پیام‌رسانی و ساخت و مدیریت گروه‌های خود',permissions:normalize(['chat.direct.send','chat.groups.create']),system:true},
  {id:'viewer',name:'مشاهده‌گر طلا',description:'فقط نمودار قیمت اونس طلا',permissions:['gold.chart.read'],system:true},
@@ -24,4 +28,4 @@ const presets=[
 ];
 const aliases={gold_world:'gold',silver_world:'silver',copper_world:'copper',zinc_world:'zinc',rebar_exchange:'rebar'};
 const marketResource=id=>aliases[id]||resources.find(r=>r.id===id)?.id||null;
-module.exports={resources,actions,globalActions,permissions,known,dependencies,normalize,effective,can,presets,marketResource};
+module.exports={resources,actions,globalActions,permissions,known,dependencies,normalize,effective,resolve,can,presets,marketResource};

@@ -12,7 +12,8 @@
     "refresh": "node tools/refresh.cjs",
     "verify:collector": ".venv/bin/python test/collector_test.py",
     "test:browser": "node test/e2e.mjs",
-    "setup:generated": "node tools/provision-admin.cjs"
+    "setup:generated": "node tools/provision-admin.cjs",
+    "setup:support": "node tools/provision-support.cjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

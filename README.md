@@ -45,7 +45,8 @@ recordings stop at two minutes and can be previewed or deleted before sending.
 
 Conversations, read receipts and binary attachments persist in the existing
 SQLite database under `storage/`. Users can access their own conversation only;
-administrators can read and reply to all reports. Lists and media recheck the
+only users explicitly granted `support.inbox` can read and reply to all reports.
+The platform administrator role alone does not grant this mailbox access. Lists and media recheck the
 session and ownership on every request. Media responses are private/no-store,
 support byte ranges for mobile audio, and are not cached by the PWA. Message
 retries use an idempotency key. Uploads accept bounded JPEG/PNG and supported
@@ -540,10 +541,14 @@ snapshot, selected factors, current Tehran origin, quality filter and live mode.
 The existing private bug-report conversation is preserved. `/api/chat/threads`
 now combines authorized support, direct and group conversations. Group/direct
 messages use explicit membership checks, including on every binary attachment
-and byte-range request. A platform administrator can read support reports but
-cannot read an unrelated member conversation merely by being an administrator.
+and byte-range request. Support reports belong to a shared queue with explicit
+`support.inbox` grants; the platform administrator role alone does not receive
+other users' reports. An unrelated member conversation still requires membership.
 
 New permissions are opt-in and appear in the user/role editor:
+
+- `support.inbox`: view and reply to all screenshot/text/voice reports. This
+  permission requires an explicit grant even for platform administrators.
 
 - `chat.read`: read conversations in which the user is a member.
 - `chat.direct.send`: start/send private messages; both parties must have this
@@ -597,3 +602,31 @@ forwarding, migration, privacy and SSE checks. Run the paired browser suite with
 `GOLD_QA_CHAT_FOCUS=true node test/e2e.mjs` (add `GOLD_QA_BROWSER=webkit` for Safari's
 engine), or `GOLD_QA_MESSENGER_FOCUS=true` for the focused two-user member flow.
 Neither command deploys or modifies the production store.
+
+
+### Dedicated support account
+
+The `support-agent` role grants **only** `support.inbox`. It has no chart,
+forecast, user-management, peer messaging or group-creation privileges. Reports
+keep their existing per-reporter thread IDs and all history/media; recipients,
+read receipts and SSE notifications resolve to the currently authorized support
+accounts instead of the administrator list. Existing accounts are not silently
+assigned the support role. Administrators may manage or invite support agents
+without acquiring mailbox access themselves.
+
+Run `npm run setup:support` as an explicit operator command in the backend to
+create username `support` (override with `SUPPORT_USERNAME` if needed). It creates
+a random strong password and saves it to `storage/support-initial-credentials.txt`
+with mode 0600, printing only the file path. It refuses to overwrite an existing
+username or credentials file. No account is auto-created at startup; no password
+is baked into the application or container. Create the production identity on the
+production store during a separately authorized deployment; do not copy local
+credentials or the local database.
+
+The opt-in `--local-password-stdin` mode accepts a caller-supplied password of at
+least 12 characters through private piped stdin, never argv. It is restricted to
+`NODE_ENV=development`, a loopback `APP_ORIGIN` and this checkout's own `storage/`
+directory; it is refused for production or other storage paths. This supports a
+simple development password without weakening application-wide password checks.
+The private file is excluded by Git and Docker build-context rules. Provisioning
+and credential files never enter API responses or audit events.
