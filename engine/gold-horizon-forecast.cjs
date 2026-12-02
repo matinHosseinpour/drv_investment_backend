@@ -12,7 +12,7 @@ function valuesFor(row,group,window,context){return group.features.map((id,j)=>i
 class Engine{
  constructor(data,{excludeFlagged=false}={}){this.archive=data;this.excludeFlagged=excludeFlagged;}
  async run(options={}, {onProgress=()=>{},shouldCancel=()=>false}={}){
-  const version=options.model||'V20',spec=this.archive.models.find(m=>m.id===version);if(!spec)throw Error('UNKNOWN_MODEL');
+  const version=options.model||this.archive.models.at(-1).id,spec=this.archive.models.find(m=>m.id===version);if(!spec)throw Error('UNKNOWN_MODEL');
   const requested=options.originDate||this.archive.asOfDate,origin=fixed.originDate(this.archive,requested,this.excludeFlagged),frozen=fixed.freezeData(this.archive,origin),context=new direct.Engine(frozen,{excludeFlagged:this.excludeFlagged}),row=context.historyMap.get(origin);
   if(!row)throw Error('MISSING_ORIGIN');
   const group=context.groups.find(g=>g.specs.some(m=>m.id===version)),indices=group.modelIndices.get(version),cutoff=dates.addDays(origin,-1),end=dates.addMonths(origin,5),total=Math.round((epoch(end)-epoch(origin))/DAY),minimumErrors=30;

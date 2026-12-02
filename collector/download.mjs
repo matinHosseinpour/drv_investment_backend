@@ -5,7 +5,7 @@ import {spawn,execFile} from 'node:child_process';import path from 'node:path';i
 const args=Object.fromEntries(process.argv.slice(2).reduce((a,v,i,arr)=>i%2===0?[...a,[v.replace(/^--/,''),arr[i+1]]]:a,[]));
 const asof=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dir=args.dir;await mkdir(dir,{recursive:true});const base=JSON.parse(await readFile(args.base,'utf8')),results=[];
-const fred=['DGS2','DGS10','USEPUINDXM','EXCHUS','EPUTRADE','DFII10','DTWEXBGS','VIXCLS','MCOILWTICO','DEXCHUS','MTSDS133FMS','MTSR133FMS'];
+const fred=['DGS2','DGS10','USEPUINDXM','EXCHUS','EPUTRADE','DFII10','DTWEXBGS','VIXCLS','MCOILWTICO','DEXCHUS','MTSDS133FMS','MTSR133FMS','CPIAUCNS'];
 const cotLast=base.v20Inputs.cot.reduce((a,r)=>r.reportDate<asof&&r.reportDate>a?r.reportDate:a,'1995-01-01');
 const sources=[...fred.map(id=>({id,file:id+'.csv',url:'https://fred.stlouisfed.org/graph/fredgraph.csv?'+new URLSearchParams({id,cosd:'1995-01-01',coed:asof}),browser:true})),
 {id:'gold_intraday',file:'gold-profile.html',url:'https://www.tgju.org/profile/ons',optional:true},

@@ -29,6 +29,7 @@ COPY --from=build /app/workers ./workers
 COPY --from=build /app/collector ./collector
 COPY --from=build /app/tools ./tools
 COPY --from=build /app/seed ./seed
+COPY --from=build /app/docs ./docs
 COPY --from=build /app/requirements.txt ./requirements.txt
 ARG PYPI_INDEX_URL=https://pypi.org/simple
 RUN node -e 'const u=new URL(process.argv[1]);if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash||u.port||!["pypi.org","mirror-pypi.runflare.com"].includes(u.hostname))throw Error("Unapproved HTTPS Python index")' "$PYPI_INDEX_URL" \

@@ -7,20 +7,20 @@ const dates=require('./gold-ridge-engine.js');
 const horizon=require('./gold-target-revision-engine.js');
 const {createHash}=require('node:crypto');
 const DAY=86400000,epoch=d=>Date.parse(d+'T00:00:00Z'),finite=Number.isFinite;
-const specifications=data=>data.models.map(m=>({id:m.id,nameFa:m.nameFa,featureIds:[...m.featureIds],trainingCohort:m.trainingCohort}));
+const specifications=data=>data.models.map(m=>({id:m.id,nameFa:m.nameFa,featureIds:[...m.featureIds],trainingCohort:m.trainingCohort,featureProfile:m.featureProfile}));
 
 function freezeData(data,cutoff){
  const month=cutoff.slice(0,7),before=rows=>(rows||[]).filter(r=>r[0].length===7?r[0]<month:r[0]<=cutoff);
  return {
   schemaVersion:data.schemaVersion,asOfDate:cutoff,referenceDate:cutoff,coefficientReferenceDate:cutoff,
-  models:specifications(data),featureIds:[...data.featureIds],policy:structuredClone(data.policy),
+  featureProfile:data.featureProfile,v22Revision:data.v22Revision,v22Inputs:{goldOhlc:(data.v22Inputs?.goldOhlc||[]).filter(r=>r[0]<=cutoff)},models:specifications(data),featureIds:[...data.featureIds],policy:structuredClone(data.policy),
   gold:before(data.gold),goldFlaggedDates:(data.goldFlaggedDates||[]).filter(d=>d<=cutoff),
   series:Object.fromEntries(Object.entries(data.series).map(([id,rows])=>[id,before(rows)])),
   silverMonthly:before(data.silverMonthly),gld:before(data.gld),
   // Future calendar dates are known exogenous inputs, never market outcomes.
   festivals:structuredClone(data.festivals),
   shanghaiPremium:data.shanghaiPremium?{benchmark:data.shanghaiPremium.benchmark,monthly:before(data.shanghaiPremium.monthly)}:undefined,
-  v20Inputs:{cot:(data.v20Inputs?.cot||[]).filter(r=>r.availableDate<=cutoff&&r.reportDate<=cutoff),cpiFirstRelease:(data.v20Inputs?.cpiFirstRelease||[]).filter(r=>r.releaseDate<=cutoff)},
+  v20Inputs:{cot:(data.v20Inputs?.cot||[]).filter(r=>(data.featureProfile==='v22'?require('./gold-v22.cjs').cotAvailability(r):r.availableDate)<=cutoff&&r.reportDate<=cutoff),cpiFirstRelease:(data.v20Inputs?.cpiFirstRelease||[]).filter(r=>r.releaseDate<=cutoff)},
   limitationsFa:[...(data.limitationsFa||[])],provisionalQuotes:[],
  };
 }

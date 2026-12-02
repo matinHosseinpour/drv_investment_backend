@@ -338,3 +338,64 @@ retain original FRED observations independently of gold trading dates. Other
 curves are the actual lagged model regressors at historical origins. No factor
 observation extends beyond the source cutoff. Two snapshot/quality contexts are
 cached in memory; no user credentials or factor chart output enter model fitting.
+
+
+## Final GPP V22 formula
+
+The default operational snapshot uses **V22**, with the exact ordered 25-term
+structure in `engine/v22-specification.json` and the user-supplied research
+source in `docs/GPP_V22_Specification.tex`. The raw reference intercept and all
+25 coefficients are retained at their supplied precision. Monthly forecasts
+use freshly fitted, training-standardized mean-loss Ridge (lambda 0.25), with
+unpenalized intercept and only outcomes matured through the previous month-end.
+The final coefficient table is never applied as an historical fitted vintage.
+
+V22 adds IK (previous completed daily candle / 26-candle Kijun) and IM
+(confirmed 9/26/52 monthly cloud with the 26-month plotting displacement).
+Only genuine positive weekday OHLC with high greater than low and contained
+open/close are eligible. Daily inputs must precede the origin and be no more
+than seven days stale. Monthly bars use only completed months, at least ten
+valid candles and observations within seven days of both calendar boundaries.
+The cloud requires 78 consecutive eligible months. Missing inputs remain null;
+zero IM is reserved for a fully available but unconfirmed signal.
+
+COT availability is conservatively the later of report+10 days and known
+release+1 day, including all 31 explicit exceptional dates and the 2013 floor.
+Live first-seen timestamps are additional lower bounds. CPI uses the retrieved
+FRED CPIAUCNS historical vintage, ending m-2; if the annual pair is missing, it
+uses only the most recent valid annual log-inflation observation at or before
+that period. V20's ALFRED first-release archive remains separate. Premium
+months require at least ten exact matched SGE/FX/world-gold observations. GPR
+values are rounded to two decimals before the V22 log change. DXY is excluded.
+
+The original reconstruction's silver/SGE/OHLC archives and training checkpoint
+were not attached. The operational refit therefore uses the explicitly
+identified existing World Bank Pink Sheet silver, public SGE Au99.99, genuine
+validated TGJU OHLC and current FRED CPI vintage. The public supplemental inputs
+and hashes are in `seed/v22-inputs.json`; historical candles with valid extremes
+begin in 2006. This is a different input archive, not a claimed reproduction of
+4,837 rows or the paper's 5.341178% MAPE. Quoted paper metrics are exposed
+separately from actual computed metrics and training counts in the frontend.
+
+On startup, old snapshots are upgraded into a new immutable V22 snapshot;
+its default report is computed before atomically selecting it. Users, hashes,
+sessions and historical job snapshots are retained. The old fourteen model
+specifications remain in `modelArchive` for exact factor-set matches; matching
+old formulas retain their original feature definitions. New subsets are refit
+under V22 definitions. Both IK and IM can independently enter the formula or
+be plotted as observed, origin-dated factor overlays. The older registry never
+adds a fabricated V21 equation.
+
+Frozen-origin, daily-revision and six-horizon jobs use the same selected
+feature profile. Daily-horizon jobs are separately refitted extensions of the
+five-calendar-month structure, not the paper's quoted five-month accuracy.
+Their metadata omits final reference coefficients; all fit inputs/labels are
+fenced at the historical cutoff. Future unknown technical candles are not
+invented or frozen indefinitely to extend recursive scenarios beyond coverage.
+
+The twelve-hour collector now refreshes CPIAUCNS and retains validated OHLC
+from the existing authenticated gold source pipeline. Run `npm test` for the
+53 backend checks, `.venv/bin/python test/collector_test.py` and
+`.venv/bin/python test/collector_v22_test.py` for public-source normalization,
+and `node test/e2e.mjs` (or `GOLD_QA_BROWSER=webkit node test/e2e.mjs`) for
+mobile/browser integration. All temporary users and servers are isolated.

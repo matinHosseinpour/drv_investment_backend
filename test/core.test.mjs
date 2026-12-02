@@ -31,10 +31,10 @@ test('fixed-origin jobs validate dates, keep result/point/export ownership and o
  let result;
  for(let i=0;i<300;i++){result=models.job(created.id,owner.id);if(result.status!=='running')break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(result.status,'complete');assert.equal(result.report.schemaVersion,'gold_fixed_origin_five_month_backtest_1');assert.equal(result.report.settings.trainingCutoff,'2024-02-01');assert.equal(result.report.records.length,151);
- assert.throws(()=>models.job(created.id,member.id));assert.throws(()=>models.point(created.id,member.id,'2024-07-01','V20'));assert.throws(()=>models.download(created.id,member.id,'json',{}));
- const p=models.point(created.id,owner.id,'2024-07-01','V20');assert.equal(p.model.fittedAt,'2024-02-01');assert.ok(p.model.maxTargetDate<='2024-02-01');assert.ok(p.row.predictions.V20.contributions.length===23);
+ assert.throws(()=>models.job(created.id,member.id));assert.throws(()=>models.point(created.id,member.id,'2024-07-01','V22'));assert.throws(()=>models.download(created.id,member.id,'json',{}));
+ const p=models.point(created.id,owner.id,'2024-07-01','V22');assert.equal(p.model.fittedAt,'2024-02-01');assert.ok(p.model.maxTargetDate<='2024-02-01');assert.ok(p.row.predictions.V22.contributions.length===25);
  const full=JSON.parse(readFileSync(models.owned(created.id,owner.id).result_path,'utf8'));assert.ok(full.modelSpecifications.every(m=>m.coef===undefined&&m.intercept===undefined));assert.equal(full.v20Inputs,undefined);assert.equal(full.shanghaiPremium,undefined);
- let csvText='';const response={type(){return this;},attachment(){return this;},send(text){csvText=text;return this;}};models.download(created.id,owner.id,'csv',response);assert.ok(csvText.includes('training_cutoff')&&csvText.includes('V20_price')&&csvText.includes('2024-02-01'));
+ let csvText='';const response={type(){return this;},attachment(){return this;},send(text){csvText=text;return this;}};models.download(created.id,owner.id,'csv',response);assert.ok(csvText.includes('training_cutoff')&&csvText.includes('V22_price')&&csvText.includes('2024-02-01'));
 });
 
 

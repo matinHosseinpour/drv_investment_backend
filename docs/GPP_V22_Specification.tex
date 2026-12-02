@@ -1,0 +1,795 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\definecolor{navy}{HTML}{153C64}
+\definecolor{muted}{HTML}{52677B}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\renewcommand{\arraystretch}{1.17}
+\newcommand{\asof}{\operatorname{asof}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\calmonth}{\operatorname{month}}
+\newcommand{\un}[1]{\texttt{#1}}
+\title{\color{navy}\textbf{GPP --- Gold Price Prediction}\\[4pt]
+\Large Version 22: Complete Mathematical Specification}
+\author{GPP Research Project}
+\date{Reconstructed calibration through 27 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+GPP V22 is a five-calendar-month forecasting model for the US-dollar
+price of one troy ounce of gold. It combines 25 monetary, macroeconomic,
+physical-demand, positioning, seasonal, and technical features in a
+regularized regression of future log returns. This document states the
+complete feature definitions, fitted coefficients, temporal availability
+rules, training procedure, and measured historical errors. The coefficients
+refer to the reconstructed V22 calibration, not a purported exact recovery
+of the original data vintage. The DXY experiment was not adopted into V22.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Forecast equation and notation}
+
+Let \(t\) be the forecast origin, \(m=m(t)\) its calendar month,
+and \(P_t>0\) the observed spot gold price in USD per troy ounce.
+Define the nominal target date as
+\[
+  t^\star=\calmonth(t,5),
+\]
+where calendar-month addition preserves the day of the month when possible
+and clips it to the last day of the destination month otherwise.
+For training and evaluation, \(\tau(t)\) is the first available gold-price
+observation on or after \(t^\star\), provided it is no more than seven
+calendar days later. The response is the five-month log return in
+percentage-point units:
+\[
+ y_t=100\ln\!\left(\frac{P_{\tau(t)}}{P_t}\right).
+\]
+The prediction is
+\begin{equation}
+ \boxed{\widehat P_{\tau(t)\mid t}^{\,(22)}
+      =P_t\exp\!\left(\frac{\widehat R_t}{100}\right)} .
+ \label{eq:forecast}
+\end{equation}
+The predicted return is
+\begin{equation}
+\begin{aligned}
+\widehat R_t={}&\alpha+\beta_1Y_2+\beta_2S+\beta_3U+\beta_4V\\
+ &+\beta_5Q+\beta_6Q_3+\beta_7Q_6+\beta_8E+\beta_9H\\
+ &+\beta_{10}C+\beta_{11}D+\beta_{12}F+\beta_{13}T\\
+ &+\beta_{14}J+\beta_{15}I+\beta_{16}Z+\beta_{17}M\\
+ &+\beta_{18}O+\beta_{19}SP_2+\beta_{20}SP_{11}\\
+ &+\beta_{21}X+\beta_{22}BD_9+\beta_{23}A
+   +\beta_{24}IK+\beta_{25}IM .
+\end{aligned}
+\label{eq:return}
+\end{equation}
+
+Throughout the document, \(\ln\) means the natural logarithm,
+\(\pos{x}=\max(0,x)\), and a subscript \(m-k\) denotes a completed
+calendar-month observation \(k\) months before the origin month.
+The operator \(\asof(B,s)\) means the latest valid observation of series
+\(B\) whose observation or availability date, as appropriate, is no later
+than \(s\). In the formulas using daily gold/Treasury differences, the
+historical as-of match is accepted only if it is within seven calendar
+days of the requested date. A missing input is not silently replaced by
+zero unless zero is explicitly part of the mathematical feature.
+
+\section{Calibrated coefficient vector}
+
+The following numerical coefficients were recalculated from the recovered
+training matrix containing 4,837 matured examples. The calibration cutoff
+is 27 November 2026; the last available matured response in the matrix
+is dated 26 November 2026. These are \emph{raw-feature} coefficients,
+after reversing the training-only standardization. Do not standardize
+inputs again when applying this table.
+
+\begin{longtable}{@{}r l p{76mm} r@{}}
+\toprule
+Index & Symbol & Feature & Coefficient \\
+\midrule
+\endfirsthead
+\toprule
+Index & Symbol & Feature & Coefficient \\
+\midrule
+\endhead
+0  & \(\alpha\) & Intercept & \(-28.4495942429\) \\
+1  & \(Y_2\)    & US two-year Treasury yield & \(+1.2034820577\) \\
+2  & \(S\)      & Ten-year minus two-year Treasury spread & \(+1.4781376166\) \\
+3  & \(U\)      & Three-month change in the two-year yield & \(-2.9022165033\) \\
+4  & \(V\)      & Three-month change in the yield spread & \(+0.3404810012\) \\
+5  & \(Q\)      & Log gold-to-silver price ratio & \(+0.0687249971\) \\
+6  & \(Q_3\)    & Three-month change in the log ratio & \(+0.0287277282\) \\
+7  & \(Q_6\)    & Six-month change in the log ratio & \(+0.0080955445\) \\
+8  & \(E\)      & US economic policy uncertainty & \(+0.0204847400\) \\
+9  & \(H\)      & Excess six-month gold appreciation & \(-1.3083526674\) \\
+10 & \(C\)      & USD/CNY exchange-rate level & \(+0.6096307267\) \\
+11 & \(D\)      & Decaying memory of excess appreciation & \(-1.1283952456\) \\
+12 & \(F\)      & Change in estimated GLD shares outstanding & \(-0.0687197955\) \\
+13 & \(T\)      & Trade policy uncertainty & \(+0.0079873009\) \\
+14 & \(J\)      & January seasonal exposure & \(+2.4188775407\) \\
+15 & \(I\)      & Indian gold-buying festival exposure & \(+0.7561565616\) \\
+16 & \(Z\)      & Geopolitical risk & \(+0.0214884058\) \\
+17 & \(M\)      & Real-yield and gold-momentum interaction & \(+0.0199051104\) \\
+18 & \(O\)      & Positive oil-price shock & \(-0.0714018604\) \\
+19 & \(SP_2\)   & Shanghai gold premium, two-month lag & \(+1.2214109966\) \\
+20 & \(SP_{11}\)& Shanghai gold premium, eleven-month lag & \(-0.6464962054\) \\
+21 & \(X\)      & Change in noncommercial futures positioning & \(+0.0337367766\) \\
+22 & \(BD_9\)   & US federal deficit-to-receipts ratio & \(+0.0490320098\) \\
+23 & \(A\)      & US consumer-price inflation & \(-0.6281619315\) \\
+24 & \(IK\)     & Daily Ichimoku Kijun distance (V21) & \(-0.4034206264\) \\
+25 & \(IM\)     & Confirmed monthly Ichimoku cloud distance (V22) & \(+0.0393353290\) \\
+\bottomrule
+\end{longtable}
+
+Substituting these 26 numbers (the intercept plus 25 slopes) into
+Equation~\eqref{eq:return} specifies the reconstructed calibration snapshot.
+They are estimated conditional associations, not causal elasticities or
+percentage shares of total influence. Their numerical magnitudes cannot
+be compared directly because feature scales differ. The operational
+model refits the coefficients monthly as described in Section~\ref{sec:fit}.
+
+\section{Monetary and yield-curve features}
+
+\subsection{Two-year Treasury yield (\(Y_2\))}
+Let \(Y^{2Y}_t\) and \(Y^{10Y}_t\) be US Treasury constant-maturity
+yields observed at the origin. Define
+\begin{equation}
+ Y_2(t)=Y^{2Y}_t .
+\end{equation}
+The units are percent, so a yield of \(4.5\%\) is entered as \(4.5\),
+not \(0.045\). The short-end yield summarizes monetary-policy
+expectations and the opportunity cost of holding gold.
+
+\subsection{Yield-curve spread (\(S\))}
+\begin{equation}
+ S(t)=Y^{10Y}_t-Y^{2Y}_t .
+\end{equation}
+The spread, in percentage points, captures the shape of the yield curve
+and aspects of the economic cycle.
+
+\subsection{Three-month changes (\(U,V\))}
+\begin{align}
+ U(t)&=Y_2(t)-\asof(Y_2,\calmonth(t,-3)),\\
+ V(t)&=S(t)-\asof(S,\calmonth(t,-3)).
+\end{align}
+Both quantities are expressed in percentage points. They identify
+changes in the level and slope of the curve rather than just its
+current state. Use daily FRED series \un{DGS2} and \un{DGS10}.
+
+\section{Relative valuation: gold and silver}
+
+Let \(\overline P^{G}_r\) be the arithmetic mean of observed daily
+gold prices in completed month \(r\), and \(P^{Ag}_r\) the corresponding
+monthly silver price, both in USD per troy ounce. Define
+\begin{equation}
+ q_r=100\ln\!\left(\frac{\overline P^{G}_r}{P^{Ag}_r}\right).
+\end{equation}
+The three predictors are
+\begin{align}
+ Q(t)&=q_{m-1},\\
+ Q_3(t)&=q_{m-1}-q_{m-4},\\
+ Q_6(t)&=q_{m-1}-q_{m-7}.
+\end{align}
+No incomplete current-month average is used. Gold-to-silver relative
+valuation supplies a cross-metal price signal; its changes describe
+the evolution of that divergence.
+
+The exact silver series used by the reconstructed calibration is the
+first column of the archived \un{silver-sp500-monthly.json}, with monthly
+observations starting in January 1990. Its original vendor and series
+identifier were not conclusively preserved in the metadata. Earlier
+project material lists the World Bank Pink Sheet among its sources,
+but this does not establish exact series identity. A replacement silver
+series must be documented and the model refitted rather than silently
+substituted.
+
+\section{Economic and momentum features}
+
+\subsection{Economic policy uncertainty (\(E\))}
+\begin{equation}
+ E(t)=100\ln\left(\frac{EPU_{m-2}}{EPU_{m-14}}\right).
+\end{equation}
+This is the year-over-year log change in the US Economic Policy
+Uncertainty Index, ending two months before the origin month.
+Use FRED \un{USEPUINDXM}.
+
+\subsection{Excess gold appreciation (\(H\))}
+\begin{align}
+ G_6(t)&=100\ln\left(
+       \frac{P_t}{\asof(P,\calmonth(t,-6))}\right),\\
+ H_t&=\pos{G_6(t)-23.06209763211177}.
+\end{align}
+The threshold is expressed in log-return percentage points.
+This feature activates when the previous six-month appreciation exceeds
+the calibrated threshold, capturing an overextension or correction
+mechanism.
+
+\subsection{USD/CNY exchange rate (\(C\))}
+Let \(CNY_r\) denote the monthly exchange rate in Chinese yuan per
+US dollar. Define
+\begin{equation}
+ C(t)=100\ln\left(\frac{CNY_{m-2}}{7}\right).
+\end{equation}
+The constant \(7\) is a scale reference, not a predicted currency rate.
+The feature introduces Chinese exchange-rate conditions.
+Use FRED \un{EXCHUS}.
+
+\subsection{Decaying overextension memory (\(D\))}
+On the ordered sequence of valid gold/Treasury observation dates,
+initialize the memory state at zero and update it recursively:
+\begin{align}
+ K_t&=\max\left(H_t,2^{-1/63}K_{t^-}\right),\\
+ D_t&=K_t-H_t.
+\end{align}
+Here \(t^-\) denotes the preceding observation. The decay half-life is
+63 observations (approximately three trading months), not 63 calendar
+days. The initial state and any undefined early \(H_t\) are handled
+by setting the memory state to zero until the six-month history is
+available. This captures the residual effect of past overextension
+after the current \(H_t\) has declined.
+
+\subsection{GLD fund share-count change (\(F\))}
+Let \(W_d\) be the total ounces of gold in the SPDR Gold Shares trust on
+date \(d\) and \(w_d>0\) the ounces of gold represented by one share.
+The estimated number of outstanding shares is
+\begin{equation}
+ N_d=\frac{W_d}{w_d}.
+\end{equation}
+The predictor is
+\begin{equation}
+ F(t)=100\ln\left(
+ \frac{\asof(N,t-7\text{ days})}
+      {\asof(N,\calmonth(t,-1)-7\text{ days})}\right).
+\end{equation}
+This is a one-calendar-month change in estimated fund shares with a
+seven-calendar-day information lag. It is an ETF positioning proxy,
+not a dollar-denominated flow. The source is the official US GLD
+Historical Archive.
+
+\subsection{Trade policy uncertainty (\(T\))}
+\begin{equation}
+ T(t)=100\ln\left(\frac{TPU_{m-2}}{TPU_{m-14}}\right).
+\end{equation}
+It uses the US EPU trade-policy categorical index, FRED \un{EPUTRADE},
+not the separate trade-policy uncertainty series from a different
+methodology. This describes changes in trade-policy and tariff risk.
+
+\section{Predetermined seasonal demand}
+
+\subsection{January exposure (\(J\))}
+Let the prediction interval be \(\mathcal{H}(t)=[t,\calmonth(t,5))\).
+Define
+\begin{equation}
+ J(t)=\frac{1}{31}
+  \sum_y\left|\mathcal{H}(t)\cap
+  [\mathrm{Jan}\ 1_y,\mathrm{Feb}\ 1_y)\right|,
+\end{equation}
+where the cardinality is the number of overlapping calendar days.
+The sum covers all January intervals intersecting the forecast horizon.
+This is a deterministic seasonal exposure, not a measured future flow.
+
+\subsection{Indian gold-buying festivals (\(I\))}
+The calendar includes Akshaya Tritiya and Dhanteras. For each festival
+date \(f\), use the thirty-day period ending on the festival day:
+\begin{equation}
+ I(t)=\sum_{f}\frac{1}{30}
+ \left|\mathcal{H}(t)\cap[f-29\text{ days},f+1\text{ day})\right|.
+\end{equation}
+The term measures overlap with anticipated purchase periods. The dates
+are known from the festival calendar and are not an observation of
+future gold purchases. Maintain an authoritative calendar for new years.
+The precise date pairs used in the historical reconstruction appear in
+Appendix~\ref{app:festival}.
+
+\section{Risk, real yields, and energy}
+
+\subsection{Geopolitical risk (\(Z\))}
+\begin{equation}
+ Z(t)=100\ln\left(\frac{GPR_{m-2}}{GPR_{m-14}}\right).
+\end{equation}
+The source is the monthly Caldara--Iacoviello Geopolitical Risk Index
+(column \un{GPR}); the reconstruction used the November 2026 data
+vintage, rounded to two decimals. The two-month lag conservatively
+allows time for publication.
+
+\subsection{Real yields and gold momentum interaction (\(M\))}
+Let \(RY_t\) be the daily ten-year inflation-indexed Treasury yield,
+in percent. Define
+\begin{align}
+ G_{12}(t)&=100\ln\left(
+          \frac{P_t}{\asof(P,\calmonth(t,-12))}\right),\\
+ M(t)&=\pos{\asof(RY,t-2\text{ days})}\,\pos{G_{12}(t)}.
+\end{align}
+The real-yield as-of observation must be no more than ten calendar
+days stale relative to its two-day-lagged request. Use FRED
+\un{DFII10}. The feature represents an interaction between positive
+real yields and positive annual gold momentum, rather than a standalone
+linear real-yield effect.
+
+\subsection{Positive WTI price shock (\(O\))}
+\begin{equation}
+ O(t)=\pos{100\ln\left(\frac{WTI_{m-2}}{WTI_{m-3}}\right)}.
+\end{equation}
+Use the positive part of the monthly log oil-price change, ending two
+months before the origin month; FRED \un{MCOILWTICO}. This models
+asymmetry in the relationship between energy price shocks and gold.
+The log ratio requires positive oil prices. Missing or invalid log
+inputs must be excluded or handled with an explicitly documented policy.
+
+\section{Physical-market premiums: Shanghai}
+
+Let \(S_d^{CNY/g}\) be the daily Shanghai Gold Exchange Au99.99 closing
+price in yuan per gram, \(CNY_d\) the daily yuan per USD exchange rate,
+and \(P_d^{G}\) the global gold spot price in USD per troy ounce.
+The conversion uses \(31.1034768\) grams per troy ounce:
+\begin{align}
+ S_d^{USD/oz}&=\frac{31.1034768\,S_d^{CNY/g}}{CNY_d},\\
+ SP_d&=100\ln\left(\frac{S_d^{USD/oz}}{P_d^G}\right).
+\end{align}
+Only matched valid dates across all three daily series are used.
+The monthly premium is the arithmetic mean of the daily log premiums:
+\begin{equation}
+ \overline{SP}_r=\frac{1}{n_r}\sum_{d\in r} SP_d ,
+ \qquad n_r\geq 10 .
+\end{equation}
+The two retained lead--lag predictors are
+\begin{equation}
+ \boxed{SP_2(t)=\overline{SP}_{m-2},\qquad
+ SP_{11}(t)=\overline{SP}_{m-11}.}
+\end{equation}
+These distinct delays allow short- and longer-horizon physical-market
+pressure to enter the forecast. They are empirical lag choices, not
+proof that the premium causes a price change after a fixed delay.
+The SGE price basis is Au99.99, not SHAUPM. Use FRED \un{DEXCHUS}
+for the daily currency conversion. The recovered Shanghai series is
+identified in the project archive as \un{v22-reconstructed-sge.json}.
+
+\section{Futures positioning, fiscal policy, and inflation}
+
+\subsection{COMEX futures positioning (\(X\))}
+Use the CFTC Legacy Futures Only dataset, gold contract market code
+\un{088691}. For each COT report observation date \(d\), define
+\begin{equation}
+ NC_d=100\frac{
+ L_d^{\rm NC}-S_d^{\rm NC}
+ }{OI_d},
+\end{equation}
+where \(L^{\rm NC}\) and \(S^{\rm NC}\) are noncommercial long and short
+positions, and \(OI\) is total open interest. In the CFTC fields these
+are \un{NonComm\_Positions\_Long\_All},
+\un{NonComm\_Positions\_Short\_All}, and \un{Open\_Interest\_All}.
+
+Index the report by its conservative availability date
+\[
+ a(d)=\max\left(d+10\text{ days},
+               \mathrm{actualRelease}(d)+1\text{ day}\right)
+\]
+when a special delayed release date is known; otherwise use
+\(d+10\) days. For the report dates from 1 October through
+5 November 2013, the reconstruction also imposes the availability floor
+12 November 2013. Let \(\widetilde{NC}\) be the series indexed by
+these availability dates. The predictor is
+\begin{equation}
+ X(t)=\asof(\widetilde{NC},t)-
+      \asof(\widetilde{NC},\calmonth(t,-1)).
+\end{equation}
+Publication dates must be checked for exceptional delays such as
+government shutdowns and reporting disruptions. Exact special dates
+used by the reconstruction are listed in Appendix~\ref{app:cot}.
+
+\subsection{US federal deficit-to-receipts ratio (\(BD_9\))}
+Let \(B_r\) be the signed federal surplus or deficit (negative for a
+deficit), and \(Rec_r\) total federal receipts, both in the same monetary
+units. Define the trailing twelve-month deficit-to-receipts ratio with a
+nine-month endpoint lag:
+\begin{equation}
+ BD_9(t)=-100\,
+ \frac{\displaystyle\sum_{k=9}^{20} B_{m-k}}
+      {\displaystyle\sum_{k=9}^{20} Rec_{m-k}} .
+\end{equation}
+A positive value corresponds to a cumulative deficit. Use monthly
+FRED series \un{MTSDS133FMS} and \un{MTSR133FMS}, respectively.
+This variable introduces fiscal conditions while imposing a substantial
+information delay.
+
+\subsection{US headline inflation (\(A\))}
+\begin{equation}
+ A(t)=100\ln\left(\frac{CPI_{m-2}}{CPI_{m-14}}\right).
+\end{equation}
+Use the all-items CPI for all urban consumers, not seasonally adjusted,
+FRED \un{CPIAUCNS}. If a required monthly observation is missing,
+the reconstruction uses the most recent valid annual log-inflation
+observation at or before \(m-2\); it does not interpolate using a later
+month. This is a conservative two-month rule. The original first-release
+archive was not exactly recovered; the reconstructed CPI series uses
+the accessible historical vintage.
+
+\section{Technical analysis: Ichimoku}
+
+\subsection{Daily Kijun distance, introduced in V21 (\(IK\))}
+
+Let \(d(t)\) be the last completed valid daily candle strictly before
+the forecast origin. Let \(h_d,\ell_d,c_d\) be its high, low, and close.
+For a rolling window of \(k\) valid candles, define
+\begin{equation}
+ \operatorname{Mid}_k(d)=
+ \frac{\max_{j=0,\ldots,k-1}h_{d-j}
+      +\min_{j=0,\ldots,k-1}\ell_{d-j}}{2},
+\end{equation}
+where \(d-j\) denotes the \(j\)-th previous valid candle, not calendar
+day subtraction. Then
+\begin{align}
+ Kijun_d&=\operatorname{Mid}_{26}(d),\\
+ IK(t)&=100\ln\left(\frac{c_{d(t)}}{Kijun_{d(t)}}\right).
+\end{align}
+The reconstruction excludes weekday candles for which the high is not
+greater than the low, excludes weekends, and does not use a same-day
+incomplete candle. A stale or missing current candle history is not
+filled with an artificial high or low. The distance measures price
+extension relative to the 26-candle equilibrium.
+
+\subsection{Confirmed monthly cloud distance, introduced in V22 (\(IM\))}
+
+Aggregate completed daily candles into calendar months using maximum
+high, minimum low, and last valid close. Index the resulting monthly
+candles by \(r\) and denote their price close by \(c_r\).
+The standard 9, 26, and 52 period settings are applied at monthly
+granularity:
+\begin{align}
+ \mathcal{T}_r&=\operatorname{Mid}_9(r),&
+ \mathcal{K}_r&=\operatorname{Mid}_{26}(r),\\
+ \mathcal{A}_r&=\frac{\mathcal{T}_{r-26}+
+                         \mathcal{K}_{r-26}}{2},&
+ \mathcal{B}_r&=\operatorname{Mid}_{52}(r-26).
+\end{align}
+The cloud spans at month \(r\) are calculated from data at or before
+\(r-26\), respecting the standard forward plotting displacement without
+accessing future prices. Define the cloud bounds and signed cloud distance:
+\begin{align}
+ U^{\rm cloud}_r&=\max(\mathcal{A}_r,\mathcal{B}_r),\\
+ L^{\rm cloud}_r&=\min(\mathcal{A}_r,\mathcal{B}_r),\\
+ G_r&=\pos{100\ln\frac{c_r}{U^{\rm cloud}_r}}
+     +\min\left(0,100\ln\frac{c_r}{L^{\rm cloud}_r}\right).
+\end{align}
+Define bullish and bearish confirmation conditions:
+\begin{align}
+ B_r^+ &=
+ \left\{
+ G_r>0,\quad\mathcal{T}_r>\mathcal{K}_r,\quad
+ \mathcal{A}_r>\mathcal{B}_r,\quad c_r>c_{r-26}
+ \right\},\\
+ B_r^- &=
+ \left\{
+ G_r<0,\quad\mathcal{T}_r<\mathcal{K}_r,\quad
+ \mathcal{A}_r<\mathcal{B}_r,\quad c_r<c_{r-26}
+ \right\}.
+\end{align}
+Each brace denotes a conjunction: all listed conditions must hold.
+The final feature uses \(r=m-1\), the last completed month:
+\begin{equation}
+ \boxed{IM(t)=
+ \begin{cases}
+ G_{m-1},& B_{m-1}^{+}\ \text{or}\ B_{m-1}^{-},\\
+ 0,& \text{otherwise, provided the indicators are available}.
+ \end{cases}}
+\end{equation}
+If the underlying candles or rolling indicators are unavailable, \(IM\)
+is missing rather than zero. At least 78 completed monthly candles
+are required to obtain the 52-period cloud span shifted by 26 months.
+The signal represents strong, confirmed long-horizon trend extension.
+
+\section{Model fitting and deployment}
+\label{sec:fit}
+
+\subsection{Expanding-window ridge regression}
+At each monthly model update, retain only training rows whose realized
+target date is no later than the final day of the preceding calendar
+month. Thus, for a forecast in month \(m\), the training set is
+\begin{equation}
+ \mathcal{D}_m=\{(x_i,y_i):\tau(t_i)\leq
+          \mathrm{EndOfMonth}(m-1)\}.
+\end{equation}
+This prevents a five-month forecast from using still-unrealized
+historical outcomes as training labels.
+
+Let \(n=|\mathcal{D}_m|\), \(p=25\), and let \(x_i\) be the vector of
+the 25 features in the exact order of the coefficient table. Set
+\begin{align}
+ \mu_j&=\frac1n\sum_{i=1}^{n} x_{ij},\\
+ \sigma_j&=\sqrt{\frac1n\sum_{i=1}^{n}(x_{ij}-\mu_j)^2},\\
+ z_{ij}&=\frac{x_{ij}-\mu_j}{\sigma_j},\qquad
+ \bar y=\frac1n\sum_{i=1}^{n}y_i .
+\end{align}
+Use \(\sigma_j=1\) when the standard deviation is zero. Compute means
+and standard deviations from the retained training set only, never
+from the evaluation window.
+
+The regularization factor is \(\lambda=0.25\). The objective is
+\begin{equation}
+ \min_{a,w}\left[
+ \frac1n\sum_{i=1}^{n}(y_i-a-z_i^\top w)^2+
+ \lambda\sum_{j=1}^{25}w_j^2
+ \right],
+ \label{eq:ridge}
+\end{equation}
+with an unpenalized intercept. If \(\mathbf{Z}\) is the standardized
+training design matrix and \(\mathbf{y}\) is the response vector, the
+closed-form solution is
+\begin{align}
+ w&=\left(\frac{\mathbf{Z}^{\top}\mathbf{Z}}{n}
+        +0.25\,\mathbf{I}_{25}\right)^{-1}
+        \frac{\mathbf{Z}^{\top}(\mathbf{y}-\bar y\mathbf{1})}{n},\\
+ \beta_j&=\frac{w_j}{\sigma_j},\\
+ \alpha&=\bar y-\sum_{j=1}^{25}\beta_j\mu_j .
+\end{align}
+In numerical code, solve the linear system rather than explicitly
+inverting the matrix. The raw-feature coefficients \(\alpha,\beta\)
+are then directly applicable in Equation~\eqref{eq:return}.
+
+\subsection{Information and evaluation rules}
+\begin{enumerate}
+ \item Select an origin date with valid observed gold and Treasury data.
+ The model is defined after those observations have become available.
+ \item Construct the 25 predictors using the applicable observation
+ date, release date, as-of rule, and lag. Monthly gold/silver and
+ Ichimoku inputs use completed months only; COT uses availability dates.
+ \item Exclude rows with missing required inputs or missing matured
+ targets. In the historical reconstruction a common coverage mask,
+ inherited from earlier versions, was also retained for comparability:
+ available gold and Treasury series and real-yield, broad-dollar,
+ and VIX coverage plus their historical lags. The latter coverage
+ series are not additional regression predictors.
+ \item At the beginning of each month, refit using only matured
+ outcomes through the previous month-end; freeze that coefficient
+ vector for forecasts during the month.
+ \item Calculate \(\widehat R_t\) from the current input vector
+ and convert back to USD per ounce using Equation~\eqref{eq:forecast}.
+ \item Evaluate the prediction against the selected actual target
+ trading date. Do not replace a historical forecast with a value fitted
+ using its realized outcome.
+\end{enumerate}
+
+The numerical table in Section 2 is a final research refit as of
+27 November 2026. It is suitable as a dated coefficient snapshot;
+historical rows must instead use the coefficient vintage that would have
+been available at their own forecast origins.
+
+\section{Historical validation and limitations}
+
+\subsection{Measurement}
+The recovered matrix includes 4,837 matured training examples, with
+forecast origins from 1 February 2007 through 26 June 2026 and realized
+targets from 2 July 2007 through 26 November 2026.
+The historical evaluation includes 2,972 matched forecasts with
+target dates from 2 January 2015 through 26 November 2026.
+
+Mean absolute percentage error is defined on the positive target prices:
+\begin{equation}
+ \operatorname{MAPE}=
+ \frac{100}{N}\sum_{i=1}^N
+ \left|\frac{\widehat P_i-P_i}{P_i}\right|.
+\end{equation}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Evaluation period (target dates) & Forecasts & MAPE \\
+\midrule
+2015--26 November 2026 & 2,972 & \(5.341178\%\)\\
+2023--26 November 2026 & 973 & \(5.364982\%\)\\
+Last twelve months of the evaluation & 249 & \(7.598524\%\)\\
+Last three months of the evaluation & 63 & \(4.614860\%\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The full-window MAE and RMSE are approximately USD 109.24 and
+USD 166.96 per troy ounce, respectively. These metrics describe
+historical forecast error and do not imply a guaranteed success
+probability or maximum future error.
+
+For comparison, the previously reported original V22 full-period
+MAPE was \(5.345593\%\). The reconstructed result is very close, but
+the original feature matrix and original data vintages were not fully
+recoverable. The similar error does not establish exact identity.
+
+\subsection{Worked historical forecast}
+For the forecast origin 26 June 2026, the observed origin price was
+USD \(4{,}089.26\) per ounce. Using the coefficient vintage fitted
+before June 2026 and the inputs available at the origin, the model's
+estimated log return was approximately \(-1.044120\) percentage points.
+Thus
+\[
+ \widehat P=4{,}089.26\exp(-1.044120/100)
+          \simeq 4{,}046.79.
+\]
+The realized target close on 26 November 2026 was USD \(3{,}567.47\),
+giving an absolute percentage error of about \(13.44\%\).
+The example demonstrates that individual errors can materially exceed
+the average MAPE.
+
+\subsection{Data-vintage and statistical limitations}
+\begin{itemize}
+ \item The reconstruction uses accessible historical data versions,
+ not a complete point-in-time archive of every macroeconomic release.
+ Publication buffers reduce but cannot establish the absence of all
+ historical revisions or information leakage.
+ \item The technical predictors were rebuilt from alternative genuine
+ OHLC series: StatMuse monthly bars for January 1999--June 2004,
+ MT4-derived daily candles for July 2004--December 2020, and Sepaul
+ Research hourly XAU/USD data aggregated to daily UTC candles for
+ January 2021--September 2026. Differences in data vendors and quote
+ cutoffs can change the results.
+ \item Because the replacement OHLC archive ends in September 2026,
+ the reconstructed calibration cannot responsibly issue a fresh
+ November or December forecast without obtaining current daily and
+ monthly candles. It is not permissible to carry stale technical
+ inputs forward indefinitely or invent recent candle highs and lows.
+ \item Forecasts issued close together have correlated, overlapping
+ five-month horizons. The number of daily observations is not the
+ number of independent forecast experiments.
+ \item Earlier V22 feature selection used historical performance.
+ A historical expanding-window backtest does not by itself constitute
+ a wholly independent prospective test of the entire model design.
+\end{itemize}
+
+\subsection{DXY and the version boundary}
+V22 does not contain a direct DXY regression term. A subsequent
+experiment tested 60 combinations of DXY level or 1-, 3-, and
+6-month changes with alternative observation lags. The best
+pre-test candidate was a six-month log change ending eight months
+before the forecast origin. Although that candidate improved some
+historical periods, its MAPE on the 2023+ target window increased
+from \(5.364982\%\) to approximately \(5.497423\%\). Accordingly,
+the DXY candidate was not approved as an operational V23 and is not
+included in the V22 equations or coefficient vector.
+
+\section{Data sources and implementation checklist}
+
+\begin{longtable}{@{}p{35mm}p{65mm}p{52mm}@{}}
+\toprule
+Data & Source / identifier & Timing rule\\
+\midrule
+\endfirsthead
+\toprule
+Data & Source / identifier & Timing rule\\
+\midrule
+\endhead
+Gold spot & Archived project daily gold-price series, USD/troy oz
+ & Observed close at origin; first target observation on/after five months\\
+Treasury yields & FRED \un{DGS2}, \un{DGS10}
+ & Daily observed yields; three-month changes\\
+Silver & Project monthly archive, first column
+ & Last completed month; 3- and 6-month changes\\
+EPU & FRED \un{USEPUINDXM}
+ & Two-month endpoint lag; annual log change\\
+Monthly CNY & FRED \un{EXCHUS}
+ & Two-month lag\\
+GLD & SPDR Gold Shares historical archive
+ & One-month change, seven-day buffer\\
+Trade uncertainty & FRED \un{EPUTRADE}
+ & Two-month endpoint lag; annual log change\\
+Festival calendar & Akshaya Tritiya, Dhanteras
+ & Predetermined 30-day windows\\
+GPR & Caldara--Iacoviello monthly \un{GPR}
+ & Two-month endpoint lag; annual log change\\
+Real yield & FRED \un{DFII10}
+ & Two-day lag; ten-day maximum staleness\\
+WTI & FRED \un{MCOILWTICO}
+ & Positive monthly log change ending \(m-2\)\\
+Shanghai premium & SGE Au99.99, XAU/USD, FRED \un{DEXCHUS}
+ & Matched daily prices; 2- and 11-month lags\\
+COT & CFTC Legacy Futures Only, \un{088691}
+ & Report dates plus conservative availability lag\\
+Federal fiscal data & FRED \un{MTSDS133FMS}, \un{MTSR133FMS}
+ & Twelve-month sum ending \(m-9\)\\
+CPI & FRED \un{CPIAUCNS}
+ & Annual log change ending \(m-2\)\\
+Ichimoku & Genuine gold OHLC daily and monthly candles
+ & Prior completed trading candle/month\\
+\bottomrule
+\end{longtable}
+
+\textbf{Useful official source pages:}
+\begin{itemize}
+ \item \href{https://fred.stlouisfed.org/series/DGS2}{FRED: DGS2};
+       \href{https://fred.stlouisfed.org/series/DGS10}{DGS10};
+       \href{https://fred.stlouisfed.org/series/DFII10}{DFII10}.
+ \item \href{https://fred.stlouisfed.org/series/USEPUINDXM}{US economic policy uncertainty};
+       \href{https://fred.stlouisfed.org/series/EPUTRADE}{trade policy uncertainty}.
+ \item \href{https://fred.stlouisfed.org/series/EXCHUS}{Monthly USD/CNY};
+       \href{https://fred.stlouisfed.org/series/DEXCHUS}{daily USD/CNY};
+       \href{https://fred.stlouisfed.org/series/MCOILWTICO}{monthly WTI}.
+ \item \href{https://www.spdrgoldshares.com/usa/gld/}{SPDR Gold Shares historical archive}.
+ \item \href{https://policyuncertainty.com/gpr.html}{Caldara--Iacoviello Geopolitical Risk Index}.
+ \item \href{https://publicreporting.cftc.gov/Commitments-of-Traders/Legacy-Futures-Only/6dca-aqww}{CFTC Legacy Futures Only}.
+ \item \href{https://fred.stlouisfed.org/series/MTSDS133FMS}{US federal surplus/deficit};
+       \href{https://fred.stlouisfed.org/series/MTSR133FMS}{federal receipts};
+       \href{https://fred.stlouisfed.org/series/CPIAUCNS}{US CPI}.
+\end{itemize}
+The retained derived training checkpoint is
+\un{GPP\_V23\_reconstructed\_training.csv}; despite its research filename,
+its first 25 named feature columns constitute the reconstructed V22
+design matrix. The additional DXY columns belong only to the rejected
+experiment and must not enter the V22 fit. The date and response columns
+are \un{origin\_date}, \un{origin\_gold\_usd},
+\un{maturity\_date}, \un{actual\_target\_gold\_usd}, and
+\un{target\_log\_return\_percent}.
+
+\appendix
+\section{Festival calendar used in reconstruction}
+\label{app:festival}
+These are the calendar inputs encoded in the recovered model. Dates for
+new years must be verified before forecasting; any historical calendar
+correction must be documented and followed by a new validation.
+\begin{center}
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}
+\toprule
+Year & Akshaya Tritiya & Dhanteras & Year & Akshaya Tritiya & Dhanteras\\
+\midrule
+2005 & May 11 & Oct 30 & 2017 & Apr 28 & Oct 17\\
+2006 & Apr 30 & Oct 19 & 2018 & Apr 18 & Nov 05\\
+2007 & Apr 19 & Nov 07 & 2019 & May 07 & Oct 25\\
+2008 & May 07 & Oct 26 & 2020 & Apr 26 & Nov 13\\
+2009 & Apr 27 & Oct 15 & 2021 & May 14 & Nov 02\\
+2010 & May 16 & Nov 03 & 2022 & May 03 & Oct 22\\
+2011 & May 06 & Oct 24 & 2023 & Apr 22 & Nov 10\\
+2012 & Apr 24 & Nov 11 & 2024 & May 10 & Oct 29\\
+2013 & May 12 & Nov 01 & 2025 & Apr 30 & Oct 18\\
+2014 & May 02 & Oct 21 & 2026 & Apr 19 & Nov 06\\
+2015 & Apr 21 & Nov 08 & 2027 & May 09 & Oct 27\\
+2016 & May 09 & Oct 27 & & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Exceptional COT report-release dates}
+\label{app:cot}
+For the table below the conservative availability date is the later of
+report date plus ten days and the listed release date plus one day.
+Dates are given as ISO calendar dates. The 2013 availability floor
+specified in the text also applies.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Report date & Release date & Report date & Release date\\
+\midrule
+2018-12-24 & 2019-02-01 & 2025-09-30 & 2025-11-19\\
+2018-12-31 & 2019-02-05 & 2025-10-07 & 2025-11-21\\
+2019-01-08 & 2019-02-08 & 2025-10-14 & 2025-11-25\\
+2019-01-15 & 2019-02-12 & 2025-10-21 & 2025-12-02\\
+2019-01-22 & 2019-02-15 & 2025-10-28 & 2025-12-05\\
+2019-01-29 & 2019-02-19 & 2025-11-04 & 2025-12-09\\
+2019-02-05 & 2019-02-22 & 2025-11-10 & 2025-12-10\\
+2019-02-12 & 2019-02-26 & 2025-11-18 & 2025-12-12\\
+2019-02-19 & 2019-03-01 & 2025-11-25 & 2025-12-15\\
+2019-02-26 & 2019-03-05 & 2025-12-02 & 2025-12-17\\
+2019-03-05 & 2019-03-08 & 2025-12-09 & 2025-12-19\\
+2023-01-31 & 2023-02-24 & 2025-12-16 & 2025-12-23\\
+2023-02-07 & 2023-03-03 & 2025-12-23 & 2025-12-29\\
+2023-02-14 & 2023-03-08 & &\\
+2023-02-21 & 2023-03-10 & &\\
+2023-02-28 & 2023-03-14 & &\\
+2023-03-07 & 2023-03-16 & &\\
+2023-03-14 & 2023-03-21 & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+\textcolor{muted}{\small
+Research specification: reconstructed GPP V22 calibration.
+Historical results are not a guarantee of future performance.}
+\end{document}

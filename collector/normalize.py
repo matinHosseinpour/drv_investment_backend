@@ -36,7 +36,7 @@ def num(x):
  if not math.isfinite(value):raise ValueError('nonfinite source value')
  return value
 def parse_fred(source):
- code=source['id'];monthly=code in ['USEPUINDXM','EXCHUS','EPUTRADE','MCOILWTICO','MTSDS133FMS','MTSR133FMS'];rows=[]
+ code=source['id'];monthly=code in ['USEPUINDXM','EXCHUS','EPUTRADE','MCOILWTICO','MTSDS133FMS','MTSR133FMS','CPIAUCNS'];rows=[]
  for r in csv.DictReader((raw/source['file']).read_text().splitlines()):
   date=r.get('observation_date') or r.get('DATE');value=r[code]
   dt.date.fromisoformat(date)
@@ -47,7 +47,7 @@ def parse_fred(source):
 
 def parse_source(s):
  id=s['id'];file=raw/s['file']
- if id in ['DGS2','DGS10','DFII10','DTWEXBGS','VIXCLS','DEXCHUS','USEPUINDXM','EXCHUS','EPUTRADE','MCOILWTICO','MTSDS133FMS','MTSR133FMS']:return parse_fred(s)
+ if id in ['DGS2','DGS10','DFII10','DTWEXBGS','VIXCLS','DEXCHUS','USEPUINDXM','EXCHUS','EPUTRADE','MCOILWTICO','MTSDS133FMS','MTSR133FMS','CPIAUCNS']:return parse_fred(s)
  if id=='gold_intraday':
   text=file.read_text();match=re.search(re.escape('$("#ChartBlock-0")')+r'\.msHighcharts\(\{\s*chartData:\s*(\[\[.*?\]\])',text,re.S)
   if not match:raise ValueError('timestamped quote unavailable')
@@ -57,14 +57,17 @@ def parse_source(s):
   if date==asof and isinstance(price,(int,float)) and price>0:data['provisionalQuotes']=[{'date':asof,'value':price,'status':'provisional','kind':'intraday','observedAtUTC':observed.isoformat(),'timezone':'Asia/Tehran','retrievedAtUTC':s['retrievedAtUTC'],'sourceUrl':s['url'],'useForTraining':False,'useForEvaluation':False}]
   return [[date,price]]
  if id=='gold':
-  rows=[];flags=set(data['goldFlaggedDates'])
+  rows=[];flags=set(data['goldFlaggedDates']);technical={r[0]:r for r in data.get('v22Inputs',{}).get('goldOhlc',[])}
   for r in json.loads(file.read_text())['data']:
    date=r[6].replace('/','-');dt.date.fromisoformat(date)
    if date>=asof:continue
    op,lo,hi,close=map(num,r[:4]);assert close>0 and all(math.isfinite(v) for v in [op,lo,hi,close]);rows.append([date,close])
-   if 0<lo<=op<=hi and lo<=close<=hi:flags.discard(date)
-   else:flags.add(date)
-  assert rows;data['gold']=merge(data['gold'],rows,'gold');data['goldFlaggedDates']=sorted(flags);return rows
+   if 0<lo<=op<=hi and lo<=close<=hi:
+    flags.discard(date)
+    if hi>lo and dt.date.fromisoformat(date).weekday()<5:technical[date]=[date,op,hi,lo,close]
+    else:technical.pop(date,None)
+   else:flags.add(date);technical.pop(date,None)
+  data.setdefault('v22Inputs',{})['goldOhlc']=sorted(technical.values());assert rows;data['gold']=merge(data['gold'],rows,'gold');data['goldFlaggedDates']=sorted(flags);return rows
  if id=='silver':
   rows=[];col=None
   for r in xlsx_rows(file):
@@ -165,7 +168,7 @@ for date,value in data['series']['SGE_Au9999']:
  if world and rate and world>0 and rate>0 and value>0:
   usd=31.1034768*value/rate;premium=100*math.log(usd/world);daily.append([date,value,rate,world,usd,premium]);groups.setdefault(date[:7],[]).append(premium)
 monthly=[[m,sum(values)/len(values)] for m,values in sorted(groups.items())];data['shanghaiPremium'].update(daily=daily,monthly=monthly,lastCompleteMonth=monthly[-1][0],monthlyCoverage=[{'period':m,'value':v,'validSharedDays':len(groups[m])} for m,v in monthly])
-all_series={**data['series'],'gold':data['gold'],'gld':[[r[0],r[1]] for r in data['gld']],'silver_monthly':data['silverMonthly'],'shanghai_premium_monthly':monthly,'CPIAUCNS_first_release':[[r['period'],r['value']] for r in data['v20Inputs']['cpiFirstRelease']],'COT_Gold_088691':[[r['reportDate'],r['value']] for r in data['v20Inputs']['cot']]}
+all_series={**data['series'],'gold_ohlc_daily':[[r[0],r[4]] for r in data.get('v22Inputs',{}).get('goldOhlc',[])],'gold':data['gold'],'gld':[[r[0],r[1]] for r in data['gld']],'silver_monthly':data['silverMonthly'],'shanghai_premium_monthly':monthly,'CPIAUCNS_first_release':[[r['period'],r['value']] for r in data['v20Inputs']['cpiFirstRelease']],'COT_Gold_088691':[[r['reportDate'],r['value']] for r in data['v20Inputs']['cot']]}
 for key,rows in all_series.items():
  valid=[r for r in rows if r[1] is not None];data['coverage'][key]={'rows':len(rows),'first':min(r[0] for r in valid) if valid else None,'last':max(r[0] for r in valid) if valid else None}
 previous={s['id']:s for s in data.get('live',{}).get('sources',[])}
