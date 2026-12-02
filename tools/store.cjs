@@ -92,6 +92,9 @@ db.transaction(()=>{
   db.prepare("INSERT INTO settings(key,value) VALUES('rbac_migration_v1',?)").run(now);
  }
 })();
+db.exec(`CREATE TABLE IF NOT EXISTS ingestion_checks(id TEXT PRIMARY KEY,source_id TEXT NOT NULL,phase TEXT NOT NULL,status TEXT NOT NULL,code TEXT,last_attempt_at TEXT NOT NULL,last_success_at TEXT,observed_through TEXT,observations INTEGER,attempts INTEGER NOT NULL DEFAULT 0,failures INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ingestion_events(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id TEXT NOT NULL,phase TEXT NOT NULL,status TEXT NOT NULL,code TEXT,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ingestion_events_source ON ingestion_events(source_id,id);`);
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}

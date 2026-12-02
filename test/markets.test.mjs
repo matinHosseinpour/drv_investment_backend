@@ -1,6 +1,7 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {mkdtempSync,rmSync} from 'node:fs';import os from 'node:os';import path from 'node:path';
 const require=createRequire(import.meta.url),{assets,quote,history,view}=require('../engine/markets.cjs');
 const now=Date.parse('2026-12-02T09:00:00Z'),usd=assets.find(a=>a.id==='usd');
 test('Iran markets have explicit rial provenance; silver is 999 per gram and tether is IRR, not USD',()=>{
@@ -22,7 +23,7 @@ test('daily history is sorted and deduplicated without forward filling or fake c
 });
 
 test('quote/history cache shares inflight requests, preserves good data on failure, and bounds retries',async()=>{
- const {MarketsService}=require('../dist/markets.js'),values=new Map(),db={get:k=>values.get(k),set:(k,v)=>values.set(k,v)},service=new MarketsService(db),originalFetch=globalThis.fetch,env=process.env.NODE_ENV;
+ const directory=mkdtempSync(path.join(os.tmpdir(),'chart-market-health-')),sql=require('../tools/store.cjs').openStore(directory);const {MarketsService}=require('../dist/markets.js'),values=new Map(),db={sql,get:k=>values.get(k),set:(k,v)=>values.set(k,v)},service=new MarketsService(db),originalFetch=globalThis.fetch,env=process.env.NODE_ENV;
  process.env.NODE_ENV='development';let calls=0,broken=false;
  globalThis.fetch=async url=>{calls++;await new Promise(r=>setTimeout(r,5));if(broken)throw Error('offline');return new Response(JSON.stringify(String(url).includes('ajax.json')?{current:Object.fromEntries(assets.map(a=>[a.instrument,{p:'1,000,000',ts:new Date().toISOString().slice(0,10)+' 00:00:00'}]))}:{recordsTotal:1,data:[['100','90','110','105','','','2026/12/01']]}),{status:200});};
  try{
@@ -33,5 +34,5 @@ test('quote/history cache shares inflight requests, preserves good data on failu
   const stale=await service.history('usd');assert.equal(stale.rows.length,1);assert.equal(stale.status,'stale');await service.history('usd');assert.equal(calls,3);
   values.delete('market:quotesAttempt');await service.refreshQuotes();const offline=await service.summary();assert.equal(offline.items[0].value,100000);assert.equal(offline.items[0].fetchStatus,'failed');assert.equal(offline.items[0].observedAt,a.items[0].observedAt);
   await assert.rejects(service.history('https://untrusted.example/'));await service.onModuleDestroy();
- }finally{globalThis.fetch=originalFetch;if(env===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=env;}
+ }finally{sql.close();rmSync(directory,{recursive:true,force:true});globalThis.fetch=originalFetch;if(env===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=env;}
 });

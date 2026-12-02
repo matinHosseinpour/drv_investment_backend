@@ -1,4 +1,4 @@
-import {createRequire} from 'node:module';import {test} from 'node:test';import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';import os from 'node:os';import path from 'node:path';import {createRequire} from 'node:module';import {test} from 'node:test';import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url),m=require('../engine/commodities.cjs'),market=require('../engine/markets.cjs'),now=Date.parse('2026-12-02T09:00:00Z');
 const quote=(date,value,precision='day')=>({sourceDate:date,value,timePrecision:precision,observedAt:date+'T08:59:00Z',retrievedAt:date+'T09:00:00Z'});
 function trade(overrides={}){return {GoodsName:'مس کاتد',Category:'1-3-16',ProducerName:'ملی صنایع مس ایران',ContractType:'نقدی',Currency:'ریال',Unit:'تن',Quantity:2,Price:10000000,TotalPrice:20000000,date:'1405/09/08',Symbol:'CU',arzehPk:'1',Tasvieh:'نقدی',...overrides};}
@@ -23,9 +23,9 @@ test('rebar proxy is flagged approximate, excludes a newer market quote and uses
 });
 
 test('a recent IME cache does not suppress annual history; only verified HTTPS provider URLs are permitted',async()=>{
- const {MarketsService}=require('../dist/markets.js'),values=new Map([['market:copper:history',JSON.stringify({rows:[{date:'2026-11-29',close:1}],retrievedAt:new Date().toISOString()})]]),service=new MarketsService({get:k=>values.get(k),set:(k,v)=>values.set(k,v)}),original=globalThis.fetch,env=process.env.NODE_ENV;let body,calls=0;
+ const directory=mkdtempSync(path.join(os.tmpdir(),'chart-ime-health-')),sql=require('../tools/store.cjs').openStore(directory);const {MarketsService}=require('../dist/markets.js'),values=new Map([['market:copper:history',JSON.stringify({rows:[{date:'2026-11-29',close:1}],retrievedAt:new Date().toISOString()})]]),service=new MarketsService({sql,get:k=>values.get(k),set:(k,v)=>values.set(k,v)}),original=globalThis.fetch,env=process.env.NODE_ENV;let body,calls=0;
  process.env.NODE_ENV='development';globalThis.fetch=async(url,options)=>{calls++;assert.ok(String(url).startsWith('https://www.ime.co.ir/'));body=JSON.parse(options.body);return new Response(JSON.stringify({d:[trade()]}));};
  try{const h=await service.history('copper');assert.equal(calls,1);assert.equal(h.rows[0].close,1000000);assert.ok(h.archiveRetrievedAt);assert.equal(body.Cat,3);assert.equal(body.SubCat,16);assert.equal(body.MainCat,1);assert.notEqual(body.GregorianFromDate,body.GregorianToDate);await service.history('copper');assert.equal(calls,1);
   await assert.rejects(service.fetchText('http://www.ime.co.ir/'));await assert.rejects(service.fetchText('https://untrusted.invalid/'));await service.onModuleDestroy();
- }finally{globalThis.fetch=original;if(env===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=env;}
+ }finally{sql.close();rmSync(directory,{recursive:true,force:true});globalThis.fetch=original;if(env===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=env;}
 });
