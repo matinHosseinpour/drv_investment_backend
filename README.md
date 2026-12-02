@@ -74,7 +74,8 @@ forecasts. Importing cannot recover outputs that were never saved.
 
 Authenticated `GET /api/models/prediction-history` accepts `targetDate`, optional
 comma-separated `featureIds`, `excludeFlagged` and a pagination `cursor`. The
-chart uses the latest issue per Tehran day for one fixed target date. The list
+chart can show every timestamped revision or the latest issue per Tehran day
+for one fixed target date. The list
 retains every intraday revision (100 per page). Default published forecasts are
 shared with authenticated users; custom factor/quality selections are visible
 only to the user who requested those calculations. Different model structures,

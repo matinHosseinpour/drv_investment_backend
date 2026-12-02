@@ -24,7 +24,7 @@ test('only published live outputs are archived, exactly once; historical refits 
 });
 test('the chart keeps the last issue per Tehran day while all hourly revisions remain immutable and persist after reopening',()=>{
  save('2026-12-01T10:00:00Z',4010);save('2026-12-01T21:00:00Z',4020);save('2026-12-02T10:00:00Z',4030);
- const r=query();assert.equal(r.total,4);assert.deepEqual(r.daily.map(x=>[x.issuedDay,x.price]),[['2026-11-30',4000],['2026-12-01',4010],['2026-12-02',4030]]);assert.equal(r.updates[1].issuedDay,'2026-12-02');assert.equal(r.daily.at(-1).targetDate,'2026-12-09');assert.equal(r.daily.at(-1).maxTrainingTarget,'2026-11-28');
+ const r=query();assert.equal(r.total,4);assert.equal(r.timeline.length,4);assert.deepEqual(r.timeline.map(x=>x.price),[4000,4010,4020,4030]);assert.deepEqual(r.daily.map(x=>[x.issuedDay,x.price]),[['2026-11-30',4000],['2026-12-01',4010],['2026-12-02',4030]]);assert.equal(r.updates[1].issuedDay,'2026-12-02');assert.equal(r.daily.at(-1).targetDate,'2026-12-09');assert.equal(r.daily.at(-1).maxTrainingTarget,'2026-11-28');
  const second=openStore(dir);assert.equal(second.prepare('SELECT COUNT(*) n FROM forecast_issues').get().n,4);second.close();
 });
 test('custom factor histories are owner scoped and quality/model profiles never mix with the default public forecast',()=>{
