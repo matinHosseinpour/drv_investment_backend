@@ -30,6 +30,15 @@ for(const column of ['id','created_at','last_seen_at','device','television_until
 const updateId=db.prepare('UPDATE sessions SET id=? WHERE hash=?');
 for(const row of db.prepare('SELECT hash FROM sessions WHERE id IS NULL').all())updateId.run(crypto.randomUUID(),row.hash);
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS sessions_id ON sessions(id); CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id); PRAGMA user_version = 2');
+db.exec(`
+CREATE TABLE IF NOT EXISTS chat_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id),created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS chat_messages(id INTEGER PRIMARY KEY AUTOINCREMENT,thread_id TEXT NOT NULL REFERENCES chat_threads(id),author_id TEXT NOT NULL REFERENCES users(id),author_role TEXT NOT NULL,text TEXT NOT NULL,context TEXT,client_id TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(author_id,client_id));
+CREATE TABLE IF NOT EXISTS chat_attachments(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id),message_id INTEGER REFERENCES chat_messages(id),kind TEXT NOT NULL,mime TEXT NOT NULL,bytes INTEGER NOT NULL,data BLOB NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS chat_reads(thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),last_id INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(thread_id,user_id));
+CREATE INDEX IF NOT EXISTS chat_messages_thread ON chat_messages(thread_id,id);
+CREATE INDEX IF NOT EXISTS chat_attachments_message ON chat_attachments(message_id);
+CREATE INDEX IF NOT EXISTS chat_attachments_owner ON chat_attachments(owner_id);
+`);
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}

@@ -35,6 +35,33 @@ revoke sessions. Origin checks, login limits and administrator-only refresh and
 invitation routes are enforced server-side. Personal jobs are owner-scoped;
 default market reports are shared only among authenticated accounts.
 
+## Private bug-report chat
+
+The floating camera captures the visible application viewport on demand. A
+one-second hold unlocks dragging; its position is saved locally per user. The
+client can add colored rectangles, then send the image with text and/or a voice
+recording. Microphone capture starts only after a user action and permission;
+recordings stop at two minutes and can be previewed or deleted before sending.
+
+Conversations, read receipts and binary attachments persist in the existing
+SQLite database under `storage/`. Users can access their own conversation only;
+administrators can read and reply to all reports. Lists and media recheck the
+session and ownership on every request. Media responses are private/no-store,
+support byte ranges for mobile audio, and are not cached by the PWA. Message
+retries use an idempotency key. Uploads accept bounded JPEG/PNG and supported
+audio containers, with a six-megabyte file limit and a 100 MiB per-user quota.
+Unsent uploads older than one day are removed on the next upload. Include the
+database in private backups; screenshot and voice content is never logged.
+
+When deploying this feature, update **both application containers and the active
+HTTPS Nginx configuration**. The supplied host/container configurations retain
+the normal 64k request limit and permit 6m only on the attachment upload routes.
+`microphone=(self)` allows recording on this origin; camera/geolocation remain
+disabled. The CSP allows same-origin and local blob media for voice previews.
+The DOM capture uses [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro)
+and browser recording checks supported formats with
+[MediaRecorder.isTypeSupported](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static).
+
 ## Data and models
 
 `seed/models.json` contains the public historical input data and model
