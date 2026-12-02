@@ -39,6 +39,22 @@ CREATE INDEX IF NOT EXISTS chat_messages_thread ON chat_messages(thread_id,id);
 CREATE INDEX IF NOT EXISTS chat_attachments_message ON chat_attachments(message_id);
 CREATE INDEX IF NOT EXISTS chat_attachments_owner ON chat_attachments(owner_id);
 `);
+db.exec(`
+CREATE TABLE IF NOT EXISTS forecast_issues(
+ id TEXT PRIMARY KEY,scope TEXT NOT NULL,snapshot_id TEXT NOT NULL REFERENCES snapshots(id),selection_key TEXT NOT NULL,
+ issued_at TEXT NOT NULL,issued_day TEXT NOT NULL,calculated_at TEXT NOT NULL,origin_date TEXT NOT NULL,
+ model_id TEXT NOT NULL,feature_ids TEXT NOT NULL,exclude_flagged INTEGER NOT NULL,fingerprint TEXT NOT NULL,
+ source_as_of_date TEXT,origin_gold REAL,origin_basis TEXT NOT NULL,input_audit TEXT NOT NULL,
+ archived_at TEXT NOT NULL,provenance TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS forecast_values(
+ issue_id TEXT NOT NULL REFERENCES forecast_issues(id),target_date TEXT NOT NULL,horizon_days INTEGER NOT NULL,
+ price REAL,lower_value REAL,upper_value REAL,calibration_samples INTEGER NOT NULL,training_cutoff TEXT,max_training_target TEXT,reason TEXT,
+ PRIMARY KEY(issue_id,target_date)
+);
+CREATE INDEX IF NOT EXISTS forecast_issues_selection ON forecast_issues(selection_key,scope,issued_at,id);
+CREATE INDEX IF NOT EXISTS forecast_values_target ON forecast_values(target_date,issue_id);
+`);
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}

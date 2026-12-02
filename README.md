@@ -62,6 +62,31 @@ The DOM capture uses [html2canvas-pro](https://github.com/yorickshan/html2canvas
 and browser recording checks supported formats with
 [MediaRecorder.isTypeSupported](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static).
 
+## Issued forecast history
+
+Each published live daily-horizon report is archived transactionally in SQLite,
+including every target day up to five months, calculation/publication times,
+source dates, active factors, quality settings and training cutoffs. The hourly
+scheduler records default forecasts even when nobody opens the application.
+Existing saved live reports are imported once using their original timestamps;
+historical backtests or reconstructed revision jobs are never imported as live
+forecasts. Importing cannot recover outputs that were never saved.
+
+Authenticated `GET /api/models/prediction-history` accepts `targetDate`, optional
+comma-separated `featureIds`, `excludeFlagged` and a pagination `cursor`. The
+chart uses the latest issue per Tehran day for one fixed target date. The list
+retains every intraday revision (100 per page). Default published forecasts are
+shared with authenticated users; custom factor/quality selections are visible
+only to the user who requested those calculations. Different model structures,
+profiles and quality policies are kept separate. The observed target close is
+returned only when that exact date exists in the current authoritative archive;
+it never changes a stored prediction. Runtime history remains in the persistent
+private database, outside Git and public/PWA caches.
+
+Run `node --test test/forecast-history.test.mjs test/core.test.mjs` after the
+backend build. `node test/prediction-history-e2e.mjs` verifies the production UI
+with an isolated temporary database; set `QA_BROWSER=webkit` for WebKit.
+
 ## Data and models
 
 `seed/models.json` contains the public historical input data and model
