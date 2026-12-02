@@ -9,4 +9,4 @@ export const secureCookie=process.env.COOKIE_SECURE==='true'||(process.env.NODE_
 export const cookieName=secureCookie?'__Host-gold_session':'gold_session';
 export const bootstrapToken=process.env.BOOTSTRAP_TOKEN||'';
 export const python=process.env.PYTHON_BIN||(existsSync(path.join(backendRoot,'.venv/bin/python'))?path.join(backendRoot,'.venv/bin/python'):'python3');
-export const refreshMs=12*60*60*1000;
+export const refreshMs=60*60*1000;

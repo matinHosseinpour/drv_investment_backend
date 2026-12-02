@@ -19,3 +19,15 @@ test('post-origin outcomes, indicators, unreleased reports and provided coeffici
 test('insufficient calibration stays unavailable, cancellation and registered model validation work',async()=>{
  const r=await new Engine(data).run({model:'V20',originDate:'2018-01-03'});assert.ok(r.records.some(row=>row.calibration.n<30));assert.ok(r.records.filter(row=>row.calibration.n<30).every(row=>row.lower===null&&row.upper===null));await assert.rejects(new Engine(data).run({model:'V20'},{shouldCancel:()=>true}),/CANCELLED/);await assert.rejects(new Engine(data).run({model:'UNKNOWN'}),/UNKNOWN_MODEL/);assert.equal(quantile([], .1),null);assert.equal(quantile([1,2,3,4],.5),2.5);
 });
+
+test('live forecasts roll from today using dated inputs, refit matured labels, and exclude all later observations',async()=>{
+ const requested='2026-12-01',{tehranDay}=require('../engine/live-origin.cjs');assert.equal(tehranDay(new Date('2026-12-01T20:29:59Z')),'2026-12-01');assert.equal(tehranDay(new Date('2026-12-01T20:30:00Z')),'2026-12-02');
+ const archive=structuredClone(data);archive.provisionalQuotes=[{date:requested,value:3700,status:'provisional',observedAtUTC:'2026-12-01T10:00:00Z'}];
+ const original=await new Engine(archive).run({model:'V20',live:true,originDate:requested});
+ assert.equal(original.settings.start,requested);assert.equal(original.horizons[0].targetDate,'2026-12-08');assert.equal(original.originGold,3700);assert.equal(original.originBasis.gold.status,'provisional');assert.ok(original.fittedModels>140);assert.ok(original.inputAudit.maxTrainingTarget<requested);
+ assert.ok(original.originBasis.featureCarry.some(r=>r.id==='Q'));assert.ok(original.originBasis.featureCarry.every(r=>r.featureDate<requested));
+ const changed=structuredClone(archive);changed.asOfDate='2026-12-02';changed.gold.push(['2026-12-02',999999]);changed.series.DGS2.push(['2026-12-02',99]);changed.series.DGS10.push(['2026-12-02',99]);changed.provisionalQuotes.push({date:'2026-12-02',value:999999,status:'provisional'});
+ const again=await new Engine(changed).run({model:'V20',live:true,originDate:requested});assert.equal(again.forecastFingerprint,original.forecastFingerprint);
+ const rolled=await new Engine(archive).run({model:'V20',live:true,originDate:'2026-12-02'});assert.equal(rolled.settings.start,'2026-12-02');assert.equal(rolled.horizons[0].targetDate,'2026-12-09');assert.notEqual(rolled.forecastFingerprint,original.forecastFingerprint);assert.equal(rolled.originBasis.gold.date,requested);
+ assert.deepEqual(archive.gold,data.gold);assert.equal(archive.gold.some(([date])=>date===requested),false);
+});

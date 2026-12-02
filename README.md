@@ -2,7 +2,7 @@
 
 NestJS 11.2 backend for the private Persian GPP gold dashboard at
 **gold.darvishipioneers.com**. SQLite users/sessions/jobs, immutable market-data
-snapshots, bounded worker calculations and a persistent twelve-hour scheduler.
+snapshots, bounded worker calculations and a persistent hourly scheduler.
 
 ## Local setup
 
@@ -89,7 +89,7 @@ official current CSV and annual catch-up archives. Newly discovered COT reports
 use a conservative first-seen retrieval timestamp, without Tuesday backdating.
 
 The scheduler checks persisted due time every minute and schedules the next run
-12 hours after an attempt starts. It runs on overdue startup; an expiring,
+one hour after an attempt starts. It runs on overdue startup; an expiring,
 renewable SQLite lease prevents overlap and recovers interrupted attempts.
 Downloads are hashed and normalized into a candidate. The default forecast is
 recomputed before atomic publication. Failed sources retain last good data and
@@ -248,7 +248,7 @@ is explicit. No missing daily value is filled. Invalid OHLC is retained only as
 a published closing value, never converted into a fabricated candle. The last
 good cache survives outages and restarts. Intraday samples, when available, are
 only observations actually collected by this server. These markets are separate
-from the immutable 12-hour model snapshots and do not trigger retraining.
+from the immutable hourly model snapshots and do not trigger retraining.
 
 Verification: `npm test` includes source parsing and cache/retry tests;
 `npm run test:browser` verifies private access, all four dialogs, range/zoom,
@@ -308,7 +308,7 @@ existing owned job, cancellation, progress, point and JSON/CSV download routes.
 Chart responses omit raw coefficient/residual arrays; downloads retain them.
 Results are cached by immutable snapshot, model, origin/quality and algorithm
 version. Cache hits create distinct owned job records, preserving authorization.
-The twelve-hour collector computes the default V20 horizon report before atomic
+The hourly collector computes the default selected-formula horizon report before atomic
 activation of each new snapshot. Other models are computed on demand.
 
 `engine/gold-horizon-forecast.cjs` fits a direct model for every integer day from
@@ -420,7 +420,7 @@ Their metadata omits final reference coefficients; all fit inputs/labels are
 fenced at the historical cutoff. Future unknown technical candles are not
 invented or frozen indefinitely to extend recursive scenarios beyond coverage.
 
-The twelve-hour collector now refreshes CPIAUCNS and retains validated OHLC
+The hourly collector now refreshes CPIAUCNS and retains validated OHLC
 from the existing authenticated gold source pipeline. Run `npm test` for the
 backend checks, `.venv/bin/python test/collector_test.py` and
 `.venv/bin/python test/collector_v22_test.py` for public-source normalization,
@@ -441,3 +441,22 @@ invalid dates, unsupported profiles, unknown factors and unauthenticated calls.
 The browser suite covers compact toolbar placement, scrollable factor selection,
 independent formula/plot switches, authenticated new tabs, export choices and
 icon-only television controls, in addition to the existing model/auth flows.
+
+### Rolling live forecast origin
+
+The six horizon cards start at the server's current Asia/Tehran date. Each daily
+horizon is fitted from matured observed labels before that origin. The collector
+runs hourly, retries failed attempts after five minutes, and warms the default
+horizon cache after publication. A minute scheduler also warms a new dated cache
+at Tehran midnight even when no browser is open. Open dashboards poll metadata
+and refresh on visibility/focus; new snapshots or a changed origin trigger a new
+horizon request automatically. Historical origins and frozen backtests keep their
+original observation fences.
+
+Live inputs retain their original source dates. A genuine provisional gold quote
+may anchor a live prediction, but never becomes a training label or technical
+candle. Gold/yield observations older than seven days are unavailable. Pending
+monthly features may hold their last computable value for at most 45 days, with
+per-factor dates and basis in `originBasis.featureCarry`, visibly disclosed in the
+UI. Missing daily technical inputs are never filled. Live cache keys include
+snapshot, selected factors, current Tehran origin, quality filter and live mode.
