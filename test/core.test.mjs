@@ -38,9 +38,16 @@ test('fixed-origin jobs validate dates, keep result/point/export ownership and o
 });
 
 
-test('Treasury overlays use the report snapshot and leave fitted forecasts and frozen backtests unchanged',()=>{
+test('latest-formula defaults and Treasury overlays preserve fitted predictions and frozen backtests',()=>{
  const snapshot=models.current(),raw=JSON.parse(readFileSync(snapshot.default_path,'utf8')),report=models.reportFor(snapshot.default_path,snapshot.id),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8'));
- assert.equal(report.treasuryYields.snapshotId,snapshot.id);assert.deepEqual(report.records,raw.records);assert.deepEqual(report.models,raw.models);
+ const latest=dataset.models.at(-1).id;assert.equal(report.selection.matchedVersion,latest);assert.equal(report.treasuryYields.snapshotId,snapshot.id);assert.equal(report.records.length,raw.records.length);assert.deepEqual(report.models,raw.models.filter(m=>m.version===latest));
+ for(let i=0;i<raw.records.length;i++){assert.deepEqual(report.records[i].predictions[latest],raw.records[i].predictions[latest]);assert.deepEqual(Object.keys(report.records[i].predictions),[latest]);assert.equal(report.records[i].actual,raw.records[i].actual);assert.equal(report.records[i].targetDate,raw.records[i].targetDate);}
  for(const series of report.treasuryYields.series){const expected=dataset.series[series.id].filter(([day,value])=>day>=raw.settings.start&&day<=raw.settings.end&&day<=dataset.asOfDate&&typeof value==='number'&&Number.isFinite(value));assert.equal(series.observations,expected.length);assert.deepEqual(series.points.filter(([,value])=>value!==null),expected);}
  const frozen=path.join(dir,'frozen-overlay-test.json');writeFileSync(frozen,JSON.stringify({schemaVersion:'gold_fixed_origin_five_month_backtest_1',settings:{start:'2024-01-01',end:'2024-06-01'},records:[]}));assert.equal(models.reportFor(frozen,snapshot.id).treasuryYields,undefined);
+});
+
+test('precomputed horizon cache matches the default applied factor selection',async()=>{
+ if(!models.current())await models.onModuleInit();
+ const snapshot=models.current(),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')),features=dataset.models.at(-1).featureIds,options=models.options({featureIds:features},'horizons');
+ const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
 });

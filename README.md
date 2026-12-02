@@ -193,3 +193,148 @@ Only after all forecasts and their fingerprint are frozen does the engine attach
 ## Treasury chart context
 
 Main forecast reports and authenticated JSON/CSV downloads include observed DGS2 and DGS10 yields from the report's own immutable data snapshot. They are annual percentage values, not fractional rates. Missing publication days are explicit nulls; no future projection or forward fill is added. This display context never changes model inputs, fitted coefficients, metrics, or fixed-origin backtests. Existing cached default reports are enriched when read, so this additive field needs no recalculation or migration.
+
+
+## Iranian live market prices
+
+Authenticated, non-cacheable endpoints:
+
+- `GET /api/markets`: USD free-market Iran, silver 999 per gram, USDT/IRR and EUR.
+- `GET /api/markets/:id/history`: `usd`, `silver`, `usdt`, or `eur` daily history.
+
+`MarketsService` polls the single public TGJU quote feed every 30 seconds and
+persists good observations in SQLite settings. Daily histories are cached for
+six hours with inflight deduplication and a 60-second retry cooldown. Calls use
+verified HTTPS, a fixed provider allowlist, 15-second timeout and 4 MB size cap.
+`LIVE_MARKETS=false` disables provider calls. No API key is required.
+
+TGJU instruments are `price_dollar_rl`, `silver_999`, `crypto-tether-irr`,
+`price_eur`. Source rial values are divided by 10 exactly once into toman (IRT).
+The source timestamp is interpreted in Asia/Tehran, independently of retrieval
+time. Quotes older than 20 minutes, failed fetches, or retrievals older than two
+minutes show stale; missing values are null. A midnight source timestamp is
+reported with day precision, never as an invented intraday observation. Change
+percent compares against the previous published daily close when available.
+
+The full available daily archive is requested with a 6,000-row cap; truncation
+is explicit. No missing daily value is filled. Invalid OHLC is retained only as
+a published closing value, never converted into a fabricated candle. The last
+good cache survives outages and restarts. Intraday samples, when available, are
+only observations actually collected by this server. These markets are separate
+from the immutable 12-hour model snapshots and do not trigger retraining.
+
+Verification: `npm test` includes source parsing and cache/retry tests;
+`npm run test:browser` verifies private access, all four dialogs, range/zoom,
+mobile widths, themes, exports and unchanged model workflows. Browser fixtures
+live only in the temporary test database. `artifacts/markets-source-probe.json`
+contains the local real-source check, not a production fallback.
+
+## Six Iranian commodity premiums
+
+The summary endpoint additionally returns `commodities`: mithqal gold (4.6083 g
+at 705 fineness), 18k gram gold, 999 gram silver, Pardis 16mm A3 factory rebar,
+copper cathode cash trades, and 99.98 zinc ingot cash trades. Each quote includes
+an auditable `premium` object: percentage, reference value, local value actually
+used, pricing date, inputs with source dates/URLs, formula, freshness and method.
+Missing required inputs produce null, never a zero premium.
+
+Premium is `100 * (domestic / reference - 1)`. Gold/silver use USD/troy ounce,
+31.1034768 grams per troy ounce, exact local mass/fineness and free-market USD in
+toman. Copper/zinc use TGJU's USD/metric-tonne benchmark divided by 1000, multiplied
+by free-market USD, against the Iranian exchange transaction price per kg.
+This is nominal benchmark parity; grade, delivery, financing, VAT, fees and
+transport differences are not adjusted into a model of fundamental fair value.
+
+Near-synchronous second-precision quotes (age <=20 minutes, skew <=15 minutes)
+can produce a live estimate. Otherwise, each reference must be published no later
+than the local date, with at most three calendar days of lookback for closed
+markets. Each actual input date is exposed. Iranian exchange prices update when
+trades are published, not every poll.
+
+The IME adapter uses the public `GetAmareMoamelatList` HTTPS endpoint from its
+[physical trading statistics](https://www.ime.co.ir/offer-stat.html). It verifies
+IRR/kg against notional (thousand IRR) and traded tonnes/kg, excludes zero volume,
+other currencies, futures/forward contracts and unmatched grades, and aggregates
+by volume. Source contract/settlement metadata is retained. History requests cover
+366 days; recent requests cover 10 days. Recent data cannot mark a partial cache
+as a completed archive. TGJU global reference histories are bounded to 600 rows;
+the truncation flag is retained. Public commodity histories use the normal cap.
+
+The user selected an explicitly **approximate** rebar comparison: AhanOnline's
+Pardis 16mm A3 price against IME's same-brand 14–20mm A3 basket. Both exclude tax
+and shipping. The calculation uses the last exact common date, not today's
+retail price against last week's exchange price. AhanOnline's product price
+update date is parsed separately from its automatically generated SEO title;
+its 365-day chart is parsed as numbers/data only, never executed as JavaScript.
+
+TGJU quotes poll every 30s; domestic industrial quotes every 60s. Histories use
+the six-hour cache. All of these remain private behind the existing AuthGuard
+and separate from model training. The real-provider probe is saved locally in
+`artifacts/commodities-source-probe.json`. `test/commodities.test.mjs` verifies
+units, dates, grades, weighting, premium signs, time alignment and missing data.
+
+## Multi-horizon forecasts with empirical error intervals
+
+`POST /api/models/jobs/horizons` accepts `{model:"V20", excludeFlagged:false}`;
+`originDate` may optionally select a historical cutoff for auditing. It uses the
+existing owned job, cancellation, progress, point and JSON/CSV download routes.
+Chart responses omit raw coefficient/residual arrays; downloads retain them.
+Results are cached by immutable snapshot, model, origin/quality and algorithm
+version. Cache hits create distinct owned job records, preserving authorization.
+The twelve-hour collector computes the default V20 horizon report before atomic
+activation of each new snapshot. Other models are computed on demand.
+
+`engine/gold-horizon-forecast.cjs` fits a direct model for every integer day from
+one day to five calendar months, using the existing registered feature/cohort
+rules and standardized mean-loss Ridge lambda. The same prefix moments are
+advanced through historical monthly origins, so each historical fit uses only
+labels observed by its preceding day. No original published coefficients,
+future market observations, recursive synthetic labels, or time-scaled five-month
+returns enter these forecasts. Known calendar inputs remain permitted.
+
+Calibration uses the first eligible observation per month over the previous ten
+years (and after H0's documented known date for models using H/D). Only outcomes
+observed by the final origin can enter the residual sample. Error is
+`100 * ln(actual / historicalPrediction)`. Quantiles use linear interpolation of
+sorted errors. Bounds are `prediction * exp(q10/100)` and
+`prediction * exp(q90/100)` with at least 30 out-of-sample errors. The observed
+origin has identical upper/lower values. Missing predictions/calibration stay
+null. The range is pointwise and does not guarantee simultaneous path coverage,
+future 80% coverage, independence of overlapping outcomes or original-vintage
+macroeconomic inputs. Structural model selection is not undone.
+
+Methods references: [rolling-origin evaluation](https://otexts.com/fpp3/toolbox.html#time-series-cross-validation)
+and [distributional forecast evaluation](https://otexts.com/fpp3/toolbox.html#evaluating-distributional-forecast-accuracy).
+The interval is our explicit empirical log-error construction, not a quoted
+parametric formula from that reference. The renderer follows the official
+[Lightweight Charts primitive API](https://tradingview.github.io/lightweight-charts/docs/plugins/series-primitives).
+
+Tests cover historical refit equivalence, future-data poisoning, training/outcome
+cutoffs, the exact quantile/bound formula, insufficient samples, cancellation,
+job ownership/cache isolation and visible ribbon pixels in both browser engines.
+
+## Factor selection and observed overlays
+
+All calculation routes accept optional `featureIds: string[]`. IDs are validated,
+unique and canonicalized against the immutable snapshot. The UI defaults to the
+latest registered set. An exact set preserves the original model and its training
+cohort; a non-matching set gets a deterministic CUSTOM ID and new standardized
+Ridge fits (including intercept and scaling) using only selected finite inputs
+and matured labels. Empty sets fit an intercept-only benchmark. Custom sets reject
+reference-coefficient mode because no published coefficients exist.
+
+The original registry is retained to reproduce exact historical formulas and
+feature construction. Custom cohorts do not require disabled regressors to be
+finite. Selected reports export only the active specification, predictions,
+fitted models, coefficients and input list; original legacy API requests without
+`featureIds` retain their existing audit contract. Selection is included in
+protected chart/JSON responses and snapshot cache keys. Monthly, daily revision,
+fixed-origin and empirical-horizon engines all honor the same selection.
+
+`GET /api/models/factors?ids=Y2,Y10,A&start=2025-01-01&end=2027-01-01&snapshotId=...&excludeFlagged=false`
+is authenticated. It returns unprojected observed factor values, transformations,
+units and counts from that exact snapshot/quality policy. Nominal 2Y/10Y curves
+retain original FRED observations independently of gold trading dates. Other
+curves are the actual lagged model regressors at historical origins. No factor
+observation extends beyond the source cutoff. Two snapshot/quality contexts are
+cached in memory; no user credentials or factor chart output enter model fitting.

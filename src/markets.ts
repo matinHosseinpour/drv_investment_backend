@@ -1,0 +1,78 @@
+import {Controller,Get,Inject,Injectable,NotFoundException,OnApplicationBootstrap,OnModuleDestroy,Param} from '@nestjs/common';
+import {Interval} from '@nestjs/schedule';
+import {Db} from './db';
+const market=require('../engine/markets.cjs'),metals=require('../engine/commodities.cjs');
+const allAssets=[...new Map([...market.assets,...metals.commodities,...metals.benchmarks,metals.rebarExchange].map((a:any)=>[a.id,a])).values()] as any[];
+const QUOTE_MS=30_000,HISTORY_MS=6*60*60_000;
+
+@Injectable()
+export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
+ private quotes:Promise<void>|null=null;
+ private industrial:Promise<void>|null=null;
+ private histories=new Map<string,Promise<any>>();
+ private requests=new Set<AbortController>();
+ private stopped=false;private warming=false;
+ constructor(@Inject(Db) private db:Db){}
+ private enabled(){return process.env.LIVE_MARKETS!=='false'&&process.env.NODE_ENV!=='test';}
+ private load(key:string){try{return JSON.parse(this.db.get('market:'+key)||'null');}catch{return null;}}
+ private save(key:string,value:any){this.db.set('market:'+key,JSON.stringify(value));}
+ private async fetchText(url:string,body?:any){
+  const target=new URL(url);if(target.protocol!=='https:'||!['call1.tgju.org','api.tgju.org','www.ime.co.ir','ahanonline.com'].includes(target.hostname))throw Error('UNAPPROVED_MARKET_SOURCE');
+  const controller=new AbortController();this.requests.add(controller);const timer=setTimeout(()=>controller.abort(),15_000);
+  try{const r=await fetch(url,{headers:{'User-Agent':'Chart/1.0 (+https://gold.darvishipioneers.com)','Referer':target.origin+'/',...(body?{'Content-Type':'application/json; charset=utf-8'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{}),signal:controller.signal,cache:'no-store',redirect:'error'});if(!r.ok)throw Error('PROVIDER_UNAVAILABLE');
+   const reader=r.body!.getReader(),chunks:Uint8Array[]=[];let size=0;
+   while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4_000_000){controller.abort();throw Error('RESPONSE_TOO_LARGE');}chunks.push(value);}return Buffer.concat(chunks).toString('utf8');
+  }finally{clearTimeout(timer);this.requests.delete(controller);}
+ }
+ private async fetchJson(url:string,body?:any){return JSON.parse(await this.fetchText(url,body));}
+ onApplicationBootstrap(){if(this.enabled()){void this.refreshQuotes();void this.refreshIndustrial();void this.warmHistories();}}
+ @Interval(QUOTE_MS) async tick(){if(this.enabled()&&!this.stopped){await this.refreshQuotes();await this.refreshIndustrial();await this.warmHistories();}}
+ private async refreshQuotes(){
+  if(this.quotes)return this.quotes;
+  const previous=this.load('quotesAttempt');if(previous&&Date.now()-Date.parse(previous)<QUOTE_MS)return;this.save('quotesAttempt',new Date().toISOString());
+  this.quotes=(async()=>{const attempted=new Date().toISOString();try{
+   const raw=await this.fetchJson('https://call1.tgju.org/ajax.json');
+   for(const asset of allAssets.filter(a=>a.instrument)){const cached=this.load(asset.id)||{},quote=market.quote(raw,asset);if(!quote||cached.quote&&quote.observedAt<cached.quote.observedAt){this.save(asset.id,{...cached,error:true,lastAttemptAt:attempted});continue;}
+    this.save(asset.id,{quote,error:false,lastAttemptAt:attempted});
+    const samples=this.load(asset.id+':intraday')||[],last=samples.at(-1);if(!last||last.observedAt!==quote.observedAt||last.value!==quote.value){samples.push(quote);this.save(asset.id+':intraday',samples.filter((p:any)=>Date.parse(p.observedAt)>Date.now()-7*86400000).slice(-20000));}
+   }
+  }catch{if(!this.stopped)for(const asset of allAssets.filter(a=>a.instrument))this.save(asset.id,{...(this.load(asset.id)||{}),error:true,lastAttemptAt:attempted});}
+  })();try{await this.quotes;}finally{this.quotes=null;}
+ }
+ private async warmHistories(){if(this.warming)return;this.warming=true;try{for(const asset of allAssets){if(this.stopped)return;await this.history(asset.id).catch(()=>{});}}finally{this.warming=false;}}
+ private async ime(asset:any,days:number){const until=new Date(Date.now()+3.5*3600000),since=new Date(+until-days*86400000),format=(d:Date)=>{const p=metals.persianParts(d);return [p.year,String(p.month).padStart(2,'0'),String(p.day).padStart(2,'0')].join('/');};
+  const body={Language:8,fari:false,GregorianFromDate:format(since),GregorianToDate:format(until),MainCat:1,Cat:asset.cat,SubCat:asset.subCat,Producer:asset.producer||0};
+  return metals.imeHistory(await this.fetchJson('https://www.ime.co.ir/subsystems/ime/services/home/imedata.asmx/GetAmareMoamelatList',body),asset.id);
+ }
+ private persistObservation(asset:any,quote:any,attempted:string){const cached=this.load(asset.id)||{};if(quote&&(!cached.quote||quote.observedAt>=cached.quote.observedAt))this.save(asset.id,{quote,error:false,lastAttemptAt:attempted});else if(cached.quote)this.save(asset.id,{...cached,error:false,lastAttemptAt:attempted});}
+ private async refreshIndustrial(){
+  if(this.industrial)return this.industrial;const previous=this.load('industrialAttempt');if(previous&&Date.now()-Date.parse(previous)<60_000)return;this.save('industrialAttempt',new Date().toISOString());
+  this.industrial=(async()=>{await Promise.allSettled(allAssets.filter(a=>['ime','ahanonline'].includes(a.provider)).map(async asset=>{const attempted=new Date().toISOString();try{
+   if(asset.provider==='ahanonline'){this.persistObservation(asset,metals.ahanQuote(await this.fetchText(metals.REBAR_URL)),attempted);return;}
+   const recent=await this.ime(asset,10),old=this.load(asset.id+':history'),merged=new Map((old?.rows||[]).map((r:any)=>[r.date,r]));for(const row of recent.rows)merged.set(row.date,row);const rows=[...merged.values()].sort((a:any,b:any)=>a.date.localeCompare(b.date));
+   if(rows.length)this.save(asset.id+':history',{...old,...recent,rows,totalReported:rows.length,retrievedAt:old?.retrievedAt||recent.retrievedAt,latestCheckAt:recent.retrievedAt});this.persistObservation(asset,metals.quoteFromRows(rows),attempted);
+  }catch{if(!this.stopped)this.save(asset.id,{...(this.load(asset.id)||{}),error:true,lastAttemptAt:attempted});}}));})();try{await this.industrial;}finally{this.industrial=null;}
+ }
+ private assetView(a:any){const value=market.view(a,this.load(a.id),this.load(a.id+':history'));return {...value,...(a.benchmark?{premium:metals.premium(a,(id:string)=>this.load(id))}:{})};}
+ async summary(){if(this.enabled()&&!market.assets.some((a:any)=>this.load(a.id)?.quote))await this.refreshQuotes();return {pollIntervalMs:QUOTE_MS,industrialPollIntervalMs:60000,generatedAt:new Date().toISOString(),items:market.assets.map((a:any)=>this.assetView(a)),commodities:metals.commodities.map((a:any)=>this.assetView(a))};}
+ async history(id:string){
+  const asset=allAssets.find((a:any)=>a.id===id);if(!asset)throw new NotFoundException('بازار موردنظر موجود نیست.');
+  const old=this.load(id+':history'),attempt=this.load(id+':historyAttempt');
+  // Failed upstream requests have a shared cooldown; clients cannot cause a request storm.
+  if(this.enabled()&&!this.stopped&&(!old||asset.provider==='ime'&&!old.archiveRetrievedAt||Date.now()-Date.parse(old.retrievedAt)>HISTORY_MS)&&(!attempt||Date.now()-Date.parse(attempt)>60_000)){
+   if(!this.histories.has(id)){
+    const promise=(async()=>{this.save(id+':historyAttempt',new Date().toISOString());try{if(asset.provider==='ime'){const parsed=await this.ime(asset,366);if(!this.stopped&&parsed.rows.length){this.save(id+':history',{...parsed,archiveRetrievedAt:parsed.retrievedAt});this.persistObservation(asset,metals.quoteFromRows(parsed.rows),new Date().toISOString());}return;}if(asset.provider==='ahanonline'){const quote=metals.ahanQuote(await this.fetchText(metals.REBAR_URL)),parsed=metals.ahanHistory(await this.fetchText('https://ahanonline.com/chart/93408/365'),quote.sourceDate);if(!this.stopped){this.save(id+':history',parsed);this.persistObservation(asset,quote,new Date().toISOString());}return;}const url='https://api.tgju.org/v1/market/indicator/summary-table-data/'+asset.instrument+'?'+new URLSearchParams({lang:'fa',order_col:'timestamp',order_dir:'desc',start:'0',length:asset.currency==='USD'?'600':'6000'});const parsed=market.history(await this.fetchJson(url),Date.now(),asset.divisor||10);if(!this.stopped)this.save(id+':history',parsed);}catch{}finally{this.histories.delete(id);}})();this.histories.set(id,promise);
+   }
+   await this.histories.get(id);
+  }else if(this.histories.has(id))await this.histories.get(id);
+  const data=this.load(id+':history');
+  return {asset:this.assetView(asset),status:!data?'unavailable':Date.now()-Date.parse(data.retrievedAt)>HISTORY_MS?'stale':'ready',...(data||{rows:[],retrievedAt:null}),intraday:this.load(id+':intraday')||[],method:data?.method||'Published TGJU daily prices; source values divided by the explicit instrument divisor. Missing dates are not filled; invalid OHLC remains close-only.'};
+ }
+ async onModuleDestroy(){this.stopped=true;for(const c of this.requests)c.abort();await Promise.allSettled([this.quotes,this.industrial,...this.histories.values()].filter(Boolean) as Promise<any>[]);}
+}
+@Controller('markets')
+export class MarketsController{
+ constructor(@Inject(MarketsService) private service:MarketsService){}
+ @Get() summary(){return this.service.summary();}
+ @Get(':id/history') history(@Param('id') id:string){return this.service.history(id);}
+}
