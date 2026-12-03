@@ -37,13 +37,17 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();
    if(target.action==='permissions'&&!(await page.locator('[data-permission="changes.read"]').count()))await page.getByRole('button',{name:'نقش جدید',exact:true}).click();
    if(target.action==='factors'&&!(await page.locator('[role=dialog]:visible,dialog[open]').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
+   const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    await area.scrollIntoViewIfNeeded();
-   await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private],.bug-float{visibility:hidden!important}'});
+   await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove?'':'.bug-float{visibility:hidden!important}')});
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
    if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.financialChart?.getState().series.length);},target.selector,{timeout:60000});
    if(await area.locator('[role=alert]').count())throw Error('CAPTURE_AREA_ERROR: '+target.id);
+   // Show the actual ready-to-drag camera when this global control changed.
+   if(captureReportMove){const button=page.locator('.bug-float');const box=await button.boundingBox();if(!box)throw Error('REPORT_BUTTON_MISSING');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForFunction(()=>document.querySelector('.bug-float')?.dataset.moveReady==='true',null,{timeout:2000});}
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
+   if(captureReportMove)await page.mouse.up();
    images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();console.log('Captured mobile area:',target.id);
   }
   if(sourceDigests.front!==fingerprint(front)||sourceDigests.backend!==fingerprint(backend))throw Error('SOURCE_CHANGED_DURING_CAPTURE');
