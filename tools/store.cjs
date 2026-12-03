@@ -98,6 +98,17 @@ CREATE INDEX IF NOT EXISTS ingestion_events_source ON ingestion_events(source_id
 db.exec(`CREATE TABLE IF NOT EXISTS calendar_events(id TEXT PRIMARY KEY,source_id TEXT NOT NULL,payload TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,retrieved_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS calendar_events_source ON calendar_events(source_id);
 CREATE TABLE IF NOT EXISTS calendar_overrides(event_id TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,payload TEXT NOT NULL DEFAULT '{}',hidden INTEGER NOT NULL DEFAULT 0,revision INTEGER NOT NULL DEFAULT 1,updated_by TEXT NOT NULL,updated_at TEXT NOT NULL);`);
+db.exec(`
+CREATE TABLE IF NOT EXISTS sim_wallets(id TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id),currency TEXT NOT NULL CHECK(currency='USD'),cash_cents TEXT NOT NULL,deposits_cents TEXT NOT NULL,withdrawals_cents TEXT NOT NULL,realized_cents TEXT NOT NULL DEFAULT '0',fee_bps INTEGER NOT NULL,spread_bps INTEGER NOT NULL,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sim_quotes(id TEXT PRIMARY KEY,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),payload TEXT NOT NULL,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,filled_event INTEGER);
+CREATE TABLE IF NOT EXISTS sim_events(id INTEGER PRIMARY KEY AUTOINCREMENT,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),kind TEXT NOT NULL CHECK(kind IN ('buy','sell','deposit','withdraw')),client_id TEXT NOT NULL,request_hash TEXT NOT NULL,created_at TEXT NOT NULL,payload TEXT NOT NULL,UNIQUE(wallet_id,client_id));
+CREATE TABLE IF NOT EXISTS sim_lots(id INTEGER PRIMARY KEY AUTOINCREMENT,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),product_id TEXT NOT NULL,buy_event INTEGER NOT NULL REFERENCES sim_events(id),remaining_atoms TEXT NOT NULL,remaining_cost_cents TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS sim_lots_wallet ON sim_lots(wallet_id,product_id,id);
+CREATE INDEX IF NOT EXISTS sim_events_wallet ON sim_events(wallet_id,id);
+CREATE TABLE IF NOT EXISTS sim_evaluations(event_id INTEGER PRIMARY KEY REFERENCES sim_events(id),settled_at TEXT NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sim_marks(id INTEGER PRIMARY KEY AUTOINCREMENT,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),bucket TEXT NOT NULL,revision INTEGER NOT NULL,created_at TEXT NOT NULL,payload TEXT NOT NULL,UNIQUE(wallet_id,bucket,revision));
+CREATE INDEX IF NOT EXISTS sim_marks_wallet ON sim_marks(wallet_id,id);
+`);
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}
