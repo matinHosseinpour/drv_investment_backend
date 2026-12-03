@@ -32,7 +32,10 @@ export async function capture({planFile,out,working=false,build=true}){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
   const split=session.cookie.indexOf('=');await context.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
   for(const change of plan.changes){
-   const target=engine.target(change.target),page=await context.newPage();if(target.action==='simulator-usd'){const r=await fetch(session.origin+'/api/simulator/wallet?asset=usd',{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:JSON.stringify({initialCash:'1000000000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
+   const target=engine.target(change.target),page=await context.newPage();
+   const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
+   if(adviceAsset){const r=await fetch(session.origin+'/api/simulator/wallet?asset='+adviceAsset,{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:JSON.stringify({initialCash:adviceAsset==='usd'?'1000000000':'10000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_ADVICE_PREVIEW_SETUP_FAILED');const prediction=await fetch(session.origin+(adviceAsset==='usd'?'/api/usd-models/default':'/api/models/horizons'),{headers:{Cookie:session.cookie}});if(!prediction.ok)throw Error('SIMULATOR_ADVICE_FORECAST_PREVIEW_FAILED');}
+if(target.action==='simulator-usd'){const r=await fetch(session.origin+'/api/simulator/wallet?asset=usd',{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:JSON.stringify({initialCash:'1000000000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
    await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
    await page.evaluate(()=>document.fonts.ready);
    if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();
@@ -46,7 +49,8 @@ export async function capture({planFile,out,working=false,build=true}){
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
    if(captureExport&&target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
-   await area.scrollIntoViewIfNeeded();
+   if(adviceAsset){await page.locator('.sim-advisor').waitFor();await page.locator('.sim-advisor[data-advice-ready=true]').waitFor({timeout:30000});await page.locator('.sim-advisor').scrollIntoViewIfNeeded();}
+   if(!adviceAsset)await area.scrollIntoViewIfNeeded();
    await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove?'':'.bug-float{visibility:hidden!important}')});
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
    if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.financialChart?.getState().series.length);},target.selector,{timeout:60000});

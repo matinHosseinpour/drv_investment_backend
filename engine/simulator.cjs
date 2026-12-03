@@ -49,7 +49,7 @@ class Simulator{
   }).immediate();
  }
  positions(wallet){const map=new Map();for(const lot of this.db.prepare('SELECT * FROM sim_lots WHERE wallet_id=? ORDER BY id').all(wallet.id)){const a=map.get(lot.product_id)||{productId:lot.product_id,atoms:0n,cost:0n};a.atoms+=BigInt(lot.remaining_atoms);a.cost+=BigInt(lot.remaining_cost_cents);map.set(lot.product_id,a);}return [...map.values()].filter(p=>p.atoms>0n);}
- preview(user,body,cached,forecast=null,now=Date.now()){
+ preview(user,body,cached,forecast=null,now=Date.now(),advice=null){
   fields(body,['side','productId','unit','quantity','all','targetDate']);if(!['buy','sell'].includes(body.side)||typeof body.all!=='undefined'&&typeof body.all!=='boolean'||body.all&&body.side!=='sell')fail('INVALID_ORDER');
   const wallet=this.requireWallet(user),product=(this.usd?[{id:'usd',fineness:1000000}]:products).find(p=>p.id===body.productId),unit=(this.usd?[{id:'dollar',factor:1n}]:units).find(u=>u.id===body.unit);if(!product||!unit)fail('INVALID_PRODUCT');const feed=this.quote(cached,now);if(!feed.executable)fail(feed.reason,409);
   const held=this.positions(wallet).find(p=>p.productId===product.id)?.atoms||0n;
@@ -59,7 +59,7 @@ class Simulator{
   if(this.db.prepare('SELECT COUNT(*) n FROM sim_quotes WHERE wallet_id=? AND created_at>?').get(wallet.id,new Date(now-60000).toISOString()).n>=30)fail('TOO_MANY_QUOTES',429);
   this.db.prepare('DELETE FROM sim_quotes WHERE filled_event IS NULL AND expires_at<?').run(new Date(now-86400000).toISOString());
   const createdAt=new Date(now).toISOString(),expiresAt=new Date(now+45000).toISOString(),id=randomUUID();
-  const payload={id,side:body.side,productId:product.id,unit:unit.id,asset:this.asset,currency:this.currency,quantity:ratio(atoms,this.usd?100000000n:unit.factor*BigInt(product.fineness)*100000000n),all:!!body.all,fineAtoms:String(atoms),fineGrams:this.usd?null:ratio(atoms,SCALE,12),grossGrams:this.usd?null:ratio(atoms,BigInt(product.fineness)*10n**15n,12),spotMicros:String(spot),spotPrice:fixed(spot,6),...(this.usd?{spotIRR:fixed(spot,6)}:{spotUSD:fixed(spot,6)}),grossCents:String(cost.gross),feeCents:String(cost.fee),cashCents:String(cost.cash),gross:this.money(cost.gross),fee:this.money(cost.fee),total:this.money(cost.cash),feeBps:wallet.fee_bps,spreadBps:wallet.spread_bps,walletRevision:wallet.revision,feed,forecast,createdAt,expiresAt};
+  const payload={id,side:body.side,productId:product.id,unit:unit.id,asset:this.asset,currency:this.currency,quantity:ratio(atoms,this.usd?100000000n:unit.factor*BigInt(product.fineness)*100000000n),all:!!body.all,fineAtoms:String(atoms),fineGrams:this.usd?null:ratio(atoms,SCALE,12),grossGrams:this.usd?null:ratio(atoms,BigInt(product.fineness)*10n**15n,12),spotMicros:String(spot),spotPrice:fixed(spot,6),...(this.usd?{spotIRR:fixed(spot,6)}:{spotUSD:fixed(spot,6)}),grossCents:String(cost.gross),feeCents:String(cost.fee),cashCents:String(cost.cash),gross:this.money(cost.gross),fee:this.money(cost.fee),total:this.money(cost.cash),feeBps:wallet.fee_bps,spreadBps:wallet.spread_bps,walletRevision:wallet.revision,feed,forecast,...(advice?{advice}:{}),createdAt,expiresAt};
   this.db.prepare('INSERT INTO sim_quotes(id,wallet_id,payload,created_at,expires_at) VALUES(?,?,?,?,?)').run(id,wallet.id,JSON.stringify(payload),createdAt,expiresAt);return payload;
  }
  fill(user,body,cached,now=Date.now()){

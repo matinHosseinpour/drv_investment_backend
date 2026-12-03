@@ -288,5 +288,27 @@
     ],
     "selector": ".prediction-history-modal[open]",
     "action": "usd-history"
+  },
+  {
+    "id": "simulator-advice",
+    "name": "مشاور شبیه‌ساز طلا",
+    "href": "/?view=simulator&section=simulator-advice",
+    "permissions": [
+      "gold.simulator.read",
+      "gold.forecast.read"
+    ],
+    "selector": ".simulator[data-simulator-ready=true]",
+    "action": "simulator-advice-gold"
+  },
+  {
+    "id": "usd-simulator-advice",
+    "name": "مشاور شبیه‌ساز دلار",
+    "href": "/?view=simulator&simAsset=usd&section=usd-simulator-advice",
+    "permissions": [
+      "usd.simulator.read",
+      "usd.forecast.read"
+    ],
+    "selector": ".simulator[data-simulator-ready=true]",
+    "action": "simulator-advice-usd"
   }
 ]

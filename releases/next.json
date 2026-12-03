@@ -1,37 +1,65 @@
 {
-  "version": "2026.12.03.11",
-  "title": "منوی ساده‌تر؛ حذف بازآموزی دستی",
+  "version": "2026.12.03.12",
+  "title": "مشاور خریدوفروش در شبیه‌ساز طلا و دلار",
   "base": {
-    "front": "f55d72e977d966ac1083c5533c3e9ae63c1d5d11",
-    "backend": "1ffc9baa258bda666b0161e47230d53795a19d18"
+    "front": "eed62059136ff3852ade36a1a1f04ab7756e734d",
+    "backend": "cd2d9ea6379dc1541fbdd478b997c44be7e8ab60"
   },
   "coverageOverrides": {
-    "front/src/components/Dashboard.tsx": [
-      "navigation",
-      "chart",
-      "usd"
+    "front/src/components/Simulator.tsx": [
+      "simulator-advice",
+      "usd-simulator-advice"
     ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "navigation",
-      "usd"
+    "front/src/components/SimulatorAdvisor.tsx": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/components/ReleaseFocus.tsx": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/app/simulator.css": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/src/simulator.ts": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/simulator.cjs": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/simulator-advice.cjs": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/docs/simulator-advisor.md": [
+      "changes"
+    ],
+    "backend/test/simulator-advice.test.mjs": [
+      "changes"
+    ],
+    "backend/test/simulator-advice-browser.mjs": [
+      "changes"
     ]
   },
   "changes": [
     {
       "target": "changes",
-      "summary": "حذف ورودی بازآموزی دستی از ناوبری ثبت شد؛ پردازش خودکار داده‌ها ادامه دارد."
+      "summary": "مشاور آزمایشی خرید، فروش، نگهداری یا صبر با دلیل قابل بررسی اضافه شد؛ سود یا درصد موفقیت تضمینی ساخته نمی‌شود."
     },
     {
       "target": "navigation",
-      "summary": "گزینهٔ بازآموزی از منوی پایین و ناوبری اصلی حذف شد تا منو خلوت‌تر باشد."
+      "summary": "راهنمای تغییرات به مشاور داخل شبیه‌ساز هدایت می‌کند؛ مشاهدهٔ پیشنهاد به مجوز همان بازار و پیش‌بینی نیاز دارد."
     },
     {
-      "target": "chart",
-      "summary": "نمودار، بک‌تست، شبیه‌ساز و چت در منوی پایین باقی‌اند؛ تاریخچهٔ پیش‌بینی از روی خود نمودار در دسترس است."
+      "target": "simulator-advice",
+      "summary": "مقدار و عیار انتخابی با پیش‌بینی منتشرشده، بازهٔ خطای تاریخی و هزینهٔ ورود و خروج سنجیده می‌شود. سود سناریوی خرید از مزیت نگهداری جداست؛ نرخ قدیمی پیشنهاد را متوقف می‌کند."
     },
     {
-      "target": "usd",
-      "summary": "گزینهٔ بازنگری دستی از منوی مستقل دلار هم حذف شد؛ نمودارها و تاریخچهٔ پیش‌بینی دلار باقی‌اند."
+      "target": "usd-simulator-advice",
+      "summary": "مشاورهٔ دلار از همان قواعد با حساب ریالی و گردکردن دقیق ریال استفاده می‌کند. پیشنهاد همراه پیش‌نمایش ثابت می‌شود و انتخاب آن فقط سمت فرم را تغییر می‌دهد."
     }
   ]
 }
