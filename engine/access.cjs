@@ -1,7 +1,7 @@
 // Registered resources are the authorization boundary. New resources start denied.
 const resources=[
  {id:'gold',name:'اونس طلا',primary:true,forecast:true,factors:true},
- {id:'usd',name:'دلار',primary:true}, {id:'silver',name:'نقره',primary:true}, {id:'copper',name:'مس',primary:true},
+ {id:'usd',name:'دلار',primary:true,forecast:true,factors:true}, {id:'silver',name:'نقره',primary:true}, {id:'copper',name:'مس',primary:true},
  ...[['eur','یورو'],['usdt','تتر'],['gold18','طلای ۱۸ عیار'],['mithqal','مثقال طلا'],['rebar','میلگرد'],['zinc','روی']].map(([id,name])=>({id,name})),
 ];
 const actions=[['chart.read','مشاهدهٔ قیمت و نمودار'],['forecast.read','مشاهدهٔ پیش‌بینی آینده'],['factors.read','مشاهدهٔ عوامل و فرمول'],['factors.write','تغییر ترکیب عوامل'],['forecast.run','اجرای تحلیل و بازآموزی شخصی'],['backtest.run','اجرای بک‌تست'],['export','دریافت خروجی داده']];

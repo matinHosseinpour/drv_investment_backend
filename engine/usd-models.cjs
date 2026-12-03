@@ -1,0 +1,81 @@
+// USD/IRR V0–V4. No gold-model fitting, exogenous future values or implied candles.
+const spec=require('./usd-specification.json');
+const {validDate,addDays,addMonths}=require('./gold-ridge-engine.js');
+const {createHash}=require('node:crypto');
+const ids=Object.keys(spec.coefficients),finite=v=>typeof v==='number'&&Number.isFinite(v);
+const clip=(x,l,u)=>Math.max(l,Math.min(u,x));
+function quantile(values,p){if(!values.length)return null;const a=[...values].sort((a,b)=>a-b),k=(a.length-1)*p,i=Math.floor(k);return a[i]+(a[Math.ceil(k)]-a[i])*(k-i);}
+const median=a=>quantile(a,.5);
+const dayOfWeek=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const isSession=d=>dayOfWeek(d)!==5;
+function sessionCount(start,end){let n=0;for(let d=addDays(start,1);d<=end;d=addDays(d,1))if(isSession(d))n++;return n;}
+function sessionDate(start,h){let d=start;for(let n=0;n<h;){d=addDays(d,1);if(isSession(d))n++;}return d;}
+function monthShift(month,n){return addMonths(month+'-01',n).slice(0,7);}
+const fields=[
+ ['CPI','تورم ماهانهٔ ایران','درصد','لگاریتم نسبت دو ماه متوالی CPI؛ از ابتدای دومین ماه بعد قابل استفاده فرض می‌شود. در مدل به صورت لگاریتم و بدون ضرب در ۱۰۰ وارد می‌شود.','cpi'],
+ ['AEDgap','شکاف غیرعادی درهم','درصد لگاریتمی','ln(3.6725 × AED / USD) منهای میانهٔ ۳۰ تطبیق دقیقِ قبل؛ سپس محدودسازی طبق سند. نبود تطبیق به معنی سیگنال مؤثر صفر است.','aed'],
+ ['AEDchange','تغییر یک‌جلسه‌ای شکاف درهم','واحد درصد لگاریتمی','تفاوت شکاف جاری و جلسهٔ قبلی دلار؛ جلسهٔ قبلی الزاماً آخرین روز دارای درهم نیست. در نبود هر یک، تغییر مؤثر صفر است.','aed'],
+ ['HeratGap','شکاف غیرعادی هرات','درصد لگاریتمی','ln(USD هرات / USD تهران) منهای میانهٔ ۳۰ تطبیق دقیقِ قبل؛ هر دو قیمت به ریال‌اند.','herat'],
+ ['HeratChange','تغییر یک‌جلسه‌ای شکاف هرات','واحد درصد لگاریتمی','اختلاف شکاف جاری و جلسهٔ قبلی دلار؛ بدون جایگزین‌کردن قیمت روز مجاور.','herat'],
+ ['TehranUSD','دلار آزاد تهران','ریال / دلار','قیمت پایانی دلار آزاد؛ منبع Iran Market به تومان است و دقیقاً یک‌بار در ۱۰ ضرب می‌شود.','usd'],
+ ['AED','درهم آزاد ایران','ریال / درهم','قیمت درهم آزاد ایران؛ واحد تومان منبع به ریال تبدیل می‌شود.','aed'],
+ ['HeratUSD','دلار هرات','ریال / دلار','نماد afghan_usd در TGJU؛ قیمت دلار هرات است، نه پول افغانی. دادهٔ منبع از قبل ریال است.','herat'],
+ ['IranCPI','شاخص قیمت مصرف‌کنندهٔ ایران','شاخص','شاخص ماهانهٔ کل اقلام IMF؛ روی محور تاریخ دسترسیِ فرضی نمایش داده می‌شود.','cpi'],
+];
+const factors=fields.map(([id,nameFa,unit,description,source])=>({id,nameFa,unit,description,source,inFormula:ids.includes(id)}));
+function inflationSeries(data){const values=new Map((data.cpi||[]).map(r=>[r.month,r.value]));return (data.cpi||[]).flatMap(r=>{const previous=values.get(monthShift(r.month,-1));return previous>0?[{month:r.month,availableAt:monthShift(r.month,2)+'-01',index:r.value,u:Math.log(r.value/previous)}]:[];});}
+function states(data){
+ const a=new Map((data.aed||[]).map(r=>[r.date,r.close])),b=new Map((data.herat||[]).map(r=>[r.date,r.close])),inflation=inflationSeries(data);
+ const aq=[],bq=[],rows=[];let ci=-1;
+ for(const row of data.usd||[]){
+  while(ci+1<inflation.length&&inflation[ci+1].availableAt<=row.date)ci++;
+  const q=a.has(row.date)?Math.log(spec.aedParity*a.get(row.date)/row.close):null,bgap=b.has(row.date)?Math.log(b.get(row.date)/row.close):null;
+  const z=q!=null&&aq.length>=30?clip(q-median(aq.slice(-30)),...spec.clips.aed):null,w=bgap!=null&&bq.length>=30?clip(bgap-median(bq.slice(-30)),...spec.clips.herat):null;
+  const previous=rows.at(-1),zprev=z!=null&&previous?.z!=null?previous.z:z||0,wprev=w!=null&&previous?.w!=null?previous.w:w||0,cpi=inflation[ci]||null;
+  rows.push({...row,cpi,z,w,z0:z??0,w0:w??0,zprev,wprev,values:{CPI:cpi?.u??null,AEDgap:z??0,AEDchange:z!=null&&previous?.z!=null?z-previous.z:0,HeratGap:w??0,HeratChange:w!=null&&previous?.w!=null?w-previous.w:0},fallbacks:[...(z==null?['AEDgap']:[]),...(w==null?['HeratGap']:[])],previousDate:previous?.date||null});
+  if(q!=null)aq.push(q);if(bgap!=null)bq.push(bgap);
+ }
+ return rows;
+}
+function selection(features=ids){if(!Array.isArray(features)||new Set(features).size!==features.length||features.some(id=>!ids.includes(id)))throw Error('INVALID_FEATURES');const selected=ids.filter(id=>features.includes(id)),v=[0,1,2,3,5].indexOf(selected.length),registered=v>=0&&selected.every((id,i)=>id===ids[i]);return {featureIds:selected,modelId:registered?'USD_V'+v:'USD_CUSTOM',custom:!registered};}
+// Modified Gram–Schmidt with a second orthogonalization pass; no intercept.
+function leastSquares(x,y){const n=x.length,k=x[0]?.length||0;if(n<50||!k)throw Error('INSUFFICIENT_TRAINING');const q=[],r=Array.from({length:k},()=>Array(k).fill(0));for(let j=0;j<k;j++){const v=x.map(row=>row[j]);for(let pass=0;pass<2;pass++)for(let i=0;i<j;i++){const dot=v.reduce((s,a,t)=>s+a*q[i][t],0);r[i][j]+=dot;for(let t=0;t<n;t++)v[t]-=dot*q[i][t];}r[j][j]=Math.hypot(...v);if(r[j][j]<1e-10)throw Error('INSUFFICIENT_INDEPENDENT_SIGNALS');q.push(v.map(a=>a/r[j][j]));}const c=q.map(v=>v.reduce((s,a,t)=>s+a*y[t],0));for(let i=k-1;i>=0;i--){for(let j=i+1;j<k;j++)c[i]-=r[i][j]*c[j];c[i]/=r[i][i];}return c;}
+function coefficients(rows,selected,cutoff='2023-01-01'){
+ if(!selected.custom)return {values:Object.fromEntries(selected.featureIds.map(id=>[id,spec.coefficients[id]])),mode:'published_fixed_pre2023',n:null,maxTrainingTarget:rows.findLast(r=>r.date<spec.trainingTargetBefore)?.date||null,cutoff:spec.trainingTargetBefore};
+ const train=[];for(let i=0;i+5<rows.length;i++){const row=rows[i],target=rows[i+5];if(row.date<spec.trainingStart||target.date>=cutoff||target.date>=spec.trainingTargetBefore)continue;const x=selected.featureIds.map(id=>row.values[id]);if(x.every(finite))train.push({x,y:Math.log(target.close/row.close),target:target.date});}
+ const coef=leastSquares(train.map(r=>r.x),train.map(r=>r.y));return {values:Object.fromEntries(selected.featureIds.map((id,i)=>[id,coef[i]])),mode:'custom_pre2023_no_intercept_ols',n:train.length,maxTrainingTarget:train.at(-1)?.target,cutoff};
+}
+function predict(state,h,fit){
+ if(!Number.isInteger(h)||h<0||h>600)throw Error('INVALID_HORIZON');
+ const coef=fit.values||fit;if(Object.hasOwn(coef,'CPI')&&!state.cpi)return null;
+ const contributions=Object.fromEntries(ids.map(id=>[id,0]));
+ for(let s=0;s<h;s+=5){const weight=Math.min(5,h-s)/5,z=s===0?state.z0:spec.persistence.aed**s*state.z0,zp=s===0?state.zprev:spec.persistence.aed**(s-1)*state.z0,w=s===0?state.w0:spec.persistence.herat**s*state.w0,wp=s===0?state.wprev:spec.persistence.herat**(s-1)*state.w0;
+  const v={CPI:state.cpi?.u||0,AEDgap:z,AEDchange:z-zp,HeratGap:w,HeratChange:w-wp};for(const id of ids)contributions[id]+=weight*(coef[id]||0)*v[id];}
+ const logReturn=Object.values(contributions).reduce((a,b)=>a+b,0),price=state.close*Math.exp(logReturn);return finite(price)&&price>0?{price,logReturn,simpleReturnPct:100*Math.expm1(logReturn),contributions}:null;
+}
+function metrics(rows){const r=rows.filter(r=>finite(r.actual)&&finite(r.price)&&r.actual>0),n=r.length;if(!n)return {n:0,mape:null,mae:null,rmse:null,directionPct:null,biasPct:null};return {n,mape:100*r.reduce((s,r)=>s+Math.abs(r.price/r.actual-1),0)/n,mae:r.reduce((s,r)=>s+Math.abs(r.price-r.actual),0)/n,rmse:Math.sqrt(r.reduce((s,r)=>s+(r.price-r.actual)**2,0)/n),directionPct:100*r.filter(r=>Math.sign(r.price-r.base)===Math.sign(r.actual-r.base)).length/n,biasPct:100*r.reduce((s,r)=>s+r.price/r.actual-1,0)/n};}
+class Engine{
+ constructor(data,features){this.data=data;this.inflation=inflationSeries(data);this.rows=states(data);this.selection=selection(features);this.fit=coefficients(this.rows,this.selection);this.errors=new Map();this.byDate=new Map(this.rows.map(r=>[r.date,r]));}
+ origin(date){const row=this.rows.findLast(r=>r.date<=date);if(!row)return null;const cpi=this.inflation.findLast(r=>r.availableAt<=date)||null;return {...row,cpi,decisionDate:date,values:{...row.values,CPI:cpi?.u??null}};}
+ band(h,cutoff,predicted){if(!predicted||h===0)return {lower:predicted?.price??null,upper:predicted?.price??null,calibrationSamples:0,intervalStatus:'anchor'};
+  if(!this.errors.has(h)){const points=[];for(let i=0;i+h<this.rows.length;i++){const row=this.rows[i],target=this.rows[i+h];if(row.date<spec.evaluationStart)continue;const p=predict(row,h,this.fit);if(p)points.push({date:target.date,error:Math.log(target.close/p.price)});}this.errors.set(h,points);}
+  const sample=this.errors.get(h).filter(r=>r.date<=cutoff).map(r=>r.error),n=sample.length;if(n<30)return {lower:null,upper:null,calibrationSamples:n,intervalStatus:'insufficient_prior_errors'};return {lower:predicted.price*Math.exp(quantile(sample,.1)),upper:predicted.price*Math.exp(quantile(sample,.9)),calibrationSamples:n,intervalStatus:'historical_q10_q90',calibrationThrough:cutoff};
+ }
+ prediction(state,h,cutoff=state.decisionDate||state.date){const p=predict(state,h,this.fit);return p?{...p,...this.band(h,cutoff,p)}:null;}
+ base(start,end){return {schemaVersion:'usd_irr_v4_report_1',resource:'usd',unit:'ریال / دلار',currency:'IRR',calculatedAtUTC:new Date().toISOString(),sourceAsOfDate:this.data.asOfDate,settings:{start,end,featureIds:this.selection.featureIds,model:this.selection.modelId},selection:this.selection,modelSpecifications:[{id:this.selection.modelId,nameFa:this.selection.custom?'فرمول سفارشی دلار':'GPP USD/IRR '+this.selection.modelId.slice(4),featureIds:this.selection.featureIds}],modelIds:[this.selection.modelId],fit:this.fit,policy:spec.limitationsFa,predictionIntervalPolicy:'Only errors with observed targets on/before the origin. 10th–90th empirical quantiles; minimum 30; not guaranteed future coverage.',sessionPolicy:'Native targets: fifth subsequent observed close. Calendar scenario: Saturday–Thursday, Friday carry; future holidays unverified.',sources:this.data.sources};}
+ path(originDate,end,{actual=true}={}){const state=this.origin(originDate);if(!state||originDate<'2023-01-01')throw Error('INVALID_ORIGIN');const records=[];for(let date=originDate;date<=end;date=addDays(date,1)){const h=sessionCount(originDate,date),p=this.prediction(state,h,state.decisionDate||state.date);records.push({date,targetDate:date,originDate,sourceDate:state.date,horizonSessions:h,horizonDays:Math.round((Date.parse(date)-Date.parse(originDate))/86400000),actual:actual?this.byDate.get(date)?.close??null:null,kind:date===originDate?'anchor':'recursive',predictions:{[this.selection.modelId]:p},trainingCutoff:this.fit.cutoff});}return {state,records};}
+ forecast({start='2023-01-01',end=addMonths(this.data.asOfDate,5),today=this.data.asOfDate}={}){
+  const origin=this.origin(today),report=this.base(start,end),id=this.selection.modelId,records=[];if(!origin)throw Error('MISSING_ORIGIN');
+  for(let i=0;i+5<this.rows.length;i++){const state=this.rows[i],target=this.rows[i+5];if(state.date<'2023-01-01'||target.date<start||target.date>today||target.date>end)continue;const p=this.prediction(state,5,state.date);records.push({date:target.date,targetDate:target.date,originDate:state.date,sourceDate:state.date,actual:target.close,kind:'historical_native_5_sessions',horizonSessions:5,predictions:{[id]:p},trainingCutoff:this.fit.cutoff});}
+  const future=end>=today?this.path(today,end).records:[];records.push(...future.filter(r=>r.date>=start));const all=this.rows.filter(r=>r.date>=start&&r.date<=end).map(r=>[r.date,r.close]);
+  return {...report,records,priceTimeline:all,originPrice:origin.close,originGold:origin.close,originDate:today,sourceDate:origin.date,metrics:metrics(records.filter(r=>r.kind==='historical_native_5_sessions').map(r=>({actual:r.actual,price:r.predictions[id]?.price,base:this.byDate.get(r.originDate)?.close}))),live:today>this.data.asOfDate};
+ }
+ horizons(today){const end=addMonths(today,5),report=this.base(today,end),path=this.path(today,end,{actual:false}),id=this.selection.modelId;
+  const definitions=[['week','یک هفته آینده',addDays(today,7)],...[1,2,3,4,5].map(m=>['month'+m,['','یک ماه آینده','دو ماه آینده','سه ماه آینده','چهار ماه آینده','پنج ماه آینده'][m],addMonths(today,m)])];
+  return {...report,originGold:path.state.close,originPrice:path.state.close,originBasis:{gold:{date:path.state.date,status:'observed'},asset:'usd'},horizons:definitions.map(([hid,label,targetDate])=>{const rows=path.records.filter(r=>r.date<=targetDate),last=rows.at(-1),p=last.predictions[id];return {id:hid,label,targetDate,horizonDays:last.horizonDays,horizonSessions:last.horizonSessions,points:rows.map(r=>({date:r.date,value:r.predictions[id]?.price??null,lower:r.predictions[id]?.lower??null,upper:r.predictions[id]?.upper??null,status:r.date===today?'anchor':isSession(r.date)?'scenario':'carried_non_session',sourceDate:path.state.date})),endpoint:{...p,horizonDays:last.horizonDays,horizonSessions:last.horizonSessions}};}),records:path.records};
+ }
+ backtest(originDate){const end=addMonths(originDate,5),report=this.base(originDate,end),path=this.path(originDate,end),id=this.selection.modelId;return {...report,settings:{...report.settings,originDate,effectiveOriginDate:path.state.date},originGold:path.state.close,originPrice:path.state.close,records:path.records,metrics:metrics(path.records.map(r=>({actual:r.actual,price:r.predictions[id]?.price,base:path.state.close}))),frozenInformationThrough:originDate};}
+ revision(targetDate,today=this.data.asOfDate){const start=addMonths(targetDate,-5),end=addDays(targetDate,-1),report=this.base(start,end),id=this.selection.modelId,records=[];for(let date=start;date<=end&&date<=today;date=addDays(date,1)){if(date<'2023-01-01')continue;const state=this.origin(date);if(!state)continue;const h=sessionCount(date,targetDate),p=this.prediction(state,h,state.decisionDate||state.date);records.push({date,targetDate,originDate:date,sourceDate:state.date,horizonDays:Math.round((Date.parse(targetDate)-Date.parse(date))/86400000),horizonSessions:h,actual:this.byDate.get(targetDate)?.close??null,predictions:{[id]:p},trainingCutoff:this.fit.cutoff});}return {...report,settings:{...report.settings,targetDate},actual:this.byDate.has(targetDate)?{date:targetDate,value:this.byDate.get(targetDate).close}:null,records,kind:'historical_reconstruction_not_issued'};}
+ factorContext(requested,start,end){if(!Array.isArray(requested)||requested.length>20||requested.some(id=>!factors.some(f=>f.id===id)))throw Error('INVALID_FACTORS');return {unit:'IRR',series:requested.map(id=>{const f=factors.find(f=>f.id===id);let points;if(id==='AED'||id==='HeratUSD')points=(id==='AED'?this.data.aed:this.data.herat).map(r=>[r.date,r.close]);else if(id==='IranCPI'||id==='CPI'){const values=new Map(this.data.cpi.map(r=>[r.month,r.value]));points=this.data.cpi.flatMap(r=>{const previous=values.get(monthShift(r.month,-1));return id==='IranCPI'?[[monthShift(r.month,2)+'-01',r.value]]:previous>0?[[monthShift(r.month,2)+'-01',100*(r.value/previous-1)]]:[];});}else points=this.rows.map(r=>[r.date,id==='TehranUSD'?r.close:id==='CPI'?r.cpi?100*Math.expm1(r.cpi.u):null:id==='AEDgap'?r.z==null?null:100*r.z:id==='HeratGap'?r.w==null?null:100*r.w:id==='AEDchange'?r.z==null?null:100*r.values[id]:r.w==null?null:100*r.values[id]]);points=points.filter(p=>p[0]>=start&&p[0]<=end);return {...f,points,observations:points.filter(p=>finite(p[1])).length};})};}
+}
+module.exports={Engine,spec,ids,factors,states,selection,coefficients,predict,metrics,quantile,sessionDate,sessionCount,isSession};

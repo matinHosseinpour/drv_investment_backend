@@ -1,6 +1,10 @@
 const {targets}=require('./releases.cjs');
 const all=targets.map(t=>t.id);
 const rules=[
+ [/UsdWorkspace|usd-models|usd-data|usd-specification|usd-calculate|usd-irr/,['usd','usd-horizons','usd-backtest','usd-revision','usd-factors','usd-sources']],
+ [/ResourceLinks/,['chart','usd','navigation']],
+ [/src\/technical\.ts/,['monitoring','chart','usd']],
+ [/FactorHistory|HorizonForecasts|PredictionHistory|FactorControls|FactorOverlays/,['factors','horizons','usd']],
  [/ViewportBoundary|viewport-bounds|mobile-viewport\.css/,all],
  [/Changes|changes\/|WorkspaceMore|release|releases|\/changes\./,['changes','navigation']],
  [/ReleaseFocus/,['chart','horizons','factors','backtest','navigation']],

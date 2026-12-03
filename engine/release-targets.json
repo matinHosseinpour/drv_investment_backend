@@ -178,5 +178,66 @@
       "gold.factors.read"
     ],
     "selector": ".monitor-workspace, .monitoring-workspace"
+  },
+  {
+    "id": "usd",
+    "name": "پیش‌بینی دلار به ریال",
+    "href": "/charts/usd?section=usd",
+    "permissions": [
+      "usd.chart.read",
+      "usd.forecast.read",
+      "usd.factors.read"
+    ],
+    "selector": ".usd-main-chart"
+  },
+  {
+    "id": "usd-horizons",
+    "name": "افق‌های پیش‌بینی دلار",
+    "href": "/charts/usd?section=usd-horizons",
+    "permissions": [
+      "usd.forecast.read"
+    ],
+    "selector": ".horizon-card:not(.forecast-skeleton)"
+  },
+  {
+    "id": "usd-backtest",
+    "name": "بک‌تست دلار",
+    "href": "/charts/usd?view=backtest&section=usd-backtest",
+    "permissions": [
+      "usd.backtest.run",
+      "usd.factors.read"
+    ],
+    "selector": ".usd-main-chart",
+    "action": "usd-backtest"
+  },
+  {
+    "id": "usd-revision",
+    "name": "بازنگری دلار",
+    "href": "/charts/usd?view=revision&section=usd-revision",
+    "permissions": [
+      "usd.forecast.run",
+      "usd.factors.read"
+    ],
+    "selector": ".usd-main-chart",
+    "action": "usd-revision"
+  },
+  {
+    "id": "usd-factors",
+    "name": "عوامل دلار",
+    "href": "/charts/usd?section=usd-factors",
+    "permissions": [
+      "usd.factors.read"
+    ],
+    "selector": ".chart-popover.factor-dropdown",
+    "action": "usd-factors"
+  },
+  {
+    "id": "usd-sources",
+    "name": "فرمول و منابع دلار",
+    "href": "/charts/usd?view=sources&section=usd-sources",
+    "permissions": [
+      "usd.factors.read"
+    ],
+    "selector": ".usd-sources"
   }
 ]

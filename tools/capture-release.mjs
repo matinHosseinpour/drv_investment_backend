@@ -37,6 +37,9 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();
    if(target.action==='permissions'&&!(await page.locator('[data-permission="changes.read"]').count()))await page.getByRole('button',{name:'نقش جدید',exact:true}).click();
    if(target.action==='factors'&&!(await page.locator('[role=dialog]:visible,dialog[open]').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
+   if(target.action==='usd-backtest')await page.getByRole('button',{name:'اجرای بک‌تست',exact:true}).click();
+   if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
+   if(target.action==='usd-factors'&&!(await page.locator('.chart-popover.factor-dropdown').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    await area.scrollIntoViewIfNeeded();
