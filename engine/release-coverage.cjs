@@ -20,7 +20,7 @@ const rules=[
  [/Factor|factor|Treasury/,['factors']],
  [/auth|Auth|Session|login|Login|AccessDenied/,['account','users']],
  [/Chart|chart-|forecast|models|model|engine\/|workers\//,['chart','horizons']],
- [/globals\.css|layout\.|Theme|Skeleton|Pwa|splash|public\//,all],
+ [/(?:globals|components)\.css|layout\.|Theme|Skeleton|Pwa|splash|public\//,all],
  [/src\/app\/page\./,['chart','navigation']],
  [/src\/(main|db|config)\.|tools\/store\.cjs/,['changes']],
 ];

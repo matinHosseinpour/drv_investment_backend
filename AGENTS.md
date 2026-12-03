@@ -31,3 +31,8 @@
   host-key checks, production secrets, private port bindings and authentication.
 - Distinguish tests, pushes, prepared bundles and actual deployment. A request to
   implement/push without deploying must stop before any production mutation.
+
+## User standing delivery instruction
+
+- Complete each Chart task with intended-file GitHub pushes and a verified Pole deployment.
+- Prefer Actions when enabled. If deployment is disabled in both repositories, use the existing authenticated Pole session in Termius; preserve SSH/TLS verification, trusted Iranian mirrors and production secrets. Do not enable backups.
