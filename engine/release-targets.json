@@ -268,5 +268,25 @@
     ],
     "selector": ".simulator[data-simulator-ready=true]",
     "action": "simulator-usd"
+  },
+  {
+    "id": "gold-history",
+    "name": "تغییر روزانهٔ پیش‌بینی طلا",
+    "href": "/?view=forecast&section=gold-history",
+    "permissions": [
+      "gold.forecast.read"
+    ],
+    "selector": ".prediction-history-modal[open]",
+    "action": "gold-history"
+  },
+  {
+    "id": "usd-history",
+    "name": "تغییر روزانهٔ پیش‌بینی دلار",
+    "href": "/charts/usd?section=usd-history",
+    "permissions": [
+      "usd.forecast.read"
+    ],
+    "selector": ".prediction-history-modal[open]",
+    "action": "usd-history"
   }
 ]

@@ -13,7 +13,7 @@ function save(at,price,{live=true,features=['Y2','S'],model='V1',quality=false,s
  const file=path.join(dir,'report-'+(++n)+'.json'),origin=at.slice(0,10),report={schemaVersion:'gold_multi_horizon_forecast_1',settings:{live,start:origin,featureProfile:'legacy',excludeFlagged:quality},calculatedAtUTC:at,forecastFingerprint:'fp-'+n,sourceAsOfDate:origin,originGold:3900,originBasis:{gold:{date:origin,status:'observed'}},inputAudit:{maxTrainingTarget:'2026-11-28'},modelSpecifications:[{id:model,featureIds:features}],selection:{featureIds:features},models:[{id:'m',maxTargetDate:'2026-11-28'}],records:[{targetDate:'2026-12-09',horizonDays:7,trainingCutoff:'2026-11-28',predictions:{[model]:{price}},modelIds:{[model]:'m'},lower:price==null?null:price-100,upper:price==null?null:price+100,calibration:{n:40},reasons:reason?{[model]:reason}:{}}]};
  writeFileSync(file,JSON.stringify(report));history.record(file,snapshot,owner);return {file,report};
 }
-const query=(owner='member',features,quality=false,cursor)=>history.query(owner,data,'2026-12-09',features,quality,cursor);
+const query=(owner='member',features,quality=false,cursor)=>history.query(owner,data,'2026-12-09',features,quality,cursor,new Date('2026-12-10T12:00:00Z'));
 after(()=>{db.sql.close();rmSync(dir,{recursive:true,force:true});});
 test('only published live outputs are archived, exactly once; historical refits and failed candidates never enter history',()=>{
  save('2026-11-29T11:00:00Z',1,{live:false});save('2026-11-29T12:00:00Z',2,{snapshot:'failed-candidate'});assert.equal(query().total,0);
@@ -39,4 +39,11 @@ test('stable bounded pagination retains every revision and missing predictions s
  const all=[],seen=new Set();let cursor;
  do{const page=query('member',undefined,false,cursor);assert.ok(page.updates.length<=100);for(const row of page.updates){assert.ok(!seen.has(row.id));seen.add(row.id);all.push(row);}cursor=page.nextCursor;}while(cursor);
  assert.equal(all.length,108);assert.equal(all[0].price,null);assert.equal(all[0].reason,'missing_features:IM');assert.equal(query().daily.at(-1).price,null);
+});
+
+test('history uses an explicit Tehran server clock; future issues and unclosed target prices cannot leak',()=>{
+ const at=new Date('2026-12-02T10:30:00Z'),r=history.query('member',data,'2026-12-09',undefined,false,undefined,at);
+ assert.equal(r.serverNow,at.toISOString());assert.equal(r.today,'2026-12-02');assert.equal(r.timeZone,'Asia/Tehran');assert.equal(r.actual,null);assert.ok(r.timeline.every(p=>p.issuedAt<=r.serverNow));assert.ok(r.updates.every(p=>p.calculatedAtUTC<=r.serverNow));assert.equal(r.daily.at(-1).issuedDay,'2026-12-02');assert.equal(r.timeline.at(-1).issuedAt,'2026-12-02T10:00:00.000Z');assert.equal(r.timeline.at(-1).inputGold.value,3900);assert.equal(r.timeline.at(-1).sourceAsOfDate,'2026-12-02');
+ const afterMidnight=history.query('member',data,'2026-12-09',undefined,false,undefined,new Date('2026-12-02T21:15:00Z'));assert.equal(afterMidnight.today,'2026-12-03');assert.equal(afterMidnight.actual,null);
+ const flagged=history.query('member',{...data,goldFlaggedDates:['2026-12-09']},'2026-12-09',undefined,false,undefined,new Date('2026-12-10T12:00:00Z'));assert.equal(flagged.actual,null);
 });

@@ -1,6 +1,9 @@
 const {targets}=require('./releases.cjs');
 const all=targets.map(t=>t.id);
 const rules=[
+ [/TodayLine|chart-clock/,['chart','horizons','gold-history','usd-history']],
+ [/PredictionHistory/,['gold-history','usd-history']],
+ [/forecast-history/,['gold-history']],
  [/src\/app\/charts\//,['chart','usd','asset-tabs','navigation']],
  [/UsdWorkspace|usd-models|usd-data|usd-specification|usd-calculate|usd-irr/,['usd','usd-horizons','usd-backtest','usd-revision','usd-factors','usd-sources']],
  [/ResourceLinks/,['chart','usd','navigation']],
