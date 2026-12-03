@@ -48,7 +48,10 @@ test('deployment never publishes before mirror, build, HTTPS and revision checks
  b.manifest={...b.manifest,version:notes.version,id:'release-'+notes.version,title:notes.title,base:notes.base,requiredTargets:notes.changes.map(c=>c.target),changes:notes.changes.map(c=>({...c,images:[c.target+'-mobile']})),coverage:[{repo:'backend',path:'docs/github-actions.md',targets:['changes']}]};
  b.images=notes.changes.map(c=>({id:c.target+'-mobile',target:c.target,width:390,height:844,sha256:e.sha(p),data:p.toString('base64')}));
  const dir=mkdtempSync(path.join(os.tmpdir(),'chart-release-deploy-')),file=path.join(dir,'release.json');writeFileSync(file,JSON.stringify(b));
- const inspect=(repo,args)=>args[0]==='status'?'':args[0]==='rev-parse'?(repo.endsWith('front')?b.manifest.commits.front:b.manifest.commits.backend):args[0]==='diff'?(repo.endsWith('backend')?'docs/github-actions.md\n':''):'';
+ // Docker builds run the backend at /app; identify the repository by its real
+ // module root instead of assuming that its directory is named "backend".
+ const backendRoot=path.resolve(new URL('..',import.meta.url).pathname);
+ const inspect=(repo,args)=>args[0]==='status'?'':args[0]==='rev-parse'?(repo===backendRoot?b.manifest.commits.backend:b.manifest.commits.front):args[0]==='diff'?(repo===backendRoot?'docs/github-actions.md\n':''):'';
  const sequences=[];try{
   for(const failure of ['verify-pole-mirrors.py','build','verify-live-deployment.py',null]){
    const commands=[];const execute=async(exe,args)=>{commands.push([exe,...args]);if(failure&&args.some(a=>a.endsWith(failure)))throw Error('CONTROLLED_GATE_FAILURE');};
