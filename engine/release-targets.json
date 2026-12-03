@@ -239,5 +239,24 @@
       "usd.factors.read"
     ],
     "selector": ".usd-sources"
+  },
+  {
+    "id": "asset-tabs",
+    "name": "انتخاب بازار در همان صفحه",
+    "href": "/charts/usd",
+    "permissions": [
+      "gold.chart.read",
+      "usd.chart.read",
+      "silver.chart.read",
+      "copper.chart.read",
+      "eur.chart.read",
+      "usdt.chart.read",
+      "mithqal.chart.read",
+      "gold18.chart.read",
+      "rebar.chart.read",
+      "zinc.chart.read"
+    ],
+    "selector": ".resource-links",
+    "workspace": "full"
   }
 ]

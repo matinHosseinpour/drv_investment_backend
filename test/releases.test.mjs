@@ -33,6 +33,7 @@ test('coverage, mobile dimensions, exact integrity, image references, and destin
  const change=fn=>{const b=bundle();fn(b);assert.throws(()=>e.validate(b));};
  change(b=>b.manifest.requiredTargets.push('calendar'));change(b=>b.images[0].sha256='0'.repeat(64));change(b=>b.images[0].width=1440);change(b=>b.manifest.changes[0].target='https://evil.example');change(b=>b.manifest.changes[0].images=['users-mobile']);
  assert.throws(()=>e.pngSize(png(1440,900)),/MOBILE/);assert.throws(()=>e.pngSize(Buffer.alloc(100)),/PNG/);
+ assert.deepEqual(coverage([{repo:'front',path:'src/app/charts/[id]/page.tsx'}]).targets,['asset-tabs','chart','navigation','usd']);
  assert.throws(()=>coverage([{repo:'front',path:'src/components/NewUnmapped.tsx'}]),/UNMAPPED/);assert.deepEqual(coverage([{repo:'front',path:'src/components/NewUnmapped.tsx'}],{'front/src/components/NewUnmapped.tsx':['changes']}).targets,['changes']);
 });
 test('stable pagination never drops simultaneous releases and rejects malformed cursors',()=>store(db=>{

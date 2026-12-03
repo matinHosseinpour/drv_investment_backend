@@ -1,6 +1,7 @@
 const {targets}=require('./releases.cjs');
 const all=targets.map(t=>t.id);
 const rules=[
+ [/src\/app\/charts\//,['chart','usd','asset-tabs','navigation']],
  [/UsdWorkspace|usd-models|usd-data|usd-specification|usd-calculate|usd-irr/,['usd','usd-horizons','usd-backtest','usd-revision','usd-factors','usd-sources']],
  [/ResourceLinks/,['chart','usd','navigation']],
  [/src\/technical\.ts/,['monitoring','chart','usd']],
