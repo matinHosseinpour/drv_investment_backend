@@ -1,6 +1,7 @@
 const {targets}=require('./releases.cjs');
 const all=targets.map(t=>t.id);
 const rules=[
+ [/ViewportBoundary|viewport-bounds|mobile-viewport\.css/,all],
  [/Changes|changes\/|WorkspaceMore|release|releases|\/changes\./,['changes','navigation']],
  [/ReleaseFocus/,['chart','horizons','factors','backtest','navigation']],
  [/Dashboard|AccessWorkspace/,all.filter(id=>!['calendar','monitoring'].includes(id))],
