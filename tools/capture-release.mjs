@@ -43,12 +43,15 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.action==='usd-factors'&&!(await page.locator('.chart-popover.factor-dropdown').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
    if(['gold-history','usd-history'].includes(target.action))await page.locator('.prediction-history-modal[open]').waitFor({state:'visible',timeout:120000});
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
+   const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
+   if(captureExport&&target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    await area.scrollIntoViewIfNeeded();
    await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove?'':'.bug-float{visibility:hidden!important}')});
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
    if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.financialChart?.getState().series.length);},target.selector,{timeout:60000});
    if(await area.locator('[role=alert]').count())throw Error('CAPTURE_AREA_ERROR: '+target.id);
+   if(captureExport){await area.getByRole('button',{name:'دانلود نمودار',exact:true}).first().click();const menu=page.getByRole('dialog',{name:'دانلود نمودار',exact:true});await menu.getByRole('button',{name:'تصویر PNG',exact:true}).click();await menu.getByRole('link',{name:'دانلود فایل',exact:true}).waitFor();}
    // Show the actual ready-to-drag camera when this global control changed.
    if(captureReportMove){const button=page.locator('.bug-float');const box=await button.boundingBox();if(!box)throw Error('REPORT_BUTTON_MISSING');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForFunction(()=>document.querySelector('.bug-float')?.dataset.moveReady==='true',null,{timeout:2000});}
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';

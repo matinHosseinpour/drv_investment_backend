@@ -1,47 +1,112 @@
 {
-  "version": "2026.12.03.9",
-  "title": "زمان واقعی و تغییر روزانهٔ تخمین یک تاریخ ثابت",
+  "version": "2026.12.03.10",
+  "title": "دریافت فایل نمودار در آیفون و Safari",
   "base": {
-    "front": "eec78c223812e34b00a6aecc9c61a1f4c3aefcca",
-    "backend": "240d76372b38c6afd0f2e675855bb35fa3856719"
+    "front": "b568c1a51e79b297cd7f6519940e38a8d656c567",
+    "backend": "c2af037077828eae3e039b3ebf4155a2194b6cfe"
   },
   "coverageOverrides": {
-    "backend/src/models.ts": [
+    "front/src/app/chart-toolbar.css": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
       "gold-history"
     ],
-    "backend/src/usd-models.ts": [
-      "usd-history"
+    "front/src/components/AccessWorkspace.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
     ],
-    "front/src/components/ReleaseFocus.tsx": [
+    "front/src/components/Chart.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
+    ],
+    "front/src/components/ChartExport.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
+    ],
+    "front/src/components/ChartPopover.tsx": [
+      "factors",
       "gold-history",
-      "usd-history",
-      "navigation"
+      "chart"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
+    ],
+    "front/src/components/FixedOriginBacktest.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
+    ],
+    "front/src/components/UsdWorkspace.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
+    ],
+    "front/src/lib/api.ts": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
+    ],
+    "front/src/lib/chart-export.mjs": [
+      "chart",
+      "horizons",
+      "usd",
+      "backtest",
+      "gold-history"
     ]
   },
   "changes": [
     {
       "target": "changes",
-      "summary": "اصلاح زمان نمودار تاریخچه و تغییرات روزانهٔ تخمین یک تاریخ هدف، همراه تصاویر موبایل ثبت شد."
+      "summary": "اصلاح دریافت PNG، CSV و JSON در موبایل، همراه تصاویر راهنمای دریافت فایل ثبت شد."
     },
     {
       "target": "navigation",
-      "summary": "پیوند تغییرات تاریخچه مستقیماً پنجرهٔ مربوط به همان بازار را باز می‌کند."
+      "summary": "تصاویر موبایلِ دریافت فایل از بخش تغییرات نرم‌افزار به صفحهٔ مربوط هدایت می‌کنند؛ دسترسی‌ها حفظ شده‌اند."
     },
     {
       "target": "chart",
-      "summary": "نشانگر نمودارهای ساعتی اکنون زمان فعلی تهران را نشان می‌دهد؛ ابتدای روز یا اولین نقطهٔ داده جای ساعت فعلی قرار نمی‌گیرد."
+      "summary": "خروجی ابتدا به یک فایل واقعی آماده می‌شود؛ ذخیره در Files یا اشتراک‌گذاری با تپ مستقل و لینک دانلود پایدار انجام می‌شود. خطاها و لغو اشتراک‌گذاری قابل مدیریت‌اند."
     },
     {
       "target": "horizons",
-      "summary": "در پیش‌بینی‌ها، روز هدف با روز ثبت تخمین اشتباه نمی‌شود؛ خروجی‌ها و محدودهٔ خطا تغییر مصنوعی نمی‌کنند."
+      "summary": "خروجی نمودارهای افق پیش‌بینی از همان مسیر مشترک سازگار با Safari دریافت می‌شود؛ PNG پیش‌نمایش دارد و CSV و JSON داده و واحد اصلی را حفظ می‌کنند."
+    },
+    {
+      "target": "usd",
+      "summary": "خروجی‌های نمودار دلار هم با فایل واقعی و مسیر ذخیره/اشتراک‌گذاری موبایل آماده می‌شوند؛ واحد ریال و تاریخ‌های اصلی حفظ شده‌اند."
+    },
+    {
+      "target": "backtest",
+      "summary": "دریافت تصویر و فایل‌های بک‌تست با آماده‌سازی مستقل از عمل ذخیره انجام می‌شود؛ کندی دریافت فایل، مجوز تپ برای اشتراک‌گذاری را از بین نمی‌برد."
     },
     {
       "target": "gold-history",
-      "summary": "نمای روزانه پیش‌فرض شد: آخرین تخمین هر روز برای تاریخ هدف ثابت، با زمان آخرین خروجی و دادهٔ ورودی. نمای همهٔ به‌روزرسانی‌ها نشانگر اکنون با ساعت تهران دارد و خودکار تازه می‌شود."
+      "summary": "منوی خروجی داخل پنجرهٔ تاریخچه باز می‌شود تا پشت پنجره یا در بخش غیرفعال صفحه قرار نگیرد."
     },
     {
-      "target": "usd-history",
-      "summary": "همین زمان‌بندی و نمای روزانه برای تاریخچهٔ پیش‌بینی دلار اعمال شد؛ ثبت‌های آینده و قیمت پایانیِ منتشرنشده وارد تاریخچه نمی‌شوند."
+      "target": "factors",
+      "summary": "منوهای تنظیمات نمودار داخل پنجرهٔ فعال میزبان قرار می‌گیرند تا در موبایل قابل لمس بمانند."
     }
   ]
 }
