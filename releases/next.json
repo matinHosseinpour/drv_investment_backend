@@ -1,112 +1,37 @@
 {
-  "version": "2026.12.03.10",
-  "title": "دریافت فایل نمودار در آیفون و Safari",
+  "version": "2026.12.03.11",
+  "title": "منوی ساده‌تر؛ حذف بازآموزی دستی",
   "base": {
-    "front": "b568c1a51e79b297cd7f6519940e38a8d656c567",
-    "backend": "c2af037077828eae3e039b3ebf4155a2194b6cfe"
+    "front": "f55d72e977d966ac1083c5533c3e9ae63c1d5d11",
+    "backend": "1ffc9baa258bda666b0161e47230d53795a19d18"
   },
   "coverageOverrides": {
-    "front/src/app/chart-toolbar.css": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/components/Chart.tsx": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/components/ChartExport.tsx": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/components/ChartPopover.tsx": [
-      "factors",
-      "gold-history",
-      "chart"
-    ],
     "front/src/components/Dashboard.tsx": [
+      "navigation",
       "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/components/FixedOriginBacktest.tsx": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
+      "usd"
     ],
     "front/src/components/UsdWorkspace.tsx": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/lib/api.ts": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
-    ],
-    "front/src/lib/chart-export.mjs": [
-      "chart",
-      "horizons",
-      "usd",
-      "backtest",
-      "gold-history"
+      "navigation",
+      "usd"
     ]
   },
   "changes": [
     {
       "target": "changes",
-      "summary": "اصلاح دریافت PNG، CSV و JSON در موبایل، همراه تصاویر راهنمای دریافت فایل ثبت شد."
+      "summary": "حذف ورودی بازآموزی دستی از ناوبری ثبت شد؛ پردازش خودکار داده‌ها ادامه دارد."
     },
     {
       "target": "navigation",
-      "summary": "تصاویر موبایلِ دریافت فایل از بخش تغییرات نرم‌افزار به صفحهٔ مربوط هدایت می‌کنند؛ دسترسی‌ها حفظ شده‌اند."
+      "summary": "گزینهٔ بازآموزی از منوی پایین و ناوبری اصلی حذف شد تا منو خلوت‌تر باشد."
     },
     {
       "target": "chart",
-      "summary": "خروجی ابتدا به یک فایل واقعی آماده می‌شود؛ ذخیره در Files یا اشتراک‌گذاری با تپ مستقل و لینک دانلود پایدار انجام می‌شود. خطاها و لغو اشتراک‌گذاری قابل مدیریت‌اند."
-    },
-    {
-      "target": "horizons",
-      "summary": "خروجی نمودارهای افق پیش‌بینی از همان مسیر مشترک سازگار با Safari دریافت می‌شود؛ PNG پیش‌نمایش دارد و CSV و JSON داده و واحد اصلی را حفظ می‌کنند."
+      "summary": "نمودار، بک‌تست، شبیه‌ساز و چت در منوی پایین باقی‌اند؛ تاریخچهٔ پیش‌بینی از روی خود نمودار در دسترس است."
     },
     {
       "target": "usd",
-      "summary": "خروجی‌های نمودار دلار هم با فایل واقعی و مسیر ذخیره/اشتراک‌گذاری موبایل آماده می‌شوند؛ واحد ریال و تاریخ‌های اصلی حفظ شده‌اند."
-    },
-    {
-      "target": "backtest",
-      "summary": "دریافت تصویر و فایل‌های بک‌تست با آماده‌سازی مستقل از عمل ذخیره انجام می‌شود؛ کندی دریافت فایل، مجوز تپ برای اشتراک‌گذاری را از بین نمی‌برد."
-    },
-    {
-      "target": "gold-history",
-      "summary": "منوی خروجی داخل پنجرهٔ تاریخچه باز می‌شود تا پشت پنجره یا در بخش غیرفعال صفحه قرار نگیرد."
-    },
-    {
-      "target": "factors",
-      "summary": "منوهای تنظیمات نمودار داخل پنجرهٔ فعال میزبان قرار می‌گیرند تا در موبایل قابل لمس بمانند."
+      "summary": "گزینهٔ بازنگری دستی از منوی مستقل دلار هم حذف شد؛ نمودارها و تاریخچهٔ پیش‌بینی دلار باقی‌اند."
     }
   ]
 }
