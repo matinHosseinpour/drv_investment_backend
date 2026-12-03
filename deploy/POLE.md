@@ -126,6 +126,13 @@ preserve it and use authorized credentials; do not silently reset it.
 
 ## Verify after deployment
 
+For software updates, use the integrated visual release pipeline in
+[`docs/software-releases.md`](../docs/software-releases.md). From a clean checkout,
+`npm run deploy:release -- --bundle /private/path/release.json` runs the mirror,
+build, health and commit checks below and publishes the permission-controlled
+mobile changelog only after they pass. Without `--bundle` it automatically runs
+isolated mobile capture first. It creates no backups and preserves existing data.
+
 ```sh
 git fetch origin main
 git -C ../front fetch origin main

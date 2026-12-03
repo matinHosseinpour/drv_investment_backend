@@ -1,0 +1,54 @@
+import {execFileSync} from 'node:child_process';
+import {readFile,mkdir,writeFile,rename,rm} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+import {existsSync} from 'node:fs';
+import {chromium,devices} from 'playwright';
+import {preview} from './release-preview.mjs';
+const backend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),front=path.resolve(backend,'../front'),require=createRequire(import.meta.url),engine=require('../engine/releases.cjs'),{coverage}=require('../engine/release-coverage.cjs');
+export function source(repo,base,{working=false}={}){
+ const head=execFileSync('git',['rev-parse','HEAD'],{cwd:repo,encoding:'utf8'}).trim();
+ const dirty=execFileSync('git',['status','--porcelain'],{cwd:repo,encoding:'utf8'}).trim();if(dirty&&!working)throw Error('DIRTY_CHECKOUT');
+ if(!/^[a-f0-9]{40}$/.test(base))throw Error('BASE_COMMIT_REQUIRED');
+ execFileSync('git',['merge-base','--is-ancestor',base,head],{cwd:repo,stdio:'ignore'});
+ const names=execFileSync('git',['diff','--name-only','--diff-filter=ACDMRT',base,working?'--':head],{cwd:repo,encoding:'utf8'}).trim().split('\n').filter(Boolean);
+ if(working)names.push(...execFileSync('git',['ls-files','--others','--exclude-standard'],{cwd:repo,encoding:'utf8'}).trim().split('\n').filter(Boolean));
+ return {head,files:[...new Set(names)]};
+}
+export async function capture({planFile,out,working=false,build=true}){
+ const plan=JSON.parse(await readFile(planFile,'utf8')),a=source(front,plan.base.front,{working}),b=source(backend,plan.base.backend,{working}),changed=[...a.files.map(p=>({repo:'front',path:p})),...b.files.map(p=>({repo:'backend',path:p}))],required=coverage(changed,plan.coverageOverrides);
+ if(!required.targets.length)throw Error('NO_CHANGES');
+ if(!Array.isArray(plan.changes)||new Set(plan.changes.map(c=>c.target)).size!==plan.changes.length||required.targets.some(id=>!plan.changes.some(c=>c.target===id)))throw Error('RELEASE_NOTES_REQUIRED: '+required.targets.join(', '));
+ if(plan.changes.some(c=>!engine.target(c.target)))throw Error('UNKNOWN_TARGET');
+ let session,browser;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
+ try{
+  session=await preview({backend,front,build});
+  const executable=process.env.BROWSER_EXECUTABLE_PATH||(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium'].find(existsSync));
+  browser=await chromium.launch({...(executable?{executablePath:executable}:{}),headless:true});
+  const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
+  const split=session.cookie.indexOf('=');await context.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
+  for(const change of plan.changes){
+   const target=engine.target(change.target),page=await context.newPage();await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
+   await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
+   await page.evaluate(()=>document.fonts.ready);
+   if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();
+   if(target.action==='permissions'&&!(await page.locator('[data-permission="changes.read"]').count()))await page.getByRole('button',{name:'نقش جدید',exact:true}).click();
+   if(target.action==='factors'&&!(await page.locator('[role=dialog]:visible,dialog[open]').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
+   const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
+   await area.scrollIntoViewIfNeeded();
+   await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private],.bug-float{visibility:hidden!important}'});
+   // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
+   if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.financialChart?.getState().series.length);},target.selector,{timeout:60000});
+   if(await area.locator('[role=alert]').count())throw Error('CAPTURE_AREA_ERROR: '+target.id);
+   const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
+   images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();console.log('Captured mobile area:',target.id);
+  }
+  if(!working){if(source(front,plan.base.front).head!==a.head||source(backend,plan.base.backend).head!==b.head)throw Error('SOURCE_CHANGED_DURING_CAPTURE');}
+  const bundle={manifest,images};engine.validate(bundle);await mkdir(path.dirname(out),{recursive:true,mode:0o700});await writeFile(out+'.tmp',JSON.stringify(bundle),{mode:0o600});await rename(out+'.tmp',out);console.log('Release bundle prepared:',out);return bundle;
+ }finally{try{await browser?.close();}finally{await session?.stop();await rm(out+'.tmp',{force:true});}}
+}
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+ const args=process.argv.slice(2);function value(flag,fallback){const i=args.indexOf(flag);return i<0?fallback:args[i+1];}
+ capture({planFile:path.resolve(value('--plan',path.join(backend,'releases/next.json'))),out:path.resolve(value('--out',path.join(backend,'artifacts/release.json'))),working:args.includes('--preview'),build:!args.includes('--reuse-build')}).catch(e=>{console.error(String(e.message).split('\n')[0]);process.exitCode=1;});
+}

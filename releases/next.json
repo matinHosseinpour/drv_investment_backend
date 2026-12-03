@@ -1,0 +1,52 @@
+{
+  "version": "2026.12.03.1",
+  "title": "تاریخچهٔ تصویری تغییرات نرم‌افزار",
+  "base": {
+    "front": "987c4be23fec1b448184caa498db3c903834e440",
+    "backend": "fc6b7b41865d64b52051dc6121e50176d46dbbd8"
+  },
+  "coverageOverrides": {
+    "front/src/components/Dashboard.tsx": [
+      "navigation"
+    ],
+    "front/src/components/AccessWorkspace.tsx": [
+      "navigation"
+    ],
+    "front/src/components/ReleaseFocus.tsx": [
+      "chart",
+      "navigation"
+    ],
+    "front/src/app/globals.css": [
+      "navigation",
+      "chart"
+    ],
+    "backend/engine/access.cjs": [
+      "permissions"
+    ],
+    "front/src/components/AccessSettings.tsx": [
+      "permissions"
+    ]
+  },
+  "changes": [
+    {
+      "target": "changes",
+      "summary": "تاریخچهٔ نسخه‌های منتشرشده، همراه با تصاویر موبایل، توضیح تغییرات و دکمهٔ رفتن به بخش مربوط اضافه شد. عکس‌ها پس از تأیید سلامت انتشار به‌صورت خودکار ثبت می‌شوند."
+    },
+    {
+      "target": "navigation",
+      "summary": "گزینهٔ تغییرات نرم‌افزار به منوی بیشتر اضافه شد؛ این گزینه فقط برای کاربران دارای مجوز مربوط نمایش داده می‌شود."
+    },
+    {
+      "target": "users",
+      "summary": "مجوز مستقل مشاهدهٔ تغییرات نرم‌افزار به نقش‌ها و تنظیمات اختصاصی کاربران اضافه شد. تصاویر بخش‌های محدود فقط با دسترسی همان بخش نمایش داده می‌شوند."
+    },
+    {
+      "target": "permissions",
+      "summary": "مجوز «مشاهدهٔ تغییرات نرم‌افزار» از همین تنظیمات نقش قابل فعال یا غیرفعال‌کردن است؛ برای هر کاربر هم می‌توان اجازه یا منع اختصاصی تعیین کرد."
+    },
+    {
+      "target": "chart",
+      "summary": "لینک‌های مشاهدهٔ تغییر اکنون می‌توانند کاربر را مستقیماً به بخش موردنظر نمودار ببرند و آن بخش را مشخص کنند."
+    }
+  ]
+}

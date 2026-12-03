@@ -12,6 +12,9 @@ CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERE
 CREATE TABLE IF NOT EXISTS leases(key TEXT PRIMARY KEY,owner TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,actor_id TEXT,target_id TEXT,action TEXT NOT NULL,created_at TEXT NOT NULL,details TEXT NOT NULL);
 `);
+// Published releases and private, permission-checked mobile screenshots.
+db.exec(`CREATE TABLE IF NOT EXISTS software_releases(id TEXT PRIMARY KEY,version TEXT NOT NULL UNIQUE,published_at TEXT NOT NULL,front_commit TEXT NOT NULL,backend_commit TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS release_images(release_id TEXT NOT NULL REFERENCES software_releases(id),id TEXT NOT NULL,target TEXT NOT NULL,sha256 TEXT NOT NULL,data BLOB NOT NULL,PRIMARY KEY(release_id,id));`);
 // Rebuild the legacy email-only table without changing user IDs or password hashes.
 const columns=db.prepare('PRAGMA table_info(users)').all();
 if(!columns.some(c=>c.name==='username')||columns.find(c=>c.name==='email').notnull){

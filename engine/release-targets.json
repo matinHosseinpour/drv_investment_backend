@@ -1,0 +1,182 @@
+[
+  {
+    "id": "changes",
+    "name": "تغییرات نرم‌افزار",
+    "href": "/changes",
+    "permissions": [
+      "changes.read"
+    ],
+    "selector": ".changes-workspace"
+  },
+  {
+    "id": "navigation",
+    "name": "منوی بیشتر",
+    "href": "/?section=more",
+    "permissions": [],
+    "selector": ".more-sheet[open]",
+    "action": "more"
+  },
+  {
+    "id": "chart",
+    "name": "نمودار اصلی طلا",
+    "href": "/?view=forecast&section=chart",
+    "permissions": [
+      "gold.chart.read",
+      "gold.forecast.read",
+      "gold.factors.read"
+    ],
+    "selector": ".plot-panel"
+  },
+  {
+    "id": "horizons",
+    "name": "پیش‌بینی‌های آینده",
+    "href": "/?view=forecast&section=horizons",
+    "permissions": [
+      "gold.forecast.read"
+    ],
+    "selector": ".horizon-card:not(.forecast-skeleton)"
+  },
+  {
+    "id": "factors",
+    "name": "تنظیمات عوامل نمودار",
+    "href": "/?view=forecast&section=factors",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".plot-panel",
+    "action": "factors"
+  },
+  {
+    "id": "backtest",
+    "name": "بک‌تست",
+    "href": "/?view=backtest&section=backtest",
+    "permissions": [
+      "gold.backtest.run"
+    ],
+    "selector": ".backtest-panel:not([hidden]), .permission-backtest"
+  },
+  {
+    "id": "revision",
+    "name": "تاریخچهٔ پیش‌بینی",
+    "href": "/?view=revision",
+    "permissions": [
+      "gold.forecast.run",
+      "gold.factors.read"
+    ],
+    "selector": ".workspace",
+    "workspace": "full"
+  },
+  {
+    "id": "markets",
+    "name": "قیمت بازارها",
+    "href": "/?view=forecast&section=markets",
+    "permissions": [
+      "usd.chart.read",
+      "silver.chart.read",
+      "eur.chart.read",
+      "usdt.chart.read"
+    ],
+    "selector": ".market-grid",
+    "workspace": "full"
+  },
+  {
+    "id": "commodities",
+    "name": "فلزات بازار ایران",
+    "href": "/?view=forecast&section=commodities",
+    "permissions": [
+      "gold18.chart.read",
+      "mithqal.chart.read",
+      "silver.chart.read",
+      "rebar.chart.read",
+      "copper.chart.read",
+      "zinc.chart.read"
+    ],
+    "selector": ".commodity-board",
+    "workspace": "full"
+  },
+  {
+    "id": "simulator",
+    "name": "شبیه‌ساز معامله",
+    "href": "/?view=simulator",
+    "permissions": [
+      "gold.simulator.read"
+    ],
+    "selector": ".simulator[data-simulator-ready=true]"
+  },
+  {
+    "id": "chat",
+    "name": "چت و گزارش پشتیبانی",
+    "href": "/?view=chat",
+    "permissions": [
+      "chat.read"
+    ],
+    "selector": ".workspace"
+  },
+  {
+    "id": "sources",
+    "name": "منابع داده",
+    "href": "/?view=sources",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".workspace",
+    "workspace": "full"
+  },
+  {
+    "id": "models",
+    "name": "راهنمای فرمول‌ها",
+    "href": "/?view=models",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".workspace",
+    "workspace": "full"
+  },
+  {
+    "id": "users",
+    "name": "کاربران و نقش‌ها",
+    "href": "/?view=users",
+    "permissions": [
+      "users.read",
+      "roles.read"
+    ],
+    "selector": ".users-management, .admin-section"
+  },
+  {
+    "id": "permissions",
+    "name": "دسترسی تغییرات نرم‌افزار",
+    "href": "/?view=users&section=permissions",
+    "permissions": [
+      "roles.write"
+    ],
+    "selector": "[data-permission=\"changes.read\"]",
+    "action": "permissions"
+  },
+  {
+    "id": "account",
+    "name": "حساب کاربری",
+    "href": "/?view=account",
+    "permissions": [],
+    "selector": ".account-grid, .account-access"
+  },
+  {
+    "id": "calendar",
+    "name": "تقویم اقتصادی",
+    "href": "/calendar",
+    "permissions": [
+      "calendar.read"
+    ],
+    "selector": ".calendar-workspace"
+  },
+  {
+    "id": "monitoring",
+    "name": "پایش سامانه",
+    "href": "/monitoring",
+    "permissions": [
+      "monitor.read",
+      "system.monitor",
+      "gold.factors.read"
+    ],
+    "selector": ".monitor-workspace, .monitoring-workspace"
+  }
+]

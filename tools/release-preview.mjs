@@ -1,0 +1,27 @@
+// Isolated preview only: temporary DB, random credentials in memory, no production data.
+import {spawn} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {randomBytes} from 'node:crypto';
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+export async function preview({backend,front,build=true}){
+ const directory=await mkdtemp(path.join(tmpdir(),'chart-release-')),children=[],origin='http://127.0.0.1:3315',api='http://127.0.0.1:3415',token=randomBytes(32).toString('base64url'),password=randomBytes(32).toString('base64url'),next=createRequire(path.join(front,'package.json')).resolve('next/dist/bin/next');
+ // Capture endpoints never run collectors or read the developer's storage/.env secrets.
+ const env={PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:process.env.TMPDIR,PYTHON_BIN:path.join(backend,'.venv/bin/python'),CHART_ISOLATED_PREVIEW:'true',NODE_ENV:'test',AUTO_REFRESH:'false',APP_ORIGIN:origin,COOKIE_SECURE:'false',STORAGE_DIR:directory,BOOTSTRAP_TOKEN:token,HOST:'127.0.0.1',PORT:'3415',API_INTERNAL_URL:api,NEXT_DIST_DIR:'.next-release'};
+ function start(exe,args,cwd){const p=spawn(exe,args,{cwd,env,stdio:['ignore','pipe','pipe']});children.push(p);p.stdout.resume();p.stderr.resume();return p;}
+ async function run(exe,args,cwd){const p=start(exe,args,cwd);await new Promise((resolve,reject)=>{p.once('error',()=>reject(Error('PREVIEW_PROCESS_FAILED')));p.once('exit',code=>code===0?resolve():reject(Error('PREVIEW_BUILD_FAILED')));});}
+ async function stop(){for(const p of children)if(p.exitCode===null)p.kill('SIGTERM');await Promise.all(children.map(p=>p.exitCode!==null?null:new Promise(resolve=>{p.once('exit',resolve);setTimeout(()=>{if(p.exitCode===null)p.kill('SIGKILL');resolve();},3000).unref();})));await rm(directory,{force:true,recursive:true});}
+ async function wait(url){for(let i=0;i<240;i++){try{const r=await fetch(url);if(r.ok)return;}catch{}await pause(500);}throw Error('PREVIEW_NOT_READY');}
+ try{
+  // Refuse to claim an existing unrelated process as this isolated preview.
+  const {createServer}=await import('node:net');for(const port of [3315,3415])await new Promise((resolve,reject)=>{const s=createServer();s.once('error',()=>reject(Error('PREVIEW_PORT_BUSY')));s.listen(port,'127.0.0.1',()=>s.close(resolve));});
+  await run('npm',['run','build'],backend);if(build)await run(process.execPath,[next,'build'],front);
+  start(process.execPath,['dist/main.js'],backend);await wait(api+'/api/health');
+  const r=await fetch(api+'/api/auth/setup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'نمایش آزمایشی انتشار',username:'release_preview',password,bootstrapToken:token})});if(!r.ok)throw Error('PREVIEW_AUTH_FAILED');
+  const cookie=r.headers.get('set-cookie')?.split(';')[0];if(!cookie)throw Error('PREVIEW_AUTH_FAILED');
+  start(process.execPath,[next,'start','--hostname','127.0.0.1','--port','3315'],front);await wait(origin+'/login');
+  return {origin,directory,cookie,stop};
+ }catch(e){await stop();throw e;}
+}

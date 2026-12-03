@@ -2,7 +2,7 @@ import path from 'node:path';
 import {existsSync} from 'node:fs';
 import dotenv from 'dotenv';
 export const backendRoot=path.resolve(__dirname,'..');
-dotenv.config({path:path.join(backendRoot,'.env'),quiet:true});
+if(!(process.env.NODE_ENV==='test'&&process.env.CHART_ISOLATED_PREVIEW==='true'))dotenv.config({path:path.join(backendRoot,'.env'),quiet:true});
 export const storage=path.resolve(process.env.STORAGE_DIR||path.join(backendRoot,'storage'));
 export const origin=process.env.APP_ORIGIN||'http://localhost:3000';
 export const secureCookie=process.env.COOKIE_SECURE==='true'||(process.env.NODE_ENV==='production'&&process.env.COOKIE_SECURE!=='false');
