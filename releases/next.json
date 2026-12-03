@@ -1,65 +1,28 @@
 {
-  "version": "2026.12.03.12",
-  "title": "مشاور خریدوفروش در شبیه‌ساز طلا و دلار",
+  "version": "2026.12.03.13",
+  "title": "اصلاح چت موبایل هنگام بازشدن کیبورد",
   "base": {
-    "front": "eed62059136ff3852ade36a1a1f04ab7756e734d",
-    "backend": "cd2d9ea6379dc1541fbdd478b997c44be7e8ab60"
+    "front": "0c9d3fe8695d4ee3853678bd276d1b4bb86a422e",
+    "backend": "f5a9431e36ffb2b811cdadbb2edf25228454c674"
   },
   "coverageOverrides": {
-    "front/src/components/Simulator.tsx": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/components/SimulatorAdvisor.tsx": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/app/simulator.css": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/src/simulator.ts": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/simulator.cjs": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/simulator-advice.cjs": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/docs/simulator-advisor.md": [
-      "changes"
-    ],
-    "backend/test/simulator-advice.test.mjs": [
-      "changes"
-    ],
-    "backend/test/simulator-advice-browser.mjs": [
-      "changes"
+    "front/src/app/mobile-viewport.css": [
+      "chat",
+      "navigation"
     ]
   },
   "changes": [
     {
       "target": "changes",
-      "summary": "مشاور آزمایشی خرید، فروش، نگهداری یا صبر با دلیل قابل بررسی اضافه شد؛ سود یا درصد موفقیت تضمینی ساخته نمی‌شود."
+      "summary": "چیدمان چت در زمان تایپ روی موبایل اصلاح شد؛ متن پیام و جای قبلی صفحه بعد از بستن کیبورد حفظ می‌شود."
     },
     {
       "target": "navigation",
-      "summary": "راهنمای تغییرات به مشاور داخل شبیه‌ساز هدایت می‌کند؛ مشاهدهٔ پیشنهاد به مجوز همان بازار و پیش‌بینی نیاز دارد."
+      "summary": "منوی پایین هنگام تایپ در چت موقتاً کنار می‌رود و پس از بستن کیبورد برمی‌گردد."
     },
     {
-      "target": "simulator-advice",
-      "summary": "مقدار و عیار انتخابی با پیش‌بینی منتشرشده، بازهٔ خطای تاریخی و هزینهٔ ورود و خروج سنجیده می‌شود. سود سناریوی خرید از مزیت نگهداری جداست؛ نرخ قدیمی پیشنهاد را متوقف می‌کند."
-    },
-    {
-      "target": "usd-simulator-advice",
-      "summary": "مشاورهٔ دلار از همان قواعد با حساب ریالی و گردکردن دقیق ریال استفاده می‌کند. پیشنهاد همراه پیش‌نمایش ثابت می‌شود و انتخاب آن فقط سمت فرم را تغییر می‌دهد."
+      "target": "chat",
+      "summary": "کادر پیام به لبهٔ بالای کیبورد متصل می‌شود، گفتگو در بخش قابل‌دید می‌ماند و دکمهٔ گزارش با بلندشدن متن روی کادر پیام نمی‌افتد."
     }
   ]
 }
