@@ -4,6 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {existsSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
 import {chromium,devices} from 'playwright';
 import {preview} from './release-preview.mjs';
 const backend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),front=path.resolve(backend,'../front'),require=createRequire(import.meta.url),engine=require('../engine/releases.cjs'),{coverage}=require('../engine/release-coverage.cjs');
@@ -31,7 +32,7 @@ export async function capture({planFile,out,working=false,build=true}){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
   const split=session.cookie.indexOf('=');await context.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
   for(const change of plan.changes){
-   const target=engine.target(change.target),page=await context.newPage();await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
+   const target=engine.target(change.target),page=await context.newPage();if(target.action==='simulator-usd'){const r=await fetch(session.origin+'/api/simulator/wallet?asset=usd',{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:JSON.stringify({initialCash:'1000000000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
    await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
    await page.evaluate(()=>document.fonts.ready);
    if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();

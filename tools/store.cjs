@@ -102,7 +102,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS calendar_events(id TEXT PRIMARY KEY,source_i
 CREATE INDEX IF NOT EXISTS calendar_events_source ON calendar_events(source_id);
 CREATE TABLE IF NOT EXISTS calendar_overrides(event_id TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,payload TEXT NOT NULL DEFAULT '{}',hidden INTEGER NOT NULL DEFAULT 0,revision INTEGER NOT NULL DEFAULT 1,updated_by TEXT NOT NULL,updated_at TEXT NOT NULL);`);
 db.exec(`
-CREATE TABLE IF NOT EXISTS sim_wallets(id TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id),currency TEXT NOT NULL CHECK(currency='USD'),cash_cents TEXT NOT NULL,deposits_cents TEXT NOT NULL,withdrawals_cents TEXT NOT NULL,realized_cents TEXT NOT NULL DEFAULT '0',fee_bps INTEGER NOT NULL,spread_bps INTEGER NOT NULL,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sim_wallets(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),asset TEXT NOT NULL DEFAULT 'gold' CHECK(asset IN ('gold','usd')),currency TEXT NOT NULL CHECK((asset='gold' AND currency='USD') OR (asset='usd' AND currency='IRR')),cash_cents TEXT NOT NULL,deposits_cents TEXT NOT NULL,withdrawals_cents TEXT NOT NULL,realized_cents TEXT NOT NULL DEFAULT '0',fee_bps INTEGER NOT NULL,spread_bps INTEGER NOT NULL,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,UNIQUE(user_id,asset));
 CREATE TABLE IF NOT EXISTS sim_quotes(id TEXT PRIMARY KEY,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),payload TEXT NOT NULL,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,filled_event INTEGER);
 CREATE TABLE IF NOT EXISTS sim_events(id INTEGER PRIMARY KEY AUTOINCREMENT,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),kind TEXT NOT NULL CHECK(kind IN ('buy','sell','deposit','withdraw')),client_id TEXT NOT NULL,request_hash TEXT NOT NULL,created_at TEXT NOT NULL,payload TEXT NOT NULL,UNIQUE(wallet_id,client_id));
 CREATE TABLE IF NOT EXISTS sim_lots(id INTEGER PRIMARY KEY AUTOINCREMENT,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),product_id TEXT NOT NULL,buy_event INTEGER NOT NULL REFERENCES sim_events(id),remaining_atoms TEXT NOT NULL,remaining_cost_cents TEXT NOT NULL);
@@ -112,6 +112,17 @@ CREATE TABLE IF NOT EXISTS sim_evaluations(event_id INTEGER PRIMARY KEY REFERENC
 CREATE TABLE IF NOT EXISTS sim_marks(id INTEGER PRIMARY KEY AUTOINCREMENT,wallet_id TEXT NOT NULL REFERENCES sim_wallets(id),bucket TEXT NOT NULL,revision INTEGER NOT NULL,created_at TEXT NOT NULL,payload TEXT NOT NULL,UNIQUE(wallet_id,bucket,revision));
 CREATE INDEX IF NOT EXISTS sim_marks_wallet ON sim_marks(wallet_id,id);
 `);
+// Preserve every legacy gold wallet ID, lot, event and mark while adding an independent IRR account.
+if(!db.pragma('table_info(sim_wallets)').some(c=>c.name==='asset')){
+ db.pragma('foreign_keys = OFF');
+ try{db.transaction(()=>{
+  db.exec(`CREATE TABLE sim_wallets_v2(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),asset TEXT NOT NULL DEFAULT 'gold' CHECK(asset IN ('gold','usd')),currency TEXT NOT NULL CHECK((asset='gold' AND currency='USD') OR (asset='usd' AND currency='IRR')),cash_cents TEXT NOT NULL,deposits_cents TEXT NOT NULL,withdrawals_cents TEXT NOT NULL,realized_cents TEXT NOT NULL DEFAULT '0',fee_bps INTEGER NOT NULL,spread_bps INTEGER NOT NULL,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,UNIQUE(user_id,asset));
+INSERT INTO sim_wallets_v2(id,user_id,asset,currency,cash_cents,deposits_cents,withdrawals_cents,realized_cents,fee_bps,spread_bps,revision,created_at) SELECT id,user_id,'gold',currency,cash_cents,deposits_cents,withdrawals_cents,realized_cents,fee_bps,spread_bps,revision,created_at FROM sim_wallets;
+DROP TABLE sim_wallets;
+ALTER TABLE sim_wallets_v2 RENAME TO sim_wallets;`);
+  if(db.pragma('foreign_key_check').length)throw Error('SIMULATOR_MIGRATION_FOREIGN_KEYS');
+ }).immediate();}finally{db.pragma('foreign_keys = ON');}
+}
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}

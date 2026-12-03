@@ -258,5 +258,15 @@
     ],
     "selector": ".resource-links",
     "workspace": "full"
+  },
+  {
+    "id": "usd-simulator",
+    "name": "شبیه‌ساز خریدوفروش دلار",
+    "href": "/?view=simulator&simAsset=usd",
+    "permissions": [
+      "usd.simulator.read"
+    ],
+    "selector": ".simulator[data-simulator-ready=true]",
+    "action": "simulator-usd"
   }
 ]

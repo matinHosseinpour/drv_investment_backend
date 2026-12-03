@@ -1,6 +1,6 @@
-# Gold paper trading
+# Gold and USD paper trading
 
-This is a user-owned USD paper portfolio. It has no brokerage integration,
+Each user has independent gold/USD and USD/IRR paper portfolios. It has no brokerage integration,
 physical delivery, leverage, short positions, real deposits or real withdrawals.
 It uses the application's existing TGJU `ons` collector. Purity-adjusted grams
 and mithqal are intrinsic USD spot values, **not Iranian shop quotes**. Iranian
@@ -122,3 +122,33 @@ and unavailable closes. Browser flows use isolated labelled fixtures, not real
 trades: `GOLD_QA_SIMULATOR_FOCUS=true npm run test:browser`; add
 `GOLD_QA_BROWSER=webkit` for the WebKit run. Live provider connectivity is a
 separate check and does not demonstrate future forecast accuracy or deployment.
+
+## USD/IRR account
+
+Append `?asset=usd` to every simulator endpoint (or `&asset=usd` after a cursor).
+Omitting the selector preserves the existing gold account. Unknown selectors are
+rejected. Asset selection is authorized before any account data is read or changed.
+`usd.simulator.read` depends on `usd.chart.read`; trade depends on read.
+`usd.forecast.read` independently controls issued dollar forecasts and assessments.
+The opt-in `usd-simulator-trader` role grants dollar trading and forecasts without
+a gold simulator grant. Existing role assignments are unchanged.
+
+The dollar product is `usd`, its quantity unit is `dollar` (up to eight decimals).
+Its cash, FIFO cost basis, fees, deposits, withdrawals and P&L are integer IRR.
+The existing market cache publishes the TGJU free-market dollar in toman after
+its explicit divisor of ten. The simulator converts that cache to rial once,
+recording the source value/unit and factor in each quote. It does not confuse
+this value with the USD/IRR model archive, which is already in rial.
+Buy cost and commission round up to a whole rial; sale gross rounds down.
+
+For example, buying USD 100 at IRR 3,000,000 costs IRR 300,000,000 before fees.
+At IRR 3,300,000 the open profit is IRR 30,000,000. Selling USD 40 realizes
+IRR 12,000,000; the remaining USD 60 has IRR 18,000,000 open profit. The gold
+account remains unchanged. No USD and IRR totals are combined or converted
+implicitly. Each account has its own cash, FIFO lots, history, assumptions,
+revision and chart. Legacy gold IDs and their complete ledger survive migration.
+
+The same 30-second source collection and strict executable-quote requirements
+apply to dollars. An old historical quote remains visible but cannot execute.
+Dollar assessments freeze an already issued global USD model forecast and use
+an exact subsequent USD/IRR close, never a gold close. Their output is in IRR.
