@@ -95,6 +95,9 @@ db.transaction(()=>{
 db.exec(`CREATE TABLE IF NOT EXISTS ingestion_checks(id TEXT PRIMARY KEY,source_id TEXT NOT NULL,phase TEXT NOT NULL,status TEXT NOT NULL,code TEXT,last_attempt_at TEXT NOT NULL,last_success_at TEXT,observed_through TEXT,observations INTEGER,attempts INTEGER NOT NULL DEFAULT 0,failures INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS ingestion_events(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id TEXT NOT NULL,phase TEXT NOT NULL,status TEXT NOT NULL,code TEXT,created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ingestion_events_source ON ingestion_events(source_id,id);`);
+db.exec(`CREATE TABLE IF NOT EXISTS calendar_events(id TEXT PRIMARY KEY,source_id TEXT NOT NULL,payload TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,retrieved_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS calendar_events_source ON calendar_events(source_id);
+CREATE TABLE IF NOT EXISTS calendar_overrides(event_id TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,payload TEXT NOT NULL DEFAULT '{}',hidden INTEGER NOT NULL DEFAULT 0,revision INTEGER NOT NULL DEFAULT 1,updated_by TEXT NOT NULL,updated_at TEXT NOT NULL);`);
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}
