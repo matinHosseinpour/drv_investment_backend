@@ -1,0 +1,49 @@
+name: Chart CI and Pole deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chart-pole-main
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, upstream verified
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, upstream verified
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install verified dependencies
+        run: npm ci --strict-ssl=true --no-audit --no-fund
+      - name: Build and test
+        run: |
+          npm run build
+          npm test
+          python3 -m unittest discover -s test -p 'actions_test.py'
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && vars.CHART_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: https://gold.darvishipioneers.com
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Deploy exact main pair to Pole
+        env:
+          CHART_SSH_HOST: ${{ secrets.CHART_SSH_HOST }}
+          CHART_SSH_PORT: ${{ secrets.CHART_SSH_PORT }}
+          CHART_SSH_USER: ${{ secrets.CHART_SSH_USER }}
+          CHART_SSH_KEY: ${{ secrets.CHART_SSH_KEY }}
+          CHART_SSH_KNOWN_HOSTS: ${{ secrets.CHART_SSH_KNOWN_HOSTS }}
+        run: python3 deploy/request_deployment.py

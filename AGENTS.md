@@ -1,5 +1,14 @@
 # Chart software releases
 
+- Routine deployment is now GitHub Actions on pushes to `main` in either repo.
+  Read `docs/github-actions.md`. Prepare notes and run `npm run release:stage`
+  locally before committing; include its PNGs/metadata only in the PRIVATE front
+  repository. After capture, any source edit requires recapture. Push intended
+  commits and verify the Actions run, live paired commits, HTTPS and auth checks.
+- Never open Termius for routine updates when Actions is active. The server
+  handles builds through verified Iranian mirrors. No backup system is enabled.
+  Do not silently enable one. Respect deployment locks and paired-source fences.
+
 - Every user-visible software update must update `releases/next.json` with a
   unique version, accurate Persian summaries, the prior paired release commits
   and every changed UI area. Data refreshes are not software releases.

@@ -1,5 +1,9 @@
 # Permission-controlled visual software releases
 
+Routine pushes now use [GitHub Actions](github-actions.md) and locally staged
+mobile pictures (`npm run release:stage`). The clean-bundle/manual deployment
+commands below remain diagnostic tools, not the normal update procedure.
+
 `changes.read` enables **More → Software changes** (`/changes`). It is a new,
 independent permission: existing custom roles, analyst roles and users are not
 silently upgraded. Assign it through an existing role or a per-user allow/deny

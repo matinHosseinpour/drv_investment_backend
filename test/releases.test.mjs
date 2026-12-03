@@ -10,6 +10,7 @@ import {png,bundle} from './release-fixtures.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {deploy,releasePlan} from '../tools/deploy-release.mjs';
 import {execFileSync} from 'node:child_process';
+const {assemble}=require('../engine/staged-release.cjs');
 const runtime={verified:true,front:'a'.repeat(40),backend:'b'.repeat(40)},reader={role:'user',access:{permissions:['changes.read']}},admin={role:'admin'};
 function store(fn){const dir=mkdtempSync(path.join(os.tmpdir(),'chart-releases-unit-')),db=openStore(dir);try{return fn(db);}finally{db.close();rmSync(dir,{force:true,recursive:true});}}
 test('new changelog permission starts denied, composes with user overrides, and has no implicit chart grants',()=>{
@@ -44,10 +45,10 @@ test('HTTP guard checks the changelog permission before either JSON or image loo
 });
 test('deployment never publishes before mirror, build, HTTPS and revision checks; any failed gate blocks publication',async()=>{
  const notes=JSON.parse(readFileSync(new URL('../releases/next.json',import.meta.url))),b=bundle(),p=png();
- b.manifest={...b.manifest,version:notes.version,id:'release-'+notes.version,title:notes.title,base:notes.base,requiredTargets:notes.changes.map(c=>c.target),changes:notes.changes.map(c=>({...c,images:[c.target+'-mobile']})),coverage:[{repo:'front',path:'src/components/Dashboard.tsx',targets:['navigation']}]};
+ b.manifest={...b.manifest,version:notes.version,id:'release-'+notes.version,title:notes.title,base:notes.base,requiredTargets:notes.changes.map(c=>c.target),changes:notes.changes.map(c=>({...c,images:[c.target+'-mobile']})),coverage:[{repo:'backend',path:'docs/github-actions.md',targets:['changes']}]};
  b.images=notes.changes.map(c=>({id:c.target+'-mobile',target:c.target,width:390,height:844,sha256:e.sha(p),data:p.toString('base64')}));
  const dir=mkdtempSync(path.join(os.tmpdir(),'chart-release-deploy-')),file=path.join(dir,'release.json');writeFileSync(file,JSON.stringify(b));
- const inspect=(repo,args)=>args[0]==='status'?'':args[0]==='rev-parse'?(repo.endsWith('front')?b.manifest.commits.front:b.manifest.commits.backend):args[0]==='diff'?(repo.endsWith('front')?'src/components/Dashboard.tsx\n':''):'';
+ const inspect=(repo,args)=>args[0]==='status'?'':args[0]==='rev-parse'?(repo.endsWith('front')?b.manifest.commits.front:b.manifest.commits.backend):args[0]==='diff'?(repo.endsWith('backend')?'docs/github-actions.md\n':''):'';
  const sequences=[];try{
   for(const failure of ['verify-pole-mirrors.py','build','verify-live-deployment.py',null]){
    const commands=[];const execute=async(exe,args)=>{commands.push([exe,...args]);if(failure&&args.some(a=>a.endsWith(failure)))throw Error('CONTROLLED_GATE_FAILURE');};
@@ -71,4 +72,15 @@ test('publisher accepts a private stdin bundle without copying files into the no
  const script="global.fetch=async url=>({ok:true,json:async()=>url.includes('version.json')?{commit:process.env.TEST_FRONT_COMMIT}:{ok:true,revision:process.env.APP_REVISION}});require('./tools/publish-release.cjs').finalize('--stdin').then(r=>console.log(JSON.stringify(r))).catch(()=>{process.exitCode=1;});";
  try{const result=execFileSync(process.execPath,['-e',script],{cwd:path.resolve(new URL('..',import.meta.url).pathname),env:{...process.env,STORAGE_DIR:dir,APP_REVISION:b.manifest.commits.backend,TEST_FRONT_COMMIT:b.manifest.commits.front},input:JSON.stringify(b),encoding:'utf8'});assert.equal(JSON.parse(result).created,true);const db=openStore(dir);try{assert.equal(db.prepare('SELECT count(*) n FROM release_images').get().n,b.images.length);}finally{db.close();}}
  finally{rmSync(dir,{recursive:true,force:true});}
+});
+test('staged local mobile images bind to final source digests, exact paired commits, coverage and committed notes',()=>{
+ const notes=JSON.parse(readFileSync(new URL('../releases/next.json',import.meta.url))),image=png(),sourceDigests={front:'a'.repeat(64),backend:'b'.repeat(64)},images=notes.changes.map(c=>({id:c.target+'-mobile',target:c.target,width:390,height:844,sha256:e.sha(image),data:image.toString('base64')}));
+ const input={staged:{schema:1,kind:'chart-mobile-stage',...notes,capturedAt:new Date().toISOString(),sourceDigests,changes:notes.changes.map(c=>({...c,images:[c.target+'-mobile']}))},sourceDigests,images,commits:{front:'a'.repeat(40),backend:'b'.repeat(40)},files:[{repo:'backend',path:'docs/github-actions.md'}]};
+ const result=assemble(input,notes);assert.equal(result.manifest.preview,false);assert.deepEqual(result.manifest.commits,input.commits);assert.equal(result.images.length,images.length);
+ assert.throws(()=>assemble({...input,sourceDigests:{front:'c'.repeat(64),backend:sourceDigests.backend}},notes),/SOURCE/);assert.throws(()=>assemble(input,{...notes,title:'Changed after capture'}),/NOTES/);assert.throws(()=>assemble({...input,files:[{repo:'front',path:'src/components/NewUnmapped.tsx'}]},notes),/UNMAPPED/);
+});
+test('production HTTPS auth probe uses a temporary viewer and always removes it without touching existing users',async()=>{
+ const {verify}=require('../tools/verify-actions-auth.cjs'),directory=mkdtempSync(path.join(os.tmpdir(),'chart-probe-')),db=openStore(directory);let account,loggedOut=false;
+ const fetcher=async(url,options)=>{const route=new URL(url).pathname;if(route.endsWith('/login')){account=db.prepare('SELECT * FROM users WHERE username=?').get(JSON.parse(options.body).username);assert.equal(account.role,'user');return {ok:true,headers:new Map([['set-cookie','__Host-gold_session=unit-test-only; Secure; HttpOnly']])};}if(route.endsWith('/me'))return {ok:!loggedOut,status:loggedOut?401:200,json:async()=>({user:{id:account.id}})};if(route.endsWith('/logout')){loggedOut=true;return {ok:true};}return {status:403};};
+ try{assert.equal((await verify('https://example.invalid',{fetcher,directory})).status,'passed');assert.equal(db.prepare('SELECT count(*) n FROM users').get().n,0);await assert.rejects(verify('https://example.invalid',{fetcher:async()=>({ok:false}),directory}),/LOGIN/);assert.equal(db.prepare('SELECT count(*) n FROM users').get().n,0);await assert.rejects(verify('http://example.invalid',{fetcher,directory}),/HTTPS/);}finally{db.close();rmSync(directory,{recursive:true,force:true});}
 });

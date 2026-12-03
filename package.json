@@ -17,7 +17,9 @@
     "release:prepare": "node tools/capture-release.mjs",
     "deploy:release": "node tools/deploy-release.mjs",
     "test:releases": "node --test test/releases.test.mjs",
-    "test:releases:browser": "node test/releases-browser.mjs"
+    "test:releases:browser": "node test/releases-browser.mjs",
+    "release:stage": "node tools/stage-release.mjs",
+    "test:actions": "python3 -m unittest discover -s test -p 'actions_test.py'"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

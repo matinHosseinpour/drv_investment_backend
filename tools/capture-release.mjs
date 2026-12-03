@@ -21,7 +21,9 @@ export async function capture({planFile,out,working=false,build=true}){
  if(!required.targets.length)throw Error('NO_CHANGES');
  if(!Array.isArray(plan.changes)||new Set(plan.changes.map(c=>c.target)).size!==plan.changes.length||required.targets.some(id=>!plan.changes.some(c=>c.target===id)))throw Error('RELEASE_NOTES_REQUIRED: '+required.targets.join(', '));
  if(plan.changes.some(c=>!engine.target(c.target)))throw Error('UNKNOWN_TARGET');
- let session,browser;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
+ const fingerprint=repo=>execFileSync('python3',[path.join(backend,'deploy/actions_release.py'),repo,...(working?['--working']:[])],{encoding:'utf8'}).trim();
+ const sourceDigests={front:fingerprint(front),backend:fingerprint(backend)};
+ let session,browser;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,sourceDigests,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
  try{
   session=await preview({backend,front,build});
   const executable=process.env.BROWSER_EXECUTABLE_PATH||(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium'].find(existsSync));
@@ -44,6 +46,7 @@ export async function capture({planFile,out,working=false,build=true}){
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
    images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();console.log('Captured mobile area:',target.id);
   }
+  if(sourceDigests.front!==fingerprint(front)||sourceDigests.backend!==fingerprint(backend))throw Error('SOURCE_CHANGED_DURING_CAPTURE');
   if(!working){if(source(front,plan.base.front).head!==a.head||source(backend,plan.base.backend).head!==b.head)throw Error('SOURCE_CHANGED_DURING_CAPTURE');}
   const bundle={manifest,images};engine.validate(bundle);await mkdir(path.dirname(out),{recursive:true,mode:0o700});await writeFile(out+'.tmp',JSON.stringify(bundle),{mode:0o600});await rename(out+'.tmp',out);console.log('Release bundle prepared:',out);return bundle;
  }finally{try{await browser?.close();}finally{await session?.stop();await rm(out+'.tmp',{force:true});}}

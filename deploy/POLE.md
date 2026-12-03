@@ -1,5 +1,9 @@
 # Chart on Pole (Iran)
 
+Routine releases now use [GitHub Actions](../docs/github-actions.md). Prepare
+mobile screenshots locally, commit/push the paired repositories and verify the
+automatic run. The manual procedures below remain for initial setup/diagnosis.
+
 Pole is the intended host. Start from an authenticated saved Termius session.
 Mirror support does not fix SSH transport failures. This procedure alone is not
 evidence that a pull, build, deployment or live verification has succeeded.

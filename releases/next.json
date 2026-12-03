@@ -1,40 +1,23 @@
 {
-  "version": "2026.12.03.1",
-  "title": "تاریخچهٔ تصویری تغییرات نرم‌افزار",
+  "version": "2026.12.03.2",
+  "title": "انتشار خودکار و تاریخچهٔ تصویری تغییرات",
   "base": {
-    "front": "987c4be23fec1b448184caa498db3c903834e440",
-    "backend": "fc6b7b41865d64b52051dc6121e50176d46dbbd8"
+    "front": "1dd5293a80111995e85f6a60945efe84fe049166",
+    "backend": "82b4b8688167f648bf346235b058864ab8561150"
   },
   "coverageOverrides": {
-    "front/src/components/Dashboard.tsx": [
-      "navigation"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "navigation"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "chart",
-      "navigation"
-    ],
-    "front/src/app/globals.css": [
-      "navigation",
-      "chart"
-    ],
-    "backend/engine/access.cjs": [
-      "permissions"
-    ],
-    "front/src/components/AccessSettings.tsx": [
-      "permissions"
+    "backend/tools/verify-actions-auth.cjs": [
+      "changes"
     ]
   },
   "changes": [
     {
       "target": "changes",
-      "summary": "تاریخچهٔ نسخه‌های منتشرشده، همراه با تصاویر موبایل، توضیح تغییرات و دکمهٔ رفتن به بخش مربوط اضافه شد. عکس‌ها پس از تأیید سلامت انتشار به‌صورت خودکار ثبت می‌شوند."
+      "summary": "انتشار نرم‌افزار به GitHub Actions متصل شد. توضیحات و تصاویر موبایلِ آماده‌شده، پس از بیلد موفق و تأیید سلامت نسخه به تاریخچه اضافه می‌شوند."
     },
     {
       "target": "navigation",
-      "summary": "گزینهٔ تغییرات نرم‌افزار به منوی بیشتر اضافه شد؛ این گزینه فقط برای کاربران دارای مجوز مربوط نمایش داده می‌شود."
+      "summary": "نسخه‌های جدید از منوی بیشتر در دسترس کاربران دارای مجوز هستند؛ هر تغییر، تصویر موبایل و دکمهٔ رفتن به بخش مربوط را دارد."
     },
     {
       "target": "users",
