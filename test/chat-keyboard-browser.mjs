@@ -31,7 +31,8 @@ try{
    await page.addStyleTag({content:':root{--safe-top:59px;--safe-bottom:34px}'});
    for(const width of [390,320]){
     await page.setViewportSize({width,height:844});await viewport(page,{width,height:844,offsetTop:0,offsetLeft:0,scale:1});
-    await input.scrollIntoViewIfNeeded();await page.waitForFunction(()=>{const a=document.querySelector('.bug-float').getBoundingClientRect(),b=document.querySelector('.chat-conversation .chat-compose-wrap').getBoundingClientRect();return a.bottom<=b.top-5;});await input.tap();const y=await page.evaluate(()=>window.chatBeforePointerY);await viewport(page,{height:390,offsetTop:70});await assertDocked(page,{width,top:70,height:390});
+    // Scrolling must not move support; composer avoidance is applied when the keyboard opens.
+    await input.scrollIntoViewIfNeeded();await input.tap();const y=await page.evaluate(()=>window.chatBeforePointerY);await viewport(page,{height:390,offsetTop:70});await assertDocked(page,{width,top:70,height:390});
     await input.fill('متن پیام\n'.repeat(12));await assertDocked(page,{width,top:70,height:390});assert.ok((await input.boundingBox()).height<=111);
     await viewport(page,{height:330,offsetTop:115});await assertDocked(page,{width,top:115,height:330});
     await page.evaluate(()=>document.documentElement.dataset.theme='dark');await page.screenshot({path:path.join(backend,`artifacts/chat-keyboard-${name}-${scope}-${width}.png`)});

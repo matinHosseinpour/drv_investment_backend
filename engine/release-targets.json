@@ -473,5 +473,12 @@
     ],
     "selector": ".chart-popover.halo-settings",
     "action": "forecast-halo"
+  },
+  {
+    "id": "support-button",
+    "name": "دکمهٔ ثابت پشتیبانی",
+    "href": "/?section=support-button",
+    "permissions": [],
+    "selector": ".bug-float"
   }
 ]

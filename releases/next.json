@@ -1,150 +1,44 @@
 {
-  "version": "2026.12.04.5",
-  "title": "هالهٔ پیش‌بینی با میانگین خطا و فاصلهٔ دستی",
+  "version": "2026.12.04.6",
+  "title": "پشتیبانی ثابت با جابه‌جایی پس از یک ثانیه",
   "base": {
-    "front": "cab7d16675356476c6ee279fddb05a7ce2c315b1",
-    "backend": "af5d55774015940627c97b3ede3c9d83b0d1d3f8"
+    "front": "59352c0c9371b375bea3af1002e0f5360d28ab35",
+    "backend": "4a93a237cb51d47a11f985eefd89edff9e2ce614"
   },
   "coverageOverrides": {
     "front/AGENTS.md": [
       "changes"
     ],
-    "front/src/app/personal-charts.css": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
+    "front/src/app/bug-chat.css": [
+      "support-button",
+      "chat"
     ],
-    "front/src/components/Chart.tsx": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/lib/chart-workbench.mjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/lib/main-forecast-band.mjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/test/main-forecast-band.test.mjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/components/ForecastBandSettings.tsx": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/lib/forecast-band.mjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "backend/engine/access-report.cjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "backend/engine/forecast-intervals.cjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
+    "front/src/components/FloatingBugButton.tsx": [
+      "support-button",
+      "chat"
     ],
     "backend/engine/release-targets.json": [
       "changes"
     ],
-    "backend/engine/usd-models.cjs": [
-      "usd",
-      "usd-halo",
-      "usd-simulator",
-      "usd-backtest"
-    ],
-    "backend/src/models.ts": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "backend/src/usd-models.ts": [
-      "usd",
-      "usd-halo",
-      "usd-simulator",
-      "usd-backtest"
-    ],
-    "backend/test/forecast-intervals.test.mjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
-    ],
-    "backend/test/usd-models.test.mjs": [
-      "usd",
-      "usd-halo",
-      "usd-simulator",
-      "usd-backtest"
+    "backend/test/mobile-viewport-e2e.mjs": [
+      "support-button",
+      "chat"
     ],
     "backend/tools/capture-release.mjs": [
       "changes"
     ],
-    "backend/docs/forecast-halo.md": [
+    "backend/docs/support-button.md": [
       "changes"
     ],
-    "backend/engine/forecast-error-summary.cjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
+    "backend/test/support-button-browser.mjs": [
+      "support-button",
+      "chat"
     ],
-    "backend/test/forecast-error-summary.test.mjs": [
-      "chart",
-      "usd",
-      "gold-halo",
-      "usd-halo",
-      "simulator",
-      "usd-simulator"
+    "backend/releases/next.json": [
+      "changes"
     ],
-    "backend/test/forecast-halo-browser.mjs": [
-      "gold-halo",
-      "usd-halo",
-      "chart",
-      "usd"
+    "front/releases/mobile/support-button-mobile.png": [
+      "changes"
     ],
     "front/releases/mobile/permissions-mobile.png": [
       "changes"
@@ -197,6 +91,9 @@
     "front/releases/mobile/changes-mobile.png": [
       "changes"
     ],
+    "front/releases/mobile/usd-halo-mobile.png": [
+      "changes"
+    ],
     "front/releases/mobile/calendar-mobile.png": [
       "changes"
     ],
@@ -228,6 +125,9 @@
       "changes"
     ],
     "front/releases/mobile/usd-revision-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/gold-halo-mobile.png": [
       "changes"
     ],
     "front/releases/mobile/usd-simulator-orders-mobile.png": [
@@ -278,52 +178,23 @@
     "front/releases/mobile/usd-simulator-mobile.png": [
       "changes"
     ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "front/releases/mobile/gold-halo-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-halo-mobile.png": [
-      "changes"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "gold-halo",
-      "usd-halo"
+    "backend/test/chat-keyboard-browser.mjs": [
+      "chat",
+      "support-button"
     ]
   },
   "changes": [
     {
-      "target": "chart",
-      "summary": "هالهٔ پیش‌فرض طلا برابر میانگین قدرمطلق خطای تمام پیش‌بینی‌های تاریخیِ قابل ارزیابی همان فرمول است؛ این فاصلهٔ دلاری در بالا و پایین خط قرمز اعمال می‌شود و به زوم یا بازهٔ نمایشی وابسته نیست."
+      "target": "support-button",
+      "summary": "آیکون هدست و برچسب پشتیبانی جایگزین دوربین شدند؛ دکمه هنگام اسکرول ثابت می‌ماند و فقط پس از یک ثانیه نگه‌داشتن و نمایش لرزش آمادهٔ جابه‌جایی می‌شود."
     },
     {
-      "target": "usd",
-      "summary": "هالهٔ دلار بر پایهٔ میانگین خطای تاریخی همان مدل، با فاصلهٔ برابر بالا و پایین و واحد ریال محاسبه می‌شود؛ قیمت‌ها و پیش‌بینی مرکزی تغییر نکرده‌اند."
-    },
-    {
-      "target": "gold-halo",
-      "summary": "از دکمهٔ هالهٔ پیش‌بینی، میانگین و تعداد نمونه‌ها را ببینید یا فاصلهٔ بالا و پایین را جداگانه وارد کنید؛ بازگشت به حالت میانگین، مقدار خودکار را دوباره فعال می‌کند."
-    },
-    {
-      "target": "usd-halo",
-      "summary": "تنظیم هالهٔ دلار با دو فاصلهٔ ریالی مستقل در دسترس است؛ ورود عدد فارسی و ذخیرهٔ تنظیم نمایش هر نمودار پشتیبانی می‌شود."
-    },
-    {
-      "target": "simulator",
-      "summary": "نمودار اصلی شبیه‌ساز طلا از همان هالهٔ میانگین و تنظیم دستی استفاده می‌کند؛ تغییر هاله فقط نمایش را عوض می‌کند و دستورهای معامله یا محاسبهٔ سود را تغییر نمی‌دهد."
-    },
-    {
-      "target": "usd-simulator",
-      "summary": "نمودار اصلی شبیه‌ساز دلار هاله و فاصله‌های دستی را به ریال نشان می‌دهد؛ حساب ریالی و مقادیر صادرشدهٔ مدل مستقل از تنظیم نمایشی باقی می‌مانند."
-    },
-    {
-      "target": "usd-backtest",
-      "summary": "هالهٔ میانگین در بک‌تست دلار فقط خطاهایی را به‌کار می‌برد که تا مبدأ آزمون محقق شده‌اند؛ داده‌های بعد از مبدأ وارد این میانگین نمی‌شوند."
+      "target": "chat",
+      "summary": "جابه‌جایی ناخواسته با اسکرول و تغییر نوارهای Safari برطرف شد؛ دکمه بالای مودال‌ها باقی می‌ماند و بعد از بسته شدن صفحه‌کلید به جای انتخاب‌شدهٔ کاربر برمی‌گردد."
     },
     {
       "target": "changes",
-      "summary": "آزمون محاسبهٔ میانگین مطلق، استقلال از بازهٔ نمودار، واحدها، فاصله‌های نامتقارن، ذخیرهٔ تنظیمات و مرورگر موبایل همراه تصاویر این تغییر ثبت شد."
+      "summary": "تصاویر موبایل و آزمون‌های Chromium و WebKit برای ثابت ماندن دکمه، لغو حرکت زودهنگام، نگه‌داشتن یک‌ثانیه‌ای و ثبت گزارش به‌روز شدند."
     }
   ]
 }

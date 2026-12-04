@@ -34,7 +34,7 @@ export async function capture({planFile,out,working=false,build=true}){
   for(const change of plan.changes){
    const target=engine.target(change.target),page=await context.newPage();
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
-   const boardResources={'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
+   const boardResources={'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(Object.hasOwn(boardResources,target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
     let board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());
@@ -67,13 +67,14 @@ export async function capture({planFile,out,working=false,build=true}){
     await chart.evaluate(el=>{const h=el.financialChart,rows=h.getState().series.find(s=>s.semanticRole==='target').data.filter(r=>Number.isFinite(r.value)),a=rows[Math.floor(rows.length*.6)],b=rows[Math.floor(rows.length*.8)],m=h.drawings.getManager();const id=m.add({kind:'trend-line',name:'خط روند شخصی',points:[{time:a.time,price:a.value},{time:b.time,price:b.value}],style:{color:'#7c3aed',width:2,lineStyle:'solid'}});m.select([id]);});
     await page.locator('[data-board-chart][data-resource=gold]').getByRole('button',{name:'درخت اشیای نمودار',exact:true}).click();
    }
+   const keepSupportButton=target.id==='support-button';
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
    if(captureExport&&target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    if(adviceAsset){await page.locator('.sim-ideas-dialog[open]').waitFor();await page.locator('[data-ideas-ready=true]').waitFor({timeout:30000});}
    if(!adviceAsset)await area.scrollIntoViewIfNeeded();
-   await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove?'':'.bug-float{visibility:hidden!important}')});
+   await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove||keepSupportButton?'':'.bug-float{visibility:hidden!important}')});
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
    if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.financialChart?.getState().series.length);},target.selector,{timeout:60000});
    if(await area.locator('[role=alert]').count())throw Error('CAPTURE_AREA_ERROR: '+target.id);

@@ -10,7 +10,9 @@ let session,browser;const results=[],errors=[];
 async function ready(page){await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});}
 async function within(page,selector,insets){const b=await page.locator(selector).first().boundingBox();assert.ok(b,selector+' exists');assert.ok(b.x>=insets.left-1,selector+' clears left inset '+JSON.stringify(b));assert.ok(b.y>=insets.top-1,selector+' clears top inset '+JSON.stringify(b));const v=page.viewportSize();assert.ok(b.x+b.width<=v.width-insets.right+1,selector+' clears right inset '+JSON.stringify(b));assert.ok(b.y+b.height<=v.height-insets.bottom+1,selector+' clears bottom inset '+JSON.stringify(b));}
 try{
- session=await preview({backend,front,build:!process.argv.includes('--reuse-build')});await mkdir(path.join(backend,'artifacts/safe-area'),{recursive:true});
+ session=await preview({backend,front,build:!process.argv.includes('--reuse-build')});
+ const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());const added=await fetch(session.origin+'/api/chart-board',{method:'PUT',headers,body:JSON.stringify({requestId:crypto.randomUUID(),expectedRevision:board.revision,operation:{type:'addSection',columns:1,resource:'gold'}})});assert.ok(added.ok);
+await mkdir(path.join(backend,'artifacts/safe-area'),{recursive:true});
  for(const engine of ['webkit','chromium']){
   browser=await (engine==='webkit'?webkit.launch():chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}));
   for(const size of [{width:320,height:740},{width:390,height:844},{width:430,height:932},{width:844,height:390}]){
