@@ -498,5 +498,13 @@
       "copper.chart.read"
     ],
     "selector": "[data-board-chart][data-resource=copper]"
+  },
+  {
+    "id": "login",
+    "name": "صفحه ورود",
+    "href": "/login",
+    "permissions": [],
+    "selector": ".login-page",
+    "action": "anonymous"
   }
 ]

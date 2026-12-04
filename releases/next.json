@@ -1,16 +1,296 @@
 {
-  "version": "2026.12.04.12",
-  "title": "یک نشانگر تقویم برای هر روز نمودار",
+  "version": "2026.12.05.1",
+  "title": "اعداد لاتین و نمایش مقادیر بدون اعشار",
   "base": {
-    "front": "b837d6c4fc745ed530b44b49f3a0fd3406014bcd",
-    "backend": "dc89af866582eac3b4986f1475d925bbfc069fe3"
+    "front": "f78c20af11ea6dc99085933e674ff7525b99b292",
+    "backend": "4de1fd9f146e9c55e83c70ff881e13c204e92d2c"
   },
   "coverageOverrides": {
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
+    "front/AGENTS.md": [
+      "changes"
+    ],
+    "front/src/app/layout.tsx": [
       "chart",
       "usd",
       "financial-silver",
-      "financial-copper"
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals",
+      "sources",
+      "models",
+      "usd-sources",
+      "calendar",
+      "monitoring",
+      "chat",
+      "users",
+      "permissions",
+      "account",
+      "navigation",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "login",
+      "changes"
+    ],
+    "front/src/components/CalendarWorkspace.tsx": [
+      "calendar"
+    ],
+    "front/src/components/Chart.tsx": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/components/ChartCompare.tsx": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/components/ChartWorkbench.tsx": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/components/ChatComposer.tsx": [
+      "chat"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "chart",
+      "backtest",
+      "sources",
+      "models",
+      "account",
+      "navigation"
+    ],
+    "front/src/components/FinalGoldModel.tsx": [
+      "models"
+    ],
+    "front/src/components/FixedOriginBacktest.tsx": [
+      "backtest"
+    ],
+    "front/src/components/IndicatorSettings.tsx": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/components/JalaliDateInput.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "calendar",
+      "backtest",
+      "usd-backtest",
+      "gold-history",
+      "usd-history",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/Login.tsx": [
+      "login"
+    ],
+    "front/src/components/MarketCards.tsx": [
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/components/Messenger.tsx": [
+      "chat"
+    ],
+    "front/src/components/MonitoringWorkspace.tsx": [
+      "monitoring"
+    ],
+    "front/src/components/PredictionHistory.tsx": [
+      "gold-history",
+      "usd-history"
+    ],
+    "front/src/components/ScreenshotReport.tsx": [
+      "chat"
+    ],
+    "front/src/components/Simulator.tsx": [
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/SimulatorAdvisor.tsx": [
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/components/SimulatorTradingDesk.tsx": [
+      "simulator",
+      "usd-simulator",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/components/TreasuryYields.tsx": [
+      "chart",
+      "factor-history",
+      "sources"
+    ],
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd",
+      "usd-backtest",
+      "usd-sources"
+    ],
+    "front/src/components/UsersPanel.tsx": [
+      "users",
+      "permissions"
+    ],
+    "front/src/components/VoiceMessage.tsx": [
+      "chat"
+    ],
+    "front/src/components/useChartDrawings.ts": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/EconomicEventLines.ts": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/TodayLine.ts": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/api.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals",
+      "sources",
+      "models",
+      "usd-sources",
+      "calendar",
+      "monitoring",
+      "chat",
+      "users",
+      "permissions",
+      "account",
+      "navigation",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "login",
+      "changes"
+    ],
+    "front/src/lib/drawing-tools.mjs": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/indicators.mjs": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/jalali.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals",
+      "sources",
+      "models",
+      "usd-sources",
+      "calendar",
+      "monitoring",
+      "chat",
+      "users",
+      "permissions",
+      "account",
+      "navigation",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "login",
+      "changes"
     ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
@@ -21,36 +301,242 @@
     "front/src/modules/financial-chart/README.md": [
       "changes"
     ],
-    "front/test/native-datafeed.test.mjs": [
+    "front/src/modules/financial-chart/contract.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/native-storage.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/test/chart-tools.test.mjs": [
+      "changes"
+    ],
+    "front/src/components/LatinDisplay.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals",
+      "sources",
+      "models",
+      "usd-sources",
+      "calendar",
+      "monitoring",
+      "chat",
+      "users",
+      "permissions",
+      "account",
+      "navigation",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "login",
+      "changes"
+    ],
+    "front/src/lib/latin-display.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals",
+      "sources",
+      "models",
+      "usd-sources",
+      "calendar",
+      "monitoring",
+      "chat",
+      "users",
+      "permissions",
+      "account",
+      "navigation",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "login",
+      "changes"
+    ],
+    "front/src/lib/numbers.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals",
+      "sources",
+      "models",
+      "usd-sources",
+      "calendar",
+      "monitoring",
+      "chat",
+      "users",
+      "permissions",
+      "account",
+      "navigation",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "login",
+      "changes"
+    ],
+    "front/test/numbers.test.mjs": [
+      "changes"
+    ],
+    "backend/engine/release-targets.json": [
       "changes"
     ],
     "backend/test/financial-module-browser.mjs": [
       "changes"
     ],
+    "backend/tools/capture-release.mjs": [
+      "changes"
+    ],
     "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/test/e2e.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
     },
     {
       "target": "usd",
-      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
     },
     {
       "target": "financial-silver",
-      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
     },
     {
       "target": "financial-copper",
-      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "backtest",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "usd-backtest",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "simulator",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "gold-history",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "usd-history",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "factor-history",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "markets",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "commodities",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "board-metals",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "sources",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "models",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "usd-sources",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "calendar",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "monitoring",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "chat",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "users",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "permissions",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "account",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "navigation",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "simulator-advice",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "usd-simulator-advice",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+    },
+    {
+      "target": "login",
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "نشانگرهای تکراری روزانه تجمیع شدند. نسخه روی لوکال بررسی می‌شود و دیپلوی نمی‌شود."
+      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
     }
   ]
 }

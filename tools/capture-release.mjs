@@ -32,7 +32,7 @@ export async function capture({planFile,out,working=false,build=true}){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
   const split=session.cookie.indexOf('=');await context.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
   for(const change of plan.changes){
-   const target=engine.target(change.target),page=await context.newPage();
+   const target=engine.target(change.target),captureContext=target.action==='anonymous'?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
    const boardResources={'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(Object.hasOwn(boardResources,target.id)){
@@ -70,7 +70,7 @@ export async function capture({planFile,out,working=false,build=true}){
    const keepSupportButton=target.id==='support-button';
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
-   if(target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
+   if(target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست 5ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    if(adviceAsset){await page.locator('.sim-ideas-dialog[open]').waitFor();await page.locator('[data-ideas-ready=true]').waitFor({timeout:30000});}
    if(!adviceAsset)await area.scrollIntoViewIfNeeded();
@@ -78,12 +78,13 @@ export async function capture({planFile,out,working=false,build=true}){
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
    if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.dataset.ready==='true'&&c.financialChart?.getState().series.length);},target.selector,{timeout:60000});
    if(await area.locator('[role=alert]').count())throw Error('CAPTURE_AREA_ERROR: '+target.id);
+   if(/[\u0660-\u0669\u06f0-\u06f9]/.test(await area.innerText()))throw Error('NON_LATIN_UI_DIGITS: '+target.id);
    if(captureExport){await area.getByRole('button',{name:'دانلود نمودار',exact:true}).first().click();const menu=page.getByRole('dialog',{name:'دانلود نمودار',exact:true});await menu.getByRole('button',{name:'تصویر PNG',exact:true}).click();await menu.getByRole('link',{name:'دانلود فایل',exact:true}).waitFor();}
    // Show the actual ready-to-drag camera when this global control changed.
    if(captureReportMove){const button=page.locator('.bug-float');const box=await button.boundingBox();if(!box)throw Error('REPORT_BUTTON_MISSING');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForFunction(()=>document.querySelector('.bug-float')?.dataset.moveReady==='true',null,{timeout:2000});}
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
    if(captureReportMove)await page.mouse.up();
-   images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();console.log('Captured mobile area:',target.id);
+   images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();if(captureContext!==context)await captureContext.close();console.log('Captured mobile area:',target.id);
   }
   if(sourceDigests.front!==fingerprint(front)||sourceDigests.backend!==fingerprint(backend))throw Error('SOURCE_CHANGED_DURING_CAPTURE');
   if(!working){if(source(front,plan.base.front).head!==a.head||source(backend,plan.base.backend).head!==b.head)throw Error('SOURCE_CHANGED_DURING_CAPTURE');}
