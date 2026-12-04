@@ -32,7 +32,7 @@ test('quote/history cache shares inflight requests, preserves good data on failu
   const saved=values.get('market:usd:history');assert.equal(h1.rows.length,1);
   values.set('market:usd:history',JSON.stringify({...JSON.parse(saved),retrievedAt:'2020-01-01T00:00:00Z'}));values.delete('market:usd:historyAttempt');broken=true;
   const stale=await service.history('usd');assert.equal(stale.rows.length,1);assert.equal(stale.status,'stale');await service.history('usd');assert.equal(calls,3);
-  values.delete('market:quotesAttempt');await service.refreshQuotes();const offline=await service.summary();assert.equal(offline.items[0].value,100000);assert.equal(offline.items[0].fetchStatus,'failed');assert.equal(offline.items[0].observedAt,a.items[0].observedAt);
+  values.delete('market:quotesAttempt');values.delete('market:quoteSchedule');await service.refreshQuotes();const offline=await service.summary();assert.equal(offline.items[0].value,100000);assert.equal(offline.items[0].fetchStatus,'failed');assert.equal(offline.items[0].observedAt,a.items[0].observedAt);
   await assert.rejects(service.history('https://untrusted.example/'));await service.onModuleDestroy();
  }finally{sql.close();rmSync(directory,{recursive:true,force:true});globalThis.fetch=originalFetch;if(env===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=env;}
 });

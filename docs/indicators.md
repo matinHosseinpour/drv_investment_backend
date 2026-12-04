@@ -73,9 +73,9 @@ Iran Mercantile Exchange responses supply real traded kilograms and a volume-wei
 
 While the backend is running:
 
-- TGJU quotes: every 30 seconds; industrial quotes/trades: every 60 seconds.
+- TGJU quotes: every 2 seconds; industrial quotes/trades: every 15 minutes.
 - Daily archive refresh: hourly, plus initial warming; per-source cooldown and shared inflight requests prevent client request storms.
-- Existing model-factor collector and atomic refit/publication: hourly; failed cycles retain the last good snapshot and retry after five minutes. Monthly/weekly source publications remain at their actual publication frequency.
+- Model coordinator: every 15 minutes, with per-source intervals up to 12 hours; failed cycles retain the last good snapshot and retry after five minutes. Monthly/weekly source publications remain at their actual publication frequency.
 - Chart technical inputs: every 30 seconds while visible; shared browser requests are deduplicated. A new published close/current quote recalculates attached indicators without fitting a forecast model.
 - Monitoring UI: every 15 seconds. Retrieval time and observation time remain separate. An enabled scheduler or recent HTTP success does not prove a new market observation.
 

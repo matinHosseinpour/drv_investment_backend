@@ -1,3 +1,5 @@
+> Current source-specific schedules and the hard 12-hour maximum are documented in [data-cadence.md](docs/data-cadence.md). This supersedes older hourly/30-second scheduler descriptions below.
+
 # DRV Investment Backend
 
 NestJS 11.2 backend for the private Persian GPP gold dashboard at

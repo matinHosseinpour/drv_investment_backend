@@ -6,7 +6,8 @@ import {can,demand} from './access';
 const {marketResource}=require('../engine/access.cjs');
 const market=require('../engine/markets.cjs'),metals=require('../engine/commodities.cjs');
 const allAssets=[...new Map([...market.assets,...metals.commodities,...metals.benchmarks,metals.rebarExchange].map((a:any)=>[a.id,a])).values()] as any[];
-const QUOTE_MS=30_000,HISTORY_MS=60*60_000;
+const cadence=require('../engine/data-cadence.cjs');
+const QUOTE_MS=cadence.policy('quotes').intervalMs,HISTORY_MS=cadence.policy('history').intervalMs,INDUSTRIAL_MS=cadence.policy('industrial').intervalMs;
 const health=require('../engine/data-health.cjs');
 
 @Injectable()
@@ -30,17 +31,18 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
  }
  private async fetchJson(url:string,body?:any){return JSON.parse(await this.fetchText(url,body));}
  onApplicationBootstrap(){if(this.enabled()){void this.refreshQuotes();void this.refreshIndustrial();void this.warmHistories();}}
- @Interval(QUOTE_MS) async tick(){this.save('schedulerHeartbeat',new Date().toISOString());if(this.enabled()&&!this.stopped){await this.refreshQuotes();await this.refreshIndustrial();await this.warmHistories();}}
+ @Interval(2000) async tick(){if(!this.load('schedulerHeartbeat')||Date.now()-Date.parse(this.load('schedulerHeartbeat'))>=30000)this.save('schedulerHeartbeat',new Date().toISOString());if(this.enabled()&&!this.stopped){void this.refreshQuotes();void this.refreshIndustrial();void this.warmHistories();}}
  private async refreshQuotes(){
   if(this.quotes)return this.quotes;
-  const previous=this.load('quotesAttempt');if(previous&&Date.now()-Date.parse(previous)<QUOTE_MS)return;this.save('quotesAttempt',new Date().toISOString());
+  const state=this.load('quoteSchedule')||{lastAttemptAt:this.load('quotesAttempt')};if(!cadence.due('quotes',state))return;this.save('quotesAttempt',new Date().toISOString());
   this.quotes=(async()=>{const attempted=new Date().toISOString();try{
-   const raw=await this.fetchJson('https://call1.tgju.org/ajax.json');
+   const raw=await this.fetchJson('https://call1.tgju.org/ajax.json');let valid=0;
    for(const asset of allAssets.filter(a=>a.instrument)){const cached=this.load(asset.id)||{},quote=market.quote(raw,asset);if(!quote||cached.quote&&quote.observedAt<cached.quote.observedAt){this.save(asset.id,{...cached,error:true,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'failed',code:'MISSING_QUOTE'});continue;}
-    this.save(asset.id,{quote,error:false,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'ok',observedThrough:quote.sourceDate});
-    const samples=this.load(asset.id+':intraday')||[],last=samples.at(-1);if(!last||last.observedAt!==quote.observedAt||last.value!==quote.value){samples.push(quote);this.save(asset.id+':intraday',samples.filter((p:any)=>Date.parse(p.observedAt)>Date.now()-7*86400000).slice(-20000));}
+    valid++;this.save(asset.id,{quote,error:false,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'ok',observedThrough:quote.sourceDate});
+    const sampledAt=this.load(asset.id+':sampleAt');if(!sampledAt||Date.parse(quote.observedAt)-Date.parse(sampledAt)>=30000){const samples=this.load(asset.id+':intraday')||[],last=samples.at(-1);if(!last||Date.parse(quote.observedAt)-Date.parse(last.observedAt)>=30000){samples.push(quote);this.save(asset.id+':intraday',samples.filter((p:any)=>Date.parse(p.observedAt)>Date.now()-7*86400000).slice(-20000));}this.save(asset.id+':sampleAt',last&&Date.parse(last.observedAt)>Date.parse(quote.observedAt)?last.observedAt:quote.observedAt);}
    }
-  }catch(error){if(!this.stopped)for(const asset of allAssets.filter(a=>a.instrument)){this.save(asset.id,{...(this.load(asset.id)||{}),error:true,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'failed',code:health.errorCode(error)});}}
+   this.save('quoteSchedule',cadence.checked('quotes',state,valid>0,Date.parse(attempted),valid?null:'MISSING_QUOTE'));
+  }catch(error){if(!this.stopped)this.save('quoteSchedule',cadence.checked('quotes',state,false,Date.now(),health.errorCode(error)));if(!this.stopped)for(const asset of allAssets.filter(a=>a.instrument)){this.save(asset.id,{...(this.load(asset.id)||{}),error:true,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'failed',code:health.errorCode(error)});}}
   })();try{await this.quotes;}finally{this.quotes=null;}
  }
  private async warmHistories(){if(this.warming)return;this.warming=true;try{for(const asset of allAssets){if(this.stopped)return;await this.history(asset.id).catch(()=>{});}}finally{this.warming=false;}}
@@ -50,7 +52,7 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
  }
  private persistObservation(asset:any,quote:any,attempted:string){if(!quote){health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'failed',code:'MISSING_QUOTE'});return;}const cached=this.load(asset.id)||{};if(quote&&(!cached.quote||quote.observedAt>=cached.quote.observedAt)){this.save(asset.id,{quote,error:false,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'ok',observedThrough:quote.sourceDate});}else if(cached.quote)this.save(asset.id,{...cached,error:false,lastAttemptAt:attempted});}
  private async refreshIndustrial(){
-  if(this.industrial)return this.industrial;const previous=this.load('industrialAttempt');if(previous&&Date.now()-Date.parse(previous)<60_000)return;this.save('industrialAttempt',new Date().toISOString());
+  if(this.industrial)return this.industrial;const previous=this.load('industrialAttempt');if(!cadence.due('industrial',{lastAttemptAt:previous}))return;this.save('industrialAttempt',new Date().toISOString());
   this.industrial=(async()=>{await Promise.allSettled(allAssets.filter(a=>['ime','ahanonline'].includes(a.provider)).map(async asset=>{const attempted=new Date().toISOString();try{
    if(asset.provider==='ahanonline'){this.persistObservation(asset,metals.ahanQuote(await this.fetchText(metals.REBAR_URL)),attempted);return;}
    const recent=await this.ime(asset,10),old=this.load(asset.id+':history'),merged=new Map((old?.rows||[]).map((r:any)=>[r.date,r]));for(const row of recent.rows)merged.set(row.date,row);const rows=[...merged.values()].sort((a:any,b:any)=>a.date.localeCompare(b.date));
@@ -58,7 +60,7 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
   }catch(error){if(!this.stopped){this.save(asset.id,{...(this.load(asset.id)||{}),error:true,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'failed',code:health.errorCode(error)});}}}));})();try{await this.industrial;}finally{this.industrial=null;}
  }
  private assetView(a:any){const value=market.view(a,this.load(a.id),this.load(a.id+':history'));return {...value,...(a.benchmark?{premium:metals.premium(a,(id:string)=>this.load(id))}:{})};}
- async summary(){if(this.enabled()&&!market.assets.some((a:any)=>this.load(a.id)?.quote))await this.refreshQuotes();return {pollIntervalMs:QUOTE_MS,industrialPollIntervalMs:60000,generatedAt:new Date().toISOString(),items:market.assets.map((a:any)=>this.assetView(a)),commodities:metals.commodities.map((a:any)=>this.assetView(a))};}
+ async summary(){if(this.enabled()&&!market.assets.some((a:any)=>this.load(a.id)?.quote))await this.refreshQuotes();return {pollIntervalMs:QUOTE_MS,industrialPollIntervalMs:INDUSTRIAL_MS,generatedAt:new Date().toISOString(),items:market.assets.map((a:any)=>this.assetView(a)),commodities:metals.commodities.map((a:any)=>this.assetView(a))};}
  async history(id:string){
   const asset=allAssets.find((a:any)=>a.id===id);if(!asset)throw new NotFoundException('بازار موردنظر موجود نیست.');
   const old=this.load(id+':history'),attempt=this.load(id+':historyAttempt');
@@ -75,7 +77,8 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
  catalogue(){return allAssets;}
  cachedHistory(id:string){return this.load(id+':history');}
  cachedQuote(id:string){return this.load(id);}
- operational(){return {enabled:this.enabled(),heartbeat:this.load('schedulerHeartbeat'),quotesRunning:!!this.quotes,industrialRunning:!!this.industrial,historiesRunning:this.histories.size,quoteIntervalMs:QUOTE_MS,historyIntervalMs:HISTORY_MS};}
+ async quotesOnly(){return {pollIntervalMs:QUOTE_MS,generatedAt:new Date().toISOString(),items:allAssets.map(a=>market.view(a,this.load(a.id),null)),schedule:{...cadence.policy('quotes'),...this.load('quoteSchedule')}};}
+ operational(){return {enabled:this.enabled(),heartbeat:this.load('schedulerHeartbeat'),quotesRunning:!!this.quotes,industrialRunning:!!this.industrial,historiesRunning:this.histories.size,quoteIntervalMs:QUOTE_MS,industrialIntervalMs:INDUSTRIAL_MS,historyIntervalMs:HISTORY_MS,quoteSchedule:{...cadence.policy('quotes'),...this.load('quoteSchedule')}};}
  async onModuleDestroy(){this.stopped=true;for(const c of this.requests)c.abort();await Promise.allSettled([this.quotes,this.industrial,...this.histories.values()].filter(Boolean) as Promise<any>[]);}
 }
 @Controller('markets')
@@ -83,5 +86,6 @@ export class MarketsController{
  constructor(@Inject(MarketsService) private service:MarketsService){}
  private view(user:any,item:any){if(item.premium?.inputs?.some((input:any)=>!can(user,(marketResource(input.id)||'invalid')+'.chart.read'))){const {premium,...clean}=item;return clean;}return item;}
  @Get() async summary(@Req() req:AuthRequest){const result=await this.service.summary(),filter=(items:any[])=>items.filter(item=>can(req.user,(marketResource(item.id)||'invalid')+'.chart.read')).map(item=>this.view(req.user,item));return {...result,items:filter(result.items),commodities:filter(result.commodities)};}
+ @Get('quotes') async quotes(@Req() req:AuthRequest){const result=await this.service.quotesOnly();return {...result,items:result.items.filter((item:any)=>can(req.user,(marketResource(item.id)||'invalid')+'.chart.read'))};}
  @Get(':id/history') async history(@Param('id') id:string,@Req() req:AuthRequest){const resource=marketResource(id);if(!resource)throw new NotFoundException();demand(req.user,resource+'.chart.read');const result=await this.service.history(id);return {...result,asset:this.view(req.user,result.asset)};}
 }

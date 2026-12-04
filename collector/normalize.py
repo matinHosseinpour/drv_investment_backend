@@ -156,8 +156,8 @@ for source in manifest['sources']:
   except Exception:
    data=before;status.update(status='failed',error='parse_invalid')
  sources.append(status)
-required=[s for s in sources if not s.get('optional')];optional=[s for s in sources if s.get('optional')];success=sum(s['status']=='fresh' for s in required)
-if not success:print(json.dumps({'type':'error','error':'all_sources_unavailable'}));raise SystemExit(2)
+required=[s for s in sources if not s.get('optional')];optional=[s for s in sources if s.get('optional')];success=sum(s['status']=='fresh' for s in required);available=sum(s['status'] in ('fresh','cached') for s in required)
+if not available:print(json.dumps({'type':'error','error':'all_sources_unavailable'}));raise SystemExit(2)
 # Exclude all unfinished current-day quotes even when the vendor labels them close.
 data['gold']=[r for r in data['gold'] if r[0]<asof];data['provisionalQuotes']=[q for q in data.get('provisionalQuotes',[]) if q['date']==asof]
 data['asOfDate']=asof;data['referenceDate']=asof;data['refreshedAtUTC']=manifest['retrievedAtUTC']
@@ -171,11 +171,11 @@ monthly=[[m,sum(values)/len(values)] for m,values in sorted(groups.items())];dat
 all_series={**data['series'],'gold_ohlc_daily':[[r[0],r[4]] for r in data.get('v22Inputs',{}).get('goldOhlc',[])],'gold':data['gold'],'gld':[[r[0],r[1]] for r in data['gld']],'silver_monthly':data['silverMonthly'],'shanghai_premium_monthly':monthly,'CPIAUCNS_first_release':[[r['period'],r['value']] for r in data['v20Inputs']['cpiFirstRelease']],'COT_Gold_088691':[[r['reportDate'],r['value']] for r in data['v20Inputs']['cot']]}
 for key,rows in all_series.items():
  valid=[r for r in rows if r[1] is not None];data['coverage'][key]={'rows':len(rows),'first':min(r[0] for r in valid) if valid else None,'last':max(r[0] for r in valid) if valid else None}
-previous={s['id']:s for s in data.get('live',{}).get('sources',[])}
+previous={s['id']:s for s in data.get('live',{}).get('sources',[])+data.get('live',{}).get('optionalSources',[])}
 for source in sources:
  key={'silver':'silver_monthly','gpr':'GPR','sge':'SGE_Au9999','cot':'COT_Gold_088691','cpi':'CPIAUCNS_first_release'}.get(source['id'],source['id']);coverage=data['coverage'].get(key,{})
  source.setdefault('observedThrough',coverage.get('last'));source.setdefault('observations',coverage.get('rows'))
- source['lastSuccessfulAtUTC']=source['retrievedAtUTC'] if source['status']=='fresh' else previous.get(source['id'],{}).get('lastSuccessfulAtUTC')
-health={'asOfDate':asof,'retrievedAtUTC':manifest['retrievedAtUTC'],'status':'complete' if success==len(required) else 'partial','successfulSources':success,'totalSources':len(required),'sources':required,'optionalSources':optional,'calendar':{'status':'fixed_research_calendar','knownThrough':data['festivals']['knownThrough'],'message':'Dates in the supplied research document; unknown future festivals are not fabricated.'},'revisionCount':len(revisions),'revisions':revisions[:1000]}
+ source['lastSuccessfulAtUTC']=source['retrievedAtUTC'] if source['status']=='fresh' else source.get('lastSuccessfulAtUTC') or previous.get(source['id'],{}).get('lastSuccessfulAtUTC')
+health={'asOfDate':asof,'retrievedAtUTC':manifest['retrievedAtUTC'],'status':'complete' if available==len(required) else 'partial','successfulSources':success,'availableSources':available,'cachedSources':sum(s['status']=='cached' for s in required),'totalSources':len(required),'sources':required,'optionalSources':optional,'calendar':{'status':'fixed_research_calendar','knownThrough':data['festivals']['knownThrough'],'message':'Dates in the supplied research document; unknown future festivals are not fabricated.'},'revisionCount':len(revisions),'revisions':revisions[:1000]}
 data['live']=health;data['sources']=[s for s in data['sources'] if s.get('role')!='live_refresh']+[dict(s,role='live_refresh',file='raw/'+raw.name+'/'+s['file']) for s in sources if s['status']=='fresh']
 Path(a.out).write_text(json.dumps(data,ensure_ascii=False,allow_nan=False));(raw/'health.json').write_text(json.dumps(health,ensure_ascii=False,indent=2));print(json.dumps({'type':'normalized','successfulSources':success,'totalSources':len(required),'status':health['status']}))

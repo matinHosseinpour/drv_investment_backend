@@ -1,57 +1,18 @@
 {
-  "version": "2026.12.04.7",
-  "title": "ماژول حرفه‌ای نمودار چهار بازار",
+  "version": "2026.12.04.8",
+  "title": "زمان‌بندی هوشمند دریافت داده‌ها",
   "base": {
-    "front": "846d07badfc63a79b99cc9381104f02bab786436",
-    "backend": "43ca418df67b687c0467c9562d83084d5ac37f8d"
+    "front": "61a90b01743508e0d7aa62fd216e80cc4ba5978f",
+    "backend": "edd7cc2794df9c342424fc65d756a3cc0f586341"
   },
   "coverageOverrides": {
-    "front/src/modules/financial-chart/FinancialChart.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
+    "front/src/components/MarketCards.tsx": [
+      "markets"
     ],
-    "front/src/modules/financial-chart/README.md": [
-      "changes"
+    "front/src/components/MonitoringWorkspace.tsx": [
+      "monitoring"
     ],
-    "front/src/modules/financial-chart/TerminalChrome.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/contract.mjs": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/financial-chart.css": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/index.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/app/layout.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/Chart.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/ChartWorkbench.tsx": [
+    "front/src/lib/live-quotes-store.mjs": [
       "chart",
       "usd",
       "financial-silver",
@@ -59,83 +20,160 @@
     ],
     "front/src/components/ModelChart.tsx": [
       "chart",
+      "usd"
+    ],
+    "front/test/live-quotes.test.mjs": [
+      "changes"
+    ],
+    "front/src/components/useTechnicalHistory.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/useLiveQuotes.ts": [
+      "chart",
       "usd",
       "financial-silver",
       "financial-copper"
     ],
     "front/src/components/PersonalAssetChart.tsx": [
+      "financial-silver",
+      "financial-copper"
+    ],
+    "backend/docs/data-cadence.md": [
+      "changes"
+    ],
+    "backend/engine/usd-data.cjs": [
+      "changes"
+    ],
+    "backend/collector/normalize.py": [
+      "changes"
+    ],
+    "backend/src/calendar.ts": [
+      "changes"
+    ],
+    "backend/test/data-cadence.test.mjs": [
+      "changes"
+    ],
+    "backend/README.md": [
+      "changes"
+    ],
+    "backend/src/refresh.ts": [
+      "changes"
+    ],
+    "backend/test/collector-cadence.test.mjs": [
+      "changes"
+    ],
+    "backend/test/markets.test.mjs": [
+      "changes"
+    ],
+    "backend/test/refresh-schedule.test.mjs": [
+      "changes"
+    ],
+    "backend/docs/indicators.md": [
+      "changes"
+    ],
+    "backend/engine/data-cadence.cjs": [
+      "monitoring"
+    ],
+    "backend/collector/download.mjs": [
+      "changes"
+    ],
+    "backend/src/markets.ts": [
       "chart",
       "usd",
+      "markets",
       "financial-silver",
-      "financial-copper"
+      "financial-copper",
+      "monitoring"
     ],
-    "front/src/components/PersonalCharts.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
+    "backend/src/technical.ts": [
+      "monitoring"
     ],
-    "front/src/components/useChartLayout.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "backend/docs/financial-chart-module.md": [
+    "backend/.env.example": [
       "changes"
     ],
-    "backend/test/financial-module-browser.mjs": [
+    "backend/src/config.ts": [
       "changes"
     ],
-    "backend/engine/release-targets.json": [
+    "backend/src/usd-models.ts": [
       "changes"
-    ],
-    "backend/tools/capture-release.mjs": [
-      "changes"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "financial-silver",
-      "financial-copper"
     ],
     "front/releases/mobile/chart-mobile.png": [
       "changes"
     ],
-    "front/releases/mobile/current.json": [
-      "changes"
-    ],
-    "front/releases/mobile/financial-copper-mobile.png": [
+    "front/releases/mobile/usd-mobile.png": [
       "changes"
     ],
     "front/releases/mobile/financial-silver-mobile.png": [
       "changes"
     ],
-    "front/releases/mobile/usd-mobile.png": [
+    "front/releases/mobile/financial-copper-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/markets-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/monitoring-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/changes-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/current.json": [
+      "changes"
+    ],
+    "front/src/components/Chart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/lib/live-candle-close.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/test/live-cadence-browser.mjs": [
+      "changes"
+    ],
+    "backend/test/core.test.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "چارت اونس طلا با نوار ابزار فشرده، انتخاب نماد، ابزارهای ترسیم، محور قیمت راست و کنترل مقیاس پایین در ماژول قابل شخصی‌سازی نمایش داده می‌شود؛ پیش‌بینی و دسترسی‌ها حفظ شده‌اند."
+      "summary": "نرخ زندهٔ اونس از مسیر سبک مشترک هر ۲ ثانیه بررسی می‌شود؛ تاریخچه و بازآموزی از جریان قیمت جدا شدند. نرخ جدید در حالت کندلی هم بدون ساختن OHLC نمایش داده می‌شود."
     },
     {
       "target": "usd",
-      "summary": "چارت دلار با همان ابزارها و واحد ریال، نمایش کندلی و ایچیموکو از دادهٔ معتبر، بازپخش و ذخیرهٔ مستقل چیدمان متصل شد."
+      "summary": "قیمت زندهٔ دلار با تناوب ۲ ثانیه‌ای روی چارت می‌آید؛ CPI ایران هر ۱۲ ساعت و تاریخچه‌های ورودی مدل ساعتی بررسی می‌شوند."
     },
     {
       "target": "financial-silver",
-      "summary": "نقره در همان ماژول قرار گرفت؛ فقط دادهٔ منتشرشده نمایش داده می‌شود و نبود تاریخچه یا OHLC صریح اعلام می‌شود."
+      "summary": "نرخ نقرهٔ بازار با مسیر زندهٔ مشترک دریافت می‌شود؛ میانگین ماهانهٔ نقرهٔ بانک جهانی تناوب مستقل ۱۲ ساعته دارد."
     },
     {
       "target": "financial-copper",
-      "summary": "مس نیز از همان ماژول، ابزار ترسیم و تنظیمات مستقل استفاده می‌کند؛ داده و واحد قیمت بدون ساختن کندل حفظ می‌شوند."
+      "summary": "دریافت معاملات مس و بازار صنعتی به تناوب ۱۵ دقیقه‌ای مستقل منتقل شد؛ دادهٔ منتشرنشده ساخته نمی‌شود."
+    },
+    {
+      "target": "markets",
+      "summary": "نرخ‌های سریع طلا، ارز و نقره هر ۲ ثانیه بررسی می‌شوند؛ خطا و زمان واقعی انتشار منبع حفظ شده‌اند."
+    },
+    {
+      "target": "monitoring",
+      "summary": "زمان‌بندی همهٔ منابع با تناوب انتشار، آخرین تلاش و بررسی بعدی نمایش داده می‌شود؛ سقف تمام برنامه‌ها و تلاش‌های مجدد ۱۲ ساعت است."
     },
     {
       "target": "changes",
-      "summary": "ماژول مستقل و مستندات توسعه اضافه شد؛ کنترل موبایل، ذخیرهٔ ترسیم‌ها و جداسازی دادهٔ واقعی از نمونهٔ آزمون بررسی شدند."
+      "summary": "منابع روزانه، هفتگی و ماهانه زمان‌بندی مستقل دارند؛ بازهٔ انتشار H.15 و COT با ساعت نیویورک بررسی می‌شود و دانلودها و برازش‌های تکراری حذف شدند."
     }
   ]
 }
