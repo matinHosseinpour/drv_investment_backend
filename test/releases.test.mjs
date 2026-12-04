@@ -17,6 +17,9 @@ test('release coverage accepts Next catch-all route names and rejects path trave
  const path='src/app/vendor/tradingview/charting_library/[...asset]/route.ts',result=coverage([{repo:'front',path}],{['front/'+path]:['chart']});assert.deepEqual(result.targets,['chart']);
  for(const path of ['../secret.js','src/../../secret.js','/secret.js','src\\..\\secret.js'])assert.throws(()=>coverage([{repo:'front',path}]),/INVALID_PATH/);
 });
+test('staged mobile images affect release content without adding navigation changes',()=>{
+ assert.deepEqual(coverage([{repo:'front',path:'releases/mobile/chart-mobile.png'},{repo:'front',path:'releases/mobile/current.json'}]).targets,['changes']);
+});
 test('new changelog permission starts denied, composes with user overrides, and has no implicit chart grants',()=>{
  assert.ok(policy.known.has('changes.read'));for(const r of policy.presets)assert.ok(!r.permissions.includes('changes.read'));
  assert.deepEqual(policy.normalize(['changes.read']),['changes.read']);assert.deepEqual(policy.effective(['changes.read'],['changes.read']),[]);

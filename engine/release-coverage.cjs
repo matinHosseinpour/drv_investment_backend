@@ -1,6 +1,7 @@
 const {targets}=require('./releases.cjs');
 const all=targets.map(t=>t.id);
 const rules=[
+ [/^releases\/mobile\//,['changes']],
  [/IndicatorSettings|ChartScope|ChartWorkbench|WorkbenchDialog|DrawingProperties|useChartDrawings|useChartLayout|ChartCompare|PriceStyle|price-styles|drawing-tools|drawing-contracts|drawing-kinds|chart-workspaces|chart-workbench/,['chart','horizons','backtest','gold-history','usd','usd-horizons','usd-backtest','usd-history','factors','markets','commodities','simulator']],
  [/TodayLine|chart-clock/,['chart','horizons','gold-history','usd-history']],
  [/PredictionHistory/,['gold-history','usd-history']],
