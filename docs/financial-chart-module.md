@@ -1,21 +1,26 @@
 # Four-market financial chart module
 
-The frontend module is `front/src/modules/financial-chart`; see its README for
-composition, upstream versions and explicit data limits. Main personal-board
-cards for gold, USD/IRR, silver and copper use this presentation. Other surfaces
-retain the shared renderer and their previous chrome. Existing authorized gold
-and dollar predictions and factor settings remain in their calling model view.
+The personal-board gold, USD/IRR, silver and copper charts use the genuine
+TradingView Advanced Charts runtime through `front/src/modules/financial-chart`.
+The library supplies its native interface and interactions; the app supplies
+already authorized prices, forecasts and factors through the Datafeed API.
+Other shared chart surfaces retain their existing Lightweight Charts renderer.
 
-Market replacement uses the existing owned, revision-controlled chart-board
-operation. The selector only lists grants returned in `access.permissions`;
-backend checks remain authoritative. No new grants, roles, external widgets,
-provider credentials, fabricated candles or forecast algorithms are introduced.
-Saved layouts keep their existing resource/card/surface namespaces. Initial
-settings apply only to new layouts, not user-saved preferences.
+Market replacement still uses the owned, revision-controlled chart-board
+operation. The external selector lists current grants; server authorization
+remains authoritative. Chart components remount when the board market changes,
+so source/model state cannot carry over to another instrument.
 
-Validation: `node test/financial-module-browser.mjs` runs Chromium and WebKit in
-an isolated preview, switches through four instruments, verifies absent OHLC,
-right-axis geometry at 320/390/844/1440 pixels, scale and display controls and
-cloud persistence of drawings. Synthetic metal candles are explicitly confined
-to this QA test and are never capture/release/production data. Mobile release
-capture uses only repository archives and honest missing-data states.
+The app's controls sit in a separate panel above the native chart. Technical
+indicators use TradingView's actual catalogue, picker, settings and calculations.
+Mobile hides the native drawing and date-range footers. Saved native layouts are
+kept apart from legacy layouts, which remain unchanged in storage.
+
+See `advanced-charts-integration.md` for runtime provenance and installation.
+The local development runtime is not automatically downloaded on deployed hosts.
+No deployment is included in this change.
+
+Validation is `node test/financial-module-browser.mjs`, plus the frontend native
+datafeed tests. The browser test uses Chromium and WebKit and synthetic metal
+fixtures confined to its isolated database. Release screenshots never use those
+fixtures or a production account.

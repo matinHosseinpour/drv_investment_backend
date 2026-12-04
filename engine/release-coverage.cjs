@@ -33,7 +33,7 @@ const nonVisual=/^(AGENTS\.md|README\.md|DESIGN\.md|docs\/|deploy\/|releases\/|t
 function coverage(files,overrides={}){
  const result=new Set(),mapped=[];
  for(const {repo,path} of files){
-  if(path.includes('..')||!['front','backend'].includes(repo))throw Error('INVALID_PATH');
+  if(typeof path!=='string'||path.startsWith('/')||path.includes('\\')||path.split('/').some(part=>part==='..'||part==='.')||!['front','backend'].includes(repo))throw Error('INVALID_PATH');
   const override=overrides[repo+'/'+path],match=rules.find(([re])=>re.test(path)),ids=override||match?.[1]||(nonVisual.test(path)?['changes']:null);
   if(!ids||!Array.isArray(ids)||!ids.length||ids.some(id=>!all.includes(id)))throw Error('UNMAPPED_CHANGE: '+repo+'/'+path);
   ids.forEach(id=>result.add(id));mapped.push({repo,path,targets:ids});

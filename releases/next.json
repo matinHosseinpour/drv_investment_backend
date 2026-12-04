@@ -1,11 +1,29 @@
 {
-  "version": "2026.12.04.9",
-  "title": "جداسازی کنترل‌های نمودار و اصلاح حرکت نشانگر",
+  "version": "2026.12.04.10",
+  "title": "راه‌اندازی موتور اصلی TradingView در نمودارهای اصلی",
   "base": {
-    "front": "873dd51416c3544369ff9b926d26bd3f5fd5b206",
-    "backend": "e7c035c8284b8d87f25e0a140761650658ce5d80"
+    "front": "4886ee9183ee7fd3f52ca40d280ecaf11beab768",
+    "backend": "3950acc147892a1e4f6313bdbe8ec05e3765e36c"
   },
   "coverageOverrides": {
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/native-storage.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
     "front/src/components/Chart.tsx": [
       "chart",
       "usd",
@@ -20,80 +38,161 @@
       "gold-history",
       "usd-history"
     ],
+    "front/src/components/FactorControls.tsx": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/app/vendor/tradingview/charting_library/[...asset]/route.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/tradingview-runtime.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/ChartExport.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "markets",
+      "commodities",
+      "simulator",
+      "usd-simulator",
+      "backtest",
+      "usd-backtest",
+      "gold-history",
+      "usd-history"
+    ],
+    "front/src/modules/financial-chart/FinancialChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/native-runtime.json": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/ModelChart.tsx": [
+      "chart",
+      "usd",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
+    ],
+    "front/.gitignore": [
+      "changes"
+    ],
     "front/src/modules/financial-chart/financial-chart.css": [
       "chart",
       "usd",
       "financial-silver",
       "financial-copper"
     ],
-    "front/src/modules/financial-chart/README.md": [
+    "front/src/components/PersonalAssetChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/test/native-datafeed.test.mjs": [
       "changes"
     ],
     "backend/test/financial-module-browser.mjs": [
       "changes"
     ],
+    "backend/tools/capture-release.mjs": [
+      "changes"
+    ],
     "backend/docs/advanced-charts-integration.md": [
+      "changes"
+    ],
+    "backend/docs/financial-chart-module.md": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/tools/capture-release.mjs": [
+    "backend/engine/release-coverage.cjs": [
+      "changes"
+    ],
+    "backend/test/releases.test.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "کنترل‌های اختصاصی، ابزارهای ترسیم، بازه‌ها و مقادیر نقطه در کادر جداگانه بالای نمودار طلا قرار گرفتند؛ نشانگر پس از کلیک همچنان حرکت می‌کند. موتور نمودار فعلاً Lightweight Charts است."
+      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
     },
     {
       "target": "usd",
-      "summary": "کنترل‌ها و ابزارهای اختصاصی دلار به کادر بالای نمودار منتقل شدند؛ انتخاب نقطه دیگر خطوط نشانگر متحرک را مخفی نمی‌کند."
+      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
     },
     {
       "target": "financial-silver",
-      "summary": "ابزارها، بازه‌ها و اطلاعات نقره از بوم نمودار جدا شدند و در کادر بالای آن قرار گرفتند."
+      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
     },
     {
       "target": "financial-copper",
-      "summary": "کنترل‌ها و اطلاعات اختصاصی مس در کادر جداگانه بالای نمودار قرار گرفتند؛ جابه‌جایی نمودار پس از انتخاب نقطه فعال می‌ماند."
+      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
     },
     {
       "target": "markets",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "commodities",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "simulator",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "usd-simulator",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "backtest",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "usd-backtest",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "gold-history",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
     },
     {
       "target": "usd-history",
-      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
+    },
+    {
+      "target": "factors",
+      "summary": "عوامل فقط یک بار در کنترل‌های اختصاصی نمودار قرار دارند؛ تغییر نمایش عوامل، فرمول پیش‌بینی را تغییر نمی‌دهد."
+    },
+    {
+      "target": "usd-factors",
+      "summary": "عوامل فقط یک بار در کنترل‌های اختصاصی نمودار قرار دارند؛ تغییر نمایش عوامل، فرمول پیش‌بینی را تغییر نمی‌دهد."
     },
     {
       "target": "changes",
-      "summary": "موتور کامل Advanced Charts و مسیر رسمی دریافت آن بررسی و مستند شد. این انتشار موتور کامل را نصب نمی‌کند؛ جداسازی کنترل‌ها و اصلاح رفتار نشانگر را ارائه می‌دهد."
+      "summary": "اجرای لوکال موتور اصلی و ذخیرهٔ چیدمان‌های بومی اضافه شد. این تغییر دیپلوی نمی‌شود؛ فایل‌های کتابخانه برای سرور باید جداگانه و از مسیر رسمی نصب شوند."
     }
   ]
 }

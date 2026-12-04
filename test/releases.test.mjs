@@ -13,6 +13,10 @@ import {execFileSync} from 'node:child_process';
 const {assemble}=require('../engine/staged-release.cjs');
 const runtime={verified:true,front:'a'.repeat(40),backend:'b'.repeat(40)},reader={role:'user',access:{permissions:['changes.read']}},admin={role:'admin'};
 function store(fn){const dir=mkdtempSync(path.join(os.tmpdir(),'chart-releases-unit-')),db=openStore(dir);try{return fn(db);}finally{db.close();rmSync(dir,{force:true,recursive:true});}}
+test('release coverage accepts Next catch-all route names and rejects path traversal',()=>{
+ const path='src/app/vendor/tradingview/charting_library/[...asset]/route.ts',result=coverage([{repo:'front',path}],{['front/'+path]:['chart']});assert.deepEqual(result.targets,['chart']);
+ for(const path of ['../secret.js','src/../../secret.js','/secret.js','src\\..\\secret.js'])assert.throws(()=>coverage([{repo:'front',path}]),/INVALID_PATH/);
+});
 test('new changelog permission starts denied, composes with user overrides, and has no implicit chart grants',()=>{
  assert.ok(policy.known.has('changes.read'));for(const r of policy.presets)assert.ok(!r.permissions.includes('changes.read'));
  assert.deepEqual(policy.normalize(['changes.read']),['changes.read']);assert.deepEqual(policy.effective(['changes.read'],['changes.read']),[]);
