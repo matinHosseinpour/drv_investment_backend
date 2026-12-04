@@ -1,18 +1,112 @@
 {
-  "version": "2026.12.04.10",
-  "title": "راه‌اندازی موتور اصلی TradingView در نمودارهای اصلی",
+  "version": "2026.12.04.11",
+  "title": "رنگ استاندارد کندل‌ها و پیش‌بینی آبی در تمام نمودارها",
   "base": {
-    "front": "4886ee9183ee7fd3f52ca40d280ecaf11beab768",
-    "backend": "3950acc147892a1e4f6313bdbe8ec05e3765e36c"
+    "front": "787f00678e47626e7bccc0dd43036ea6c09b1443",
+    "backend": "52f4efed774ad096f36775a12294430b3e52fece"
   },
   "coverageOverrides": {
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
+    "front/AGENTS.md": [
+      "changes"
+    ],
+    "front/src/app/components.css": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/app/globals.css": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/app/simulator.css": [
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/Chart.tsx": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/ForecastBand.ts": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/PriceStyleSeries.ts": [
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/lib/chart-semantics.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history",
+      "factor-history",
+      "markets",
+      "commodities",
+      "board-metals"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
       "usd",
       "financial-silver",
       "financial-copper"
     ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
       "usd",
       "financial-silver",
@@ -24,91 +118,13 @@
       "financial-silver",
       "financial-copper"
     ],
-    "front/src/components/Chart.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper",
-      "markets",
-      "commodities",
-      "simulator",
-      "usd-simulator",
-      "backtest",
-      "usd-backtest",
-      "gold-history",
-      "usd-history"
-    ],
-    "front/src/components/FactorControls.tsx": [
-      "chart",
-      "usd",
-      "factors",
-      "usd-factors",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/app/vendor/tradingview/charting_library/[...asset]/route.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/tradingview-runtime.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/ChartExport.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper",
-      "markets",
-      "commodities",
-      "simulator",
-      "usd-simulator",
-      "backtest",
-      "usd-backtest",
-      "gold-history",
-      "usd-history"
-    ],
-    "front/src/modules/financial-chart/FinancialChart.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/native-runtime.json": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "chart",
-      "usd",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/modules/financial-chart/README.md": [
+    "backend/docs/chart-workbench.md": [
       "changes"
     ],
-    "front/.gitignore": [
+    "backend/docs/indicators.md": [
       "changes"
     ],
-    "front/src/modules/financial-chart/financial-chart.css": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/PersonalAssetChart.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/test/native-datafeed.test.mjs": [
+    "backend/test/e2e.mjs": [
       "changes"
     ],
     "backend/test/financial-module-browser.mjs": [
@@ -117,82 +133,73 @@
     "backend/tools/capture-release.mjs": [
       "changes"
     ],
-    "backend/docs/advanced-charts-integration.md": [
-      "changes"
-    ],
-    "backend/docs/financial-chart-module.md": [
-      "changes"
-    ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/engine/release-coverage.cjs": [
-      "changes"
-    ],
-    "backend/test/releases.test.mjs": [
+    "backend/test/prediction-history-e2e.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "usd",
-      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "financial-silver",
-      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "financial-copper",
-      "summary": "نمودار اصلی با خود کتابخانهٔ TradingView Advanced Charts اجرا می‌شود؛ ابزارهای رسم، پنجره و محاسبات اندیکاتورها و تنظیمات از موتور اصلی هستند. کنترل‌های اختصاصی سامانه در کادر جداگانه بالای چارت قرار دارند؛ ابزارهای جانبی در موبایل حذف شدند."
-    },
-    {
-      "target": "markets",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
-    },
-    {
-      "target": "commodities",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
-    },
-    {
-      "target": "simulator",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
-    },
-    {
-      "target": "usd-simulator",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "backtest",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "usd-backtest",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+    },
+    {
+      "target": "simulator",
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "gold-history",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "usd-history",
-      "summary": "کنترل عوامل یک‌بار نمایش داده می‌شود و مسیر آماده‌سازی تصویر، خروجی غیرهمزمان نمودار اصلی را هم پشتیبانی می‌کند."
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
-      "target": "factors",
-      "summary": "عوامل فقط یک بار در کنترل‌های اختصاصی نمودار قرار دارند؛ تغییر نمایش عوامل، فرمول پیش‌بینی را تغییر نمی‌دهد."
+      "target": "factor-history",
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
-      "target": "usd-factors",
-      "summary": "عوامل فقط یک بار در کنترل‌های اختصاصی نمودار قرار دارند؛ تغییر نمایش عوامل، فرمول پیش‌بینی را تغییر نمی‌دهد."
+      "target": "markets",
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+    },
+    {
+      "target": "commodities",
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+    },
+    {
+      "target": "board-metals",
+      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "اجرای لوکال موتور اصلی و ذخیرهٔ چیدمان‌های بومی اضافه شد. این تغییر دیپلوی نمی‌شود؛ فایل‌های کتابخانه برای سرور باید جداگانه و از مسیر رسمی نصب شوند."
+      "summary": "قانون مشترک رنگ‌ها در هر دو موتور نمودار و تم روشن و تیره هماهنگ شد. این نسخه فقط لوکال است و دیپلوی نمی‌شود."
     }
   ]
 }

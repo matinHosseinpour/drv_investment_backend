@@ -70,7 +70,7 @@ export async function capture({planFile,out,working=false,build=true}){
    const keepSupportButton=target.id==='support-button';
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
-   if(captureExport&&target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
+   if(target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    if(adviceAsset){await page.locator('.sim-ideas-dialog[open]').waitFor();await page.locator('[data-ideas-ready=true]').waitFor({timeout:30000});}
    if(!adviceAsset)await area.scrollIntoViewIfNeeded();

@@ -1,6 +1,6 @@
 # Technical indicators and data monitoring
 
-The shared chart renderer offers 34 study families. Indicators are visual calculations and never change model fitting, coefficients, training inputs, frozen origins or forecasts. Observed prices remain blue; forecasts remain red. Auxiliary studies have stable individual colors and no area fill. Ichimoku fills only the interval between its two leading spans.
+The shared chart renderer offers 34 study families. Indicators are visual calculations and never change model fitting, coefficients, training inputs, frozen origins or forecasts. Observed price lines use theme-aware slate, candles use standard green/red, and forecasts and their halo use blue. Auxiliary studies have stable individual colors and no area fill. Ichimoku fills only the interval between its two leading spans.
 
 ## Correct input history
 
