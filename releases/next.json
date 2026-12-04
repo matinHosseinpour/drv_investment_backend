@@ -1,200 +1,126 @@
 {
-  "version": "2026.12.04.6",
-  "title": "پشتیبانی ثابت با جابه‌جایی پس از یک ثانیه",
+  "version": "2026.12.04.7",
+  "title": "ماژول حرفه‌ای نمودار چهار بازار",
   "base": {
-    "front": "59352c0c9371b375bea3af1002e0f5360d28ab35",
-    "backend": "4a93a237cb51d47a11f985eefd89edff9e2ce614"
+    "front": "846d07badfc63a79b99cc9381104f02bab786436",
+    "backend": "43ca418df67b687c0467c9562d83084d5ac37f8d"
   },
   "coverageOverrides": {
-    "front/AGENTS.md": [
+    "front/src/modules/financial-chart/FinancialChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/README.md": [
       "changes"
     ],
-    "front/src/app/bug-chat.css": [
-      "support-button",
-      "chat"
+    "front/src/modules/financial-chart/TerminalChrome.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
     ],
-    "front/src/components/FloatingBugButton.tsx": [
-      "support-button",
-      "chat"
+    "front/src/modules/financial-chart/contract.mjs": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/financial-chart.css": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/index.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/app/layout.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/Chart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/ChartWorkbench.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/ModelChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/PersonalAssetChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/PersonalCharts.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/useChartLayout.ts": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "backend/docs/financial-chart-module.md": [
+      "changes"
+    ],
+    "backend/test/financial-module-browser.mjs": [
+      "changes"
     ],
     "backend/engine/release-targets.json": [
       "changes"
     ],
-    "backend/test/mobile-viewport-e2e.mjs": [
-      "support-button",
-      "chat"
-    ],
     "backend/tools/capture-release.mjs": [
       "changes"
-    ],
-    "backend/docs/support-button.md": [
-      "changes"
-    ],
-    "backend/test/support-button-browser.mjs": [
-      "support-button",
-      "chat"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "front/releases/mobile/support-button-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/permissions-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/revision-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/simulator-orders-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/workbench-studies-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/simulator-advice-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-sources-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/workbench-drawings-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/chart-picker-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/chart-sections-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-history-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/monitoring-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/backtest-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/commodities-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-horizons-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-simulator-ticket-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/factors-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/changes-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-halo-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/calendar-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/navigation-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/board-metals-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/chart-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/markets-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/factor-history-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/simulator-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/chat-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/current.json": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-revision-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/gold-halo-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-simulator-orders-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/asset-tabs-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/market-chart-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/horizons-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/simulator-ticket-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/paper-permissions-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/account-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-backtest-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-factors-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/personal-charts-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/models-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/sources-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/gold-history-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-simulator-advice-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/users-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-simulator-mobile.png": [
-      "changes"
-    ],
-    "backend/test/chat-keyboard-browser.mjs": [
-      "chat",
-      "support-button"
+    "front/src/components/ReleaseFocus.tsx": [
+      "financial-silver",
+      "financial-copper"
     ]
   },
   "changes": [
     {
-      "target": "support-button",
-      "summary": "آیکون هدست و برچسب پشتیبانی جایگزین دوربین شدند؛ دکمه هنگام اسکرول ثابت می‌ماند و فقط پس از یک ثانیه نگه‌داشتن و نمایش لرزش آمادهٔ جابه‌جایی می‌شود."
+      "target": "chart",
+      "summary": "چارت اونس طلا با نوار ابزار فشرده، انتخاب نماد، ابزارهای ترسیم، محور قیمت راست و کنترل مقیاس پایین در ماژول قابل شخصی‌سازی نمایش داده می‌شود؛ پیش‌بینی و دسترسی‌ها حفظ شده‌اند."
     },
     {
-      "target": "chat",
-      "summary": "جابه‌جایی ناخواسته با اسکرول و تغییر نوارهای Safari برطرف شد؛ دکمه بالای مودال‌ها باقی می‌ماند و بعد از بسته شدن صفحه‌کلید به جای انتخاب‌شدهٔ کاربر برمی‌گردد."
+      "target": "usd",
+      "summary": "چارت دلار با همان ابزارها و واحد ریال، نمایش کندلی و ایچیموکو از دادهٔ معتبر، بازپخش و ذخیرهٔ مستقل چیدمان متصل شد."
+    },
+    {
+      "target": "financial-silver",
+      "summary": "نقره در همان ماژول قرار گرفت؛ فقط دادهٔ منتشرشده نمایش داده می‌شود و نبود تاریخچه یا OHLC صریح اعلام می‌شود."
+    },
+    {
+      "target": "financial-copper",
+      "summary": "مس نیز از همان ماژول، ابزار ترسیم و تنظیمات مستقل استفاده می‌کند؛ داده و واحد قیمت بدون ساختن کندل حفظ می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "تصاویر موبایل و آزمون‌های Chromium و WebKit برای ثابت ماندن دکمه، لغو حرکت زودهنگام، نگه‌داشتن یک‌ثانیه‌ای و ثبت گزارش به‌روز شدند."
+      "summary": "ماژول مستقل و مستندات توسعه اضافه شد؛ کنترل موبایل، ذخیرهٔ ترسیم‌ها و جداسازی دادهٔ واقعی از نمونهٔ آزمون بررسی شدند."
     }
   ]
 }

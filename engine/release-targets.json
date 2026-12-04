@@ -480,5 +480,23 @@
     "href": "/?section=support-button",
     "permissions": [],
     "selector": ".bug-float"
+  },
+  {
+    "id": "financial-silver",
+    "name": "چارت حرفه‌ای نقره",
+    "href": "/charts/silver?section=financial-silver",
+    "permissions": [
+      "silver.chart.read"
+    ],
+    "selector": "[data-board-chart][data-resource=silver]"
+  },
+  {
+    "id": "financial-copper",
+    "name": "چارت حرفه‌ای مس",
+    "href": "/charts/copper?section=financial-copper",
+    "permissions": [
+      "copper.chart.read"
+    ],
+    "selector": "[data-board-chart][data-resource=copper]"
   }
 ]
