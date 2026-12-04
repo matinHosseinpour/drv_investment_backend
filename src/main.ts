@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import {json,raw} from 'express';
 import helmet from 'helmet';
 import {Db} from './db';
+import {ChartWorkspacesService,ChartWorkspacesController} from './chart-workspaces';
 import {UsdModelsService,UsdModelsController} from './usd-models';
 import {ChangesController} from './changes';
 import {SimulatorService,SimulatorController} from './simulator';
@@ -17,7 +18,7 @@ import {ChatController,ChatService} from './chat';
 import {origin} from './config';import {UsersController,AccessController} from './users';
 @Controller()
 class HealthController{@Public() @Get('health') health(){return {ok:true,service:'gpp-gold',revision:/^[a-f0-9]{40}$/.test(process.env.APP_REVISION||'')?process.env.APP_REVISION:null};}}
-@Module({imports:[ScheduleModule.forRoot()],providers:[UsdModelsService,SimulatorService,CalendarService,Db,AccessService,MarketsService,AuthService,ModelsService,RefreshService,SourceCollector,ChatService,TechnicalService,{provide:APP_GUARD,useClass:AuthGuard}],controllers:[UsdModelsController,ChangesController,SimulatorController,CalendarController,AccessController,MarketsController,HealthController,AuthController,ModelsController,RefreshController,UsersController,ChatController,TechnicalController,MonitoringController]})
+@Module({imports:[ScheduleModule.forRoot()],providers:[ChartWorkspacesService,UsdModelsService,SimulatorService,CalendarService,Db,AccessService,MarketsService,AuthService,ModelsService,RefreshService,SourceCollector,ChatService,TechnicalService,{provide:APP_GUARD,useClass:AuthGuard}],controllers:[ChartWorkspacesController,UsdModelsController,ChangesController,SimulatorController,CalendarController,AccessController,MarketsController,HealthController,AuthController,ModelsController,RefreshController,UsersController,ChatController,TechnicalController,MonitoringController]})
 export class AppModule{}
 export async function bootstrap(){const app=await NestFactory.create(AppModule,{logger:['error','warn','log'],bodyParser:false});app.setGlobalPrefix('api');app.enableShutdownHooks();const express=app.getHttpAdapter().getInstance();express.disable('x-powered-by');
  // Only the deployment's trusted reverse proxy may supply client-address headers.
@@ -26,6 +27,7 @@ export async function bootstrap(){const app=await NestFactory.create(AppModule,{
  app.use((req:any,res:any,next:any)=>{res.setHeader('Cache-Control','private, no-store');if(!['GET','HEAD','OPTIONS'].includes(req.method)){if(req.headers.origin!==origin){res.status(403).json({message:'مبدأ درخواست مجاز نیست.'});return;}const upload=req.method==='PUT'&&/^\/api\/chat\/attachments\/(image|audio|file|video)$/.test(req.path);if(!upload&&req.headers['content-type']&&!req.headers['content-type'].startsWith('application/json')){res.status(415).json({message:'درخواست JSON لازم است.'});return;}}next();});
  const attachmentBody=raw({type:()=>true,limit:'6mb'}),auth=app.get(AuthService);
  app.use('/api/chat/attachments',(req:any,res:any,next:any)=>{if(req.method!=='PUT')return next();if(!auth.user(sessionToken(req))){res.status(401).json({message:'برای ادامه وارد حساب شوید.'});return;}attachmentBody(req,res,next);});
+ app.use('/api/chart-workspaces',json({limit:'512kb'}));
  app.use(json({limit:'32kb'}));
  await app.listen(Number(process.env.PORT||3401),process.env.HOST||'127.0.0.1');return app;}
 if(require.main===module)void bootstrap();

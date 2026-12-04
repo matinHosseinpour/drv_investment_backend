@@ -1,28 +1,180 @@
 {
-  "version": "2026.12.03.13",
-  "title": "اصلاح چت موبایل هنگام بازشدن کیبورد",
+  "version": "2026.12.04.1",
+  "title": "محیط حرفه‌ای تحلیل و ترسیم نمودار",
   "base": {
-    "front": "0c9d3fe8695d4ee3853678bd276d1b4bb86a422e",
-    "backend": "f5a9431e36ffb2b811cdadbb2edf25228454c674"
+    "front": "7ea5fd46599669766b917e717544a74bf9a2a3dc",
+    "backend": "5d1a9d12e68da81340ce0cf038b181002487e7a8"
   },
   "coverageOverrides": {
-    "front/src/app/mobile-viewport.css": [
-      "chat",
-      "navigation"
+    "front/src/app/layout.tsx": [
+      "chart",
+      "horizons",
+      "backtest",
+      "gold-history",
+      "usd",
+      "usd-horizons",
+      "usd-backtest",
+      "usd-history",
+      "factor-history",
+      "simulator",
+      "usd-simulator",
+      "market-chart",
+      "workbench-drawings",
+      "workbench-studies"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "chart",
+      "horizons",
+      "backtest",
+      "gold-history",
+      "usd",
+      "usd-horizons",
+      "usd-backtest",
+      "usd-history",
+      "factor-history",
+      "simulator",
+      "usd-simulator",
+      "market-chart",
+      "workbench-drawings",
+      "workbench-studies"
+    ],
+    "front/src/components/AccessWorkspace.tsx": [
+      "chart",
+      "horizons",
+      "backtest",
+      "gold-history",
+      "usd",
+      "usd-horizons",
+      "usd-backtest",
+      "usd-history",
+      "factor-history",
+      "simulator",
+      "usd-simulator",
+      "market-chart",
+      "workbench-drawings",
+      "workbench-studies"
+    ],
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd",
+      "usd-horizons",
+      "usd-backtest",
+      "usd-history"
+    ],
+    "front/src/components/FactorHistory.tsx": [
+      "factor-history"
+    ],
+    "front/src/components/MarketCards.tsx": [
+      "market-chart"
+    ],
+    "front/src/components/Simulator.tsx": [
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/lib/indicators.mjs": [
+      "chart",
+      "horizons",
+      "backtest",
+      "gold-history",
+      "usd",
+      "usd-horizons",
+      "usd-backtest",
+      "usd-history",
+      "factor-history",
+      "simulator",
+      "usd-simulator",
+      "market-chart",
+      "workbench-drawings",
+      "workbench-studies"
+    ],
+    "backend/engine/access.cjs": [
+      "users",
+      "permissions"
     ]
   },
   "changes": [
     {
+      "target": "backtest",
+      "summary": "ابزارهای ترسیم و تنظیم نمایش به نمودار بک‌تست اضافه شد؛ محاسبات مبدأ ثابت تغییر نکرده‌اند."
+    },
+    {
       "target": "changes",
-      "summary": "چیدمان چت در زمان تایپ روی موبایل اصلاح شد؛ متن پیام و جای قبلی صفحه بعد از بستن کیبورد حفظ می‌شود."
+      "summary": "محیط نمودار با ابزارهای ترسیم، تنظیمات و چیدمان شخصی به‌روزرسانی شد."
+    },
+    {
+      "target": "chart",
+      "summary": "نوار ابزار فشرده، ۸۶ ابزار ترسیم، ۱۷ نوع نمایش، مقایسهٔ بازارها و چیدمان چند نمودار اضافه شد؛ پیش‌بینی و عوامل حفظ شدند."
+    },
+    {
+      "target": "commodities",
+      "summary": "ابزارهای مشترک نمودار در تاریخچهٔ کالاها در دسترس‌اند؛ اطلاعات ناموجود ساخته نمی‌شوند."
+    },
+    {
+      "target": "factor-history",
+      "summary": "نمودار تاریخی هر عامل ابزارهای تحلیل و چیدمان شخصی مستقل دریافت کرد."
+    },
+    {
+      "target": "factors",
+      "summary": "کنترل مستقل «در فرمول / روی چارت» در کنار ابزارهای جدید حفظ شده است."
+    },
+    {
+      "target": "gold-history",
+      "summary": "تنظیمات جدید نمودار و اندیکاتورها در تاریخچهٔ تغییر پیش‌بینی طلا در دسترس‌اند."
+    },
+    {
+      "target": "horizons",
+      "summary": "چارت افق‌های پیش‌بینی، ابزارهای ترسیم و تنظیمات نمایش دریافت کرد؛ حاشیهٔ خطا حفظ شده است."
+    },
+    {
+      "target": "market-chart",
+      "summary": "نمودار تاریخی بازارها ابزارهای مشترک و فضای ذخیرهٔ جداگانه در همان بازار دارد."
+    },
+    {
+      "target": "markets",
+      "summary": "چیدمان شخصی نمودارهای بازارها در فضای همان بازار ذخیره می‌شود."
     },
     {
       "target": "navigation",
-      "summary": "منوی پایین هنگام تایپ در چت موقتاً کنار می‌رود و پس از بستن کیبورد برمی‌گردد."
+      "summary": "نسخهٔ جدید نمودار در صفحه‌های طلا، دلار و تاریخچه‌ها در دسترس است."
     },
     {
-      "target": "chat",
-      "summary": "کادر پیام به لبهٔ بالای کیبورد متصل می‌شود، گفتگو در بخش قابل‌دید می‌ماند و دکمهٔ گزارش با بلندشدن متن روی کادر پیام نمی‌افتد."
+      "target": "permissions",
+      "summary": "مدیر می‌تواند مجوز «ترسیم و ذخیرهٔ چیدمان شخصی» را برای هر بازار جداگانه تعیین کند."
+    },
+    {
+      "target": "simulator",
+      "summary": "ابزارهای تحلیل و ترسیم روی نمودار شبیه‌ساز طلا اضافه شد؛ محاسبات معامله تغییر نکرده‌اند."
+    },
+    {
+      "target": "usd",
+      "summary": "چارت دلار محیط تحلیل، ترسیم، مقایسه و ذخیرهٔ چیدمان شخصی دریافت کرد."
+    },
+    {
+      "target": "usd-backtest",
+      "summary": "نمودار بک‌تست دلار تنظیمات نمایش و ابزارهای ترسیم دریافت کرد."
+    },
+    {
+      "target": "usd-history",
+      "summary": "تاریخچهٔ تغییر پیش‌بینی دلار از محیط نمودار جدید استفاده می‌کند."
+    },
+    {
+      "target": "usd-horizons",
+      "summary": "نمودارهای افق‌های دلار از ابزارهای مشترک جدید استفاده می‌کنند."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "چیدمان نمودار دلار شبیه‌ساز با دسترسی و فضای ذخیرهٔ مستقل بازار دلار نگه‌داری می‌شود."
+    },
+    {
+      "target": "users",
+      "summary": "مجوز مستقل ترسیم و ذخیرهٔ چیدمان برای هر بازار اضافه شد؛ نقش‌های قبلی خودکار ارتقا نمی‌یابند."
+    },
+    {
+      "target": "workbench-drawings",
+      "summary": "خط، کانال، فیبوناچی، گن، الگو، اندازه‌گیری، شکل، متن و تصویر همراه با تنظیمات و درخت اشیا اضافه شدند؛ ذخیره‌ها مختص هر حساب‌اند."
+    },
+    {
+      "target": "workbench-studies",
+      "summary": "جست‌وجوی اندیکاتور، تنظیم قیمت مبنا و ظاهر، پنهان‌سازی و ذخیرهٔ قالب اندیکاتورها اضافه شد."
     }
   ]
 }

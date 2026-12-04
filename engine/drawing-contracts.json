@@ -1,0 +1,346 @@
+{
+  "horizontal-line": {
+    "minimum": 1,
+    "variable": false
+  },
+  "horizontal-ray": {
+    "minimum": 1,
+    "variable": false
+  },
+  "vertical-line": {
+    "minimum": 1,
+    "variable": false
+  },
+  "cross-line": {
+    "minimum": 1,
+    "variable": false
+  },
+  "arrow-marker": {
+    "minimum": 2,
+    "variable": false
+  },
+  "arrow-mark-up": {
+    "minimum": 1,
+    "variable": false
+  },
+  "arrow-mark-down": {
+    "minimum": 1,
+    "variable": false
+  },
+  "price-label": {
+    "minimum": 1,
+    "variable": false
+  },
+  "flag-mark": {
+    "minimum": 1,
+    "variable": false
+  },
+  "trend-line": {
+    "minimum": 2,
+    "variable": false
+  },
+  "ray": {
+    "minimum": 2,
+    "variable": false
+  },
+  "extended-line": {
+    "minimum": 2,
+    "variable": false
+  },
+  "info-line": {
+    "minimum": 2,
+    "variable": false
+  },
+  "trend-angle": {
+    "minimum": 2,
+    "variable": false
+  },
+  "long-position": {
+    "minimum": 2,
+    "variable": false
+  },
+  "short-position": {
+    "minimum": 2,
+    "variable": false
+  },
+  "gann-fan": {
+    "minimum": 2,
+    "variable": false
+  },
+  "gann-box": {
+    "minimum": 2,
+    "variable": false
+  },
+  "fib-time-zone": {
+    "minimum": 2,
+    "variable": false
+  },
+  "fib-circles": {
+    "minimum": 2,
+    "variable": false
+  },
+  "fib-speed-resistance-fan": {
+    "minimum": 2,
+    "variable": false
+  },
+  "fib-speed-resistance-arcs": {
+    "minimum": 2,
+    "variable": false
+  },
+  "fib-spiral": {
+    "minimum": 2,
+    "variable": false
+  },
+  "trend-based-fib-time": {
+    "minimum": 3,
+    "variable": false
+  },
+  "gann-square-fixed": {
+    "minimum": 2,
+    "variable": false
+  },
+  "gann-square": {
+    "minimum": 2,
+    "variable": false
+  },
+  "sector": {
+    "minimum": 3,
+    "variable": false
+  },
+  "fib-wedge": {
+    "minimum": 3,
+    "variable": false
+  },
+  "pitchfan": {
+    "minimum": 3,
+    "variable": false
+  },
+  "cyclic-lines": {
+    "minimum": 2,
+    "variable": false
+  },
+  "sine-line": {
+    "minimum": 2,
+    "variable": false
+  },
+  "time-cycles": {
+    "minimum": 2,
+    "variable": false
+  },
+  "fib-retracement": {
+    "minimum": 2,
+    "variable": false
+  },
+  "arrow": {
+    "minimum": 2,
+    "variable": false
+  },
+  "rectangle": {
+    "minimum": 2,
+    "variable": false
+  },
+  "circle": {
+    "minimum": 2,
+    "variable": false
+  },
+  "ellipse": {
+    "minimum": 3,
+    "variable": false
+  },
+  "price-range": {
+    "minimum": 2,
+    "variable": false
+  },
+  "date-range": {
+    "minimum": 2,
+    "variable": false
+  },
+  "date-and-price-range": {
+    "minimum": 2,
+    "variable": false
+  },
+  "position-forecast": {
+    "minimum": 2,
+    "variable": false
+  },
+  "bar-pattern": {
+    "minimum": 2,
+    "variable": false
+  },
+  "ghost-feed": {
+    "minimum": 2,
+    "variable": true
+  },
+  "triangle": {
+    "minimum": 3,
+    "variable": false
+  },
+  "parallel-channel": {
+    "minimum": 3,
+    "variable": false
+  },
+  "pitchfork": {
+    "minimum": 3,
+    "variable": false
+  },
+  "trend-based-fib-extension": {
+    "minimum": 3,
+    "variable": false
+  },
+  "disjoint-channel": {
+    "minimum": 3,
+    "variable": false
+  },
+  "flat-top-bottom": {
+    "minimum": 3,
+    "variable": false
+  },
+  "schiff-pitchfork": {
+    "minimum": 3,
+    "variable": false
+  },
+  "modified-schiff-pitchfork": {
+    "minimum": 3,
+    "variable": false
+  },
+  "inside-pitchfork": {
+    "minimum": 3,
+    "variable": false
+  },
+  "fib-channel": {
+    "minimum": 3,
+    "variable": false
+  },
+  "rotated-rectangle": {
+    "minimum": 3,
+    "variable": false
+  },
+  "curve": {
+    "minimum": 3,
+    "variable": false
+  },
+  "arc": {
+    "minimum": 3,
+    "variable": false
+  },
+  "double-curve": {
+    "minimum": 4,
+    "variable": false
+  },
+  "abcd-pattern": {
+    "minimum": 4,
+    "variable": false
+  },
+  "xabcd-pattern": {
+    "minimum": 5,
+    "variable": false
+  },
+  "cypher-pattern": {
+    "minimum": 5,
+    "variable": false
+  },
+  "head-and-shoulders": {
+    "minimum": 7,
+    "variable": false
+  },
+  "triangle-pattern": {
+    "minimum": 4,
+    "variable": false
+  },
+  "three-drives-pattern": {
+    "minimum": 7,
+    "variable": false
+  },
+  "elliott-impulse": {
+    "minimum": 6,
+    "variable": false
+  },
+  "elliott-correction": {
+    "minimum": 4,
+    "variable": false
+  },
+  "elliott-triangle": {
+    "minimum": 6,
+    "variable": false
+  },
+  "elliott-double-combo": {
+    "minimum": 4,
+    "variable": false
+  },
+  "elliott-triple-combo": {
+    "minimum": 6,
+    "variable": false
+  },
+  "polyline": {
+    "minimum": 2,
+    "variable": true
+  },
+  "path": {
+    "minimum": 2,
+    "variable": true
+  },
+  "brush": {
+    "minimum": 2,
+    "variable": true
+  },
+  "highlighter": {
+    "minimum": 2,
+    "variable": true
+  },
+  "text": {
+    "minimum": 1,
+    "variable": false
+  },
+  "note": {
+    "minimum": 2,
+    "variable": false
+  },
+  "pin": {
+    "minimum": 1,
+    "variable": false
+  },
+  "comment": {
+    "minimum": 1,
+    "variable": false
+  },
+  "price-note": {
+    "minimum": 2,
+    "variable": false
+  },
+  "signpost": {
+    "minimum": 1,
+    "variable": false
+  },
+  "callout": {
+    "minimum": 2,
+    "variable": false
+  },
+  "font-icon": {
+    "minimum": 1,
+    "variable": false
+  },
+  "table": {
+    "minimum": 1,
+    "variable": false
+  },
+  "image": {
+    "minimum": 1,
+    "variable": false
+  },
+  "regression-trend": {
+    "minimum": 2,
+    "variable": false
+  },
+  "anchored-vwap": {
+    "minimum": 1,
+    "variable": false
+  },
+  "fixed-range-volume-profile": {
+    "minimum": 2,
+    "variable": false
+  },
+  "anchored-volume-profile": {
+    "minimum": 1,
+    "variable": false
+  }
+}

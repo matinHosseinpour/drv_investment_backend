@@ -123,6 +123,7 @@ def deploy(command, config, execute=run, pause=time.sleep):
         if old and not re.fullmatch(r'(sha256:)?[a-f0-9]{12,64}', old):
             raise DeploymentError('INVALID_EXISTING_IMAGE')
         old_images[service] = old
+    execute(['python3', 'deploy/chart_workspace_nginx.py', '--apply'], cwd=backend, env=env)
     report('starting_release')
     try:
         execute(compose + ['up', '-d', '--wait', '--wait-timeout', '240', 'backend', 'front'], cwd=backend, env=env, timeout=300, capture=False)

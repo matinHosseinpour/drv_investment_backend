@@ -34,6 +34,7 @@ export async function deploy({bundleFile,url='https://gold.darvishipioneers.com'
  await execute('python3',['tools/verify-pole-mirrors.py','--env-file','deploy/iran.env','--write-platform-env'],{env});
  await execute('docker',[...compose,'config','--quiet'],{env});
  await execute('docker',[...compose,'build','--pull','backend','front'],{env});
+ await execute('python3',['deploy/chart_workspace_nginx.py','--apply'],{env});
  await execute('docker',[...compose,'up','-d','--wait','--wait-timeout','240','backend','front'],{env});
  await execute('python3',['tools/verify-live-deployment.py','--url',u.origin],{env});
  // Publication happens only after HTTPS, health, image revisions and private APIs pass.

@@ -1,6 +1,6 @@
 // Isolated preview only: temporary DB, random credentials in memory, no production data.
 import {spawn} from 'node:child_process';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -20,6 +20,10 @@ export async function preview({backend,front,build=true}){
   await run('npm',['run','build'],backend);if(build)await run(process.execPath,[next,'build'],front);
   start(process.execPath,['dist/main.js'],backend);await wait(api+'/api/health');
   const r=await fetch(api+'/api/auth/setup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'نمایش آزمایشی انتشار',username:'release_preview',password,bootstrapToken:token})});if(!r.ok)throw Error('PREVIEW_AUTH_FAILED');
+  // Reuse the repository's published historical USD archive in the isolated market chart.
+  // Convert documented IRR prices to the market cache's IRT unit; do not create a live quote.
+  const archived=JSON.parse(await readFile(path.join(backend,'seed/usd-models.json'),'utf8')),db=createRequire(path.join(backend,'package.json'))('./tools/store.cjs').openStore(directory);
+  try{const rows=archived.usd.map(row=>({...row,close:row.close/10,...(row.ohlcValid?{open:row.open/10,high:row.high/10,low:row.low/10}:{})}));db.prepare('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)').run('market:usd:history',JSON.stringify({rows,retrievedAt:archived.retrievedAt,truncated:false,method:'Published repository TGJU archive; IRR prices divided by 10 for IRT display. No live quote is fabricated.'}));}finally{db.close();}
   const cookie=r.headers.get('set-cookie')?.split(';')[0];if(!cookie)throw Error('PREVIEW_AUTH_FAILED');
   start(process.execPath,[next,'start','--hostname','127.0.0.1','--port','3315'],front);await wait(origin+'/login');
   return {origin,directory,cookie,stop};

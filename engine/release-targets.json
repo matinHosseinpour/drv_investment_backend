@@ -310,5 +310,45 @@
     ],
     "selector": ".simulator[data-simulator-ready=true]",
     "action": "simulator-advice-usd"
+  },
+  {
+    "id": "workbench-drawings",
+    "name": "ابزارهای ترسیم و درخت اشیا",
+    "href": "/?view=forecast&section=chart",
+    "permissions": [
+      "gold.chart.read",
+      "gold.drawings.write"
+    ],
+    "selector": ".plot-panel",
+    "action": "workbench-drawings"
+  },
+  {
+    "id": "workbench-studies",
+    "name": "اندیکاتورها و قالب‌ها",
+    "href": "/?view=forecast&section=chart",
+    "permissions": [
+      "gold.chart.read"
+    ],
+    "selector": ".plot-panel",
+    "action": "workbench-studies"
+  },
+  {
+    "id": "market-chart",
+    "name": "نمودار تاریخی بازارها",
+    "href": "/?view=forecast&section=markets",
+    "permissions": [
+      "usd.chart.read"
+    ],
+    "selector": ".market-modal",
+    "action": "market-chart"
+  },
+  {
+    "id": "factor-history",
+    "name": "نمودار تاریخی عامل",
+    "href": "/factors/Y2",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".factor-history-page"
   }
 ]

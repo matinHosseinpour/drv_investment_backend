@@ -1,6 +1,7 @@
 const {targets}=require('./releases.cjs');
 const all=targets.map(t=>t.id);
 const rules=[
+ [/IndicatorSettings|ChartScope|ChartWorkbench|WorkbenchDialog|DrawingProperties|useChartDrawings|useChartLayout|ChartCompare|PriceStyle|price-styles|drawing-tools|drawing-contracts|drawing-kinds|chart-workspaces|chart-workbench/,['chart','horizons','backtest','gold-history','usd','usd-horizons','usd-backtest','usd-history','factors','markets','commodities','simulator']],
  [/TodayLine|chart-clock/,['chart','horizons','gold-history','usd-history']],
  [/PredictionHistory/,['gold-history','usd-history']],
  [/forecast-history/,['gold-history']],
@@ -28,7 +29,7 @@ const rules=[
  [/src\/app\/page\./,['chart','navigation']],
  [/src\/(main|db|config)\.|tools\/store\.cjs/,['changes']],
 ];
-const nonVisual=/^(AGENTS\.md|README\.md|docs\/|deploy\/|releases\/|tools\/|test\/|\.github\/|seed\/|collector\/|Dockerfile|compose\.yml|package(-lock)?\.json|requirements\.txt|tsconfig|next\.config|\.gitignore|\.dockerignore)/;
+const nonVisual=/^(AGENTS\.md|README\.md|DESIGN\.md|docs\/|deploy\/|releases\/|tools\/|test\/|\.github\/|seed\/|collector\/|Dockerfile|compose\.yml|package(-lock)?\.json|requirements\.txt|tsconfig|next\.config|\.gitignore|\.dockerignore)/;
 function coverage(files,overrides={}){
  const result=new Set(),mapped=[];
  for(const {repo,path} of files){

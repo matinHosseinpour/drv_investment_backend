@@ -48,6 +48,13 @@ if(target.action==='simulator-usd'){const r=await fetch(session.origin+'/api/sim
    if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
    if(target.action==='usd-factors'&&!(await page.locator('.chart-popover.factor-dropdown').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
    if(['gold-history','usd-history'].includes(target.action))await page.locator('.prediction-history-modal[open]').waitFor({state:'visible',timeout:120000});
+   if(target.action==='market-chart')await page.getByRole('button',{name:'نمودار تاریخچهٔ دلار',exact:true}).click();
+   if(target.action==='workbench-studies')await page.locator('.plot-panel').getByRole('button',{name:'اندیکاتورها',exact:true}).click();
+   if(target.action==='workbench-drawings'){
+    const chart=page.locator('.plot-panel .chart-canvas');await page.waitForFunction(()=>!!document.querySelector('.plot-panel .chart-canvas')?.financialChart?.drawings?.getManager());
+    await chart.evaluate(el=>{const h=el.financialChart,rows=h.getState().series.find(s=>s.semanticRole==='target').data.filter(r=>Number.isFinite(r.value)),a=rows[Math.floor(rows.length*.6)],b=rows[Math.floor(rows.length*.8)],m=h.drawings.getManager();const id=m.add({kind:'trend-line',name:'خط روند شخصی',points:[{time:a.time,price:a.value},{time:b.time,price:b.value}],style:{color:'#7c3aed',width:2,lineStyle:'solid'}});m.select([id]);});
+    await page.locator('.plot-panel').getByRole('button',{name:'درخت اشیای نمودار',exact:true}).click();
+   }
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
    if(captureExport&&target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست ۵ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
