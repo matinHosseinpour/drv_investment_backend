@@ -1,144 +1,150 @@
 {
-  "version": "2026.12.04.4",
-  "title": "صفحهٔ شخصی نمودارها و چیدمان بخش‌ها",
+  "version": "2026.12.04.5",
+  "title": "هالهٔ پیش‌بینی با میانگین خطا و فاصلهٔ دستی",
   "base": {
-    "front": "d864dbad253c660071c12c8339bc619e4048342d",
-    "backend": "dcf4f734296c6b0e10c737840f37a12501ee7b3c"
+    "front": "cab7d16675356476c6ee279fddb05a7ce2c315b1",
+    "backend": "af5d55774015940627c97b3ede3c9d83b0d1d3f8"
   },
   "coverageOverrides": {
-    "front/src/app/charts/[id]/page.tsx": [
-      "personal-charts",
-      "navigation"
+    "front/AGENTS.md": [
+      "changes"
     ],
-    "front/src/app/layout.tsx": [
-      "personal-charts",
-      "navigation"
-    ],
-    "front/src/app/page.tsx": [
-      "personal-charts",
-      "navigation"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "navigation"
+    "front/src/app/personal-charts.css": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
     ],
     "front/src/components/Chart.tsx": [
       "chart",
       "usd",
+      "gold-halo",
+      "usd-halo",
       "simulator",
       "usd-simulator"
     ],
-    "front/src/components/Dashboard.tsx": [
-      "navigation"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
+    "front/src/lib/chart-workbench.mjs": [
       "chart",
       "usd",
-      "gold-history",
-      "usd-history",
-      "navigation"
-    ],
-    "front/src/components/SimulatorForecastCharts.tsx": [
-      "simulator",
-      "usd-simulator",
-      "chart",
-      "usd"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "navigation"
-    ],
-    "front/src/lib/simulator-prices.mjs": [
-      "simulator",
-      "usd-simulator",
-      "chart",
-      "usd"
-    ],
-    "front/test/simulator-prices.test.mjs": [
-      "simulator",
-      "usd-simulator",
-      "chart",
-      "usd"
-    ],
-    "front/src/app/personal-charts.css": [
-      "personal-charts",
-      "navigation"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "chart",
-      "usd",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history"
-    ],
-    "front/src/components/ModelSettings.tsx": [
-      "chart",
-      "usd",
+      "gold-halo",
+      "usd-halo",
       "simulator",
       "usd-simulator"
     ],
-    "front/src/components/PersonalAssetChart.tsx": [
+    "front/src/lib/main-forecast-band.mjs": [
       "chart",
       "usd",
+      "gold-halo",
+      "usd-halo",
       "simulator",
       "usd-simulator"
     ],
-    "front/src/components/PersonalCharts.tsx": [
-      "personal-charts",
-      "chart-picker",
-      "chart-sections",
-      "board-metals"
+    "front/test/main-forecast-band.test.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
     ],
-    "front/src/components/Workspace.tsx": [
-      "personal-charts",
-      "navigation"
+    "front/src/components/ForecastBandSettings.tsx": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/lib/forecast-band.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
+    ],
+    "backend/engine/access-report.cjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
+    ],
+    "backend/engine/forecast-intervals.cjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
     ],
     "backend/engine/release-targets.json": [
       "changes"
     ],
-    "backend/src/main.ts": [
-      "personal-charts",
-      "navigation"
+    "backend/engine/usd-models.cjs": [
+      "usd",
+      "usd-halo",
+      "usd-simulator",
+      "usd-backtest"
     ],
-    "backend/test/single-chart-browser.mjs": [
+    "backend/src/models.ts": [
       "chart",
       "usd",
-      "gold-history",
-      "usd-history",
+      "gold-halo",
+      "usd-halo",
       "simulator",
       "usd-simulator"
+    ],
+    "backend/src/usd-models.ts": [
+      "usd",
+      "usd-halo",
+      "usd-simulator",
+      "usd-backtest"
+    ],
+    "backend/test/forecast-intervals.test.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
+    ],
+    "backend/test/usd-models.test.mjs": [
+      "usd",
+      "usd-halo",
+      "usd-simulator",
+      "usd-backtest"
     ],
     "backend/tools/capture-release.mjs": [
       "changes"
     ],
-    "backend/docs/personal-chart-board.md": [
-      "personal-charts",
-      "chart-picker",
-      "chart-sections",
-      "board-metals"
+    "backend/docs/forecast-halo.md": [
+      "changes"
     ],
-    "backend/engine/chart-boards.cjs": [
-      "personal-charts",
-      "chart-picker",
-      "chart-sections",
-      "board-metals"
+    "backend/engine/forecast-error-summary.cjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
     ],
-    "backend/src/chart-boards.ts": [
-      "personal-charts",
-      "chart-picker",
-      "chart-sections",
-      "board-metals"
+    "backend/test/forecast-error-summary.test.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "simulator",
+      "usd-simulator"
     ],
-    "backend/test/chart-boards.test.mjs": [
-      "personal-charts",
-      "chart-picker",
-      "chart-sections",
-      "board-metals"
-    ],
-    "backend/test/personal-board-browser.mjs": [
-      "personal-charts",
-      "chart-picker",
-      "chart-sections",
-      "board-metals"
+    "backend/test/forecast-halo-browser.mjs": [
+      "gold-halo",
+      "usd-halo",
+      "chart",
+      "usd"
     ],
     "front/releases/mobile/permissions-mobile.png": [
       "changes"
@@ -159,6 +165,12 @@
       "changes"
     ],
     "front/releases/mobile/workbench-drawings-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/chart-picker-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/chart-sections-mobile.png": [
       "changes"
     ],
     "front/releases/mobile/usd-history-mobile.png": [
@@ -192,6 +204,9 @@
       "changes"
     ],
     "front/releases/mobile/navigation-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/board-metals-mobile.png": [
       "changes"
     ],
     "front/releases/mobile/chart-mobile.png": [
@@ -242,6 +257,9 @@
     "front/releases/mobile/usd-factors-mobile.png": [
       "changes"
     ],
+    "front/releases/mobile/personal-charts-mobile.png": [
+      "changes"
+    ],
     "front/releases/mobile/models-mobile.png": [
       "changes"
     ],
@@ -260,61 +278,52 @@
     "front/releases/mobile/usd-simulator-mobile.png": [
       "changes"
     ],
-    "backend/test/releases-browser.mjs": [
-      "changes",
-      "chart",
-      "gold-history",
-      "usd-history"
+    "backend/releases/next.json": [
+      "changes"
+    ],
+    "front/releases/mobile/gold-halo-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-halo-mobile.png": [
+      "changes"
+    ],
+    "front/src/components/ReleaseFocus.tsx": [
+      "gold-halo",
+      "usd-halo"
     ]
   },
   "changes": [
     {
-      "target": "personal-charts",
-      "summary": "تب نمودار با صفحهٔ خالیِ شخصی شروع می‌شود؛ داشبورد و تب‌های اجباری بازارها حذف شده‌اند و چیدمان هر کاربر جداگانه ذخیره می‌شود."
-    },
-    {
-      "target": "chart-picker",
-      "summary": "با دکمهٔ پلاس، بازار دلخواه را فقط از میان دسترسی‌های همان حساب انتخاب کنید؛ قیمت و پیش‌بینی سطح دسترسی جدا دارند."
-    },
-    {
-      "target": "chart-sections",
-      "summary": "هر بخش یک ستون تمام‌عرض یا دو ستون در دسکتاپ دارد؛ در موبایل همیشه تک‌ستونه است. ترتیب بخش‌ها، جابه‌جایی دو نمودار و حذف یا تغییر بازار در دسترس است."
-    },
-    {
-      "target": "board-metals",
-      "summary": "مس، آهن و میلگرد و سایر بازارهای مجاز را می‌توان کنار طلا و دلار افزود؛ بازارهای بدون مدل فقط تاریخچهٔ موجود را نشان می‌دهند و نبود داده صریح اعلام می‌شود."
-    },
-    {
       "target": "chart",
-      "summary": "نمودار اونس طلا با پیش‌بینی، حاشیهٔ خطا و ابزارهای قبلی داخل بخش انتخابی قرار می‌گیرد؛ تنظیمات و ترسیم‌های نمودارهای تکراری مستقل هستند."
+      "summary": "هالهٔ پیش‌فرض طلا برابر میانگین قدرمطلق خطای تمام پیش‌بینی‌های تاریخیِ قابل ارزیابی همان فرمول است؛ این فاصلهٔ دلاری در بالا و پایین خط قرمز اعمال می‌شود و به زوم یا بازهٔ نمایشی وابسته نیست."
     },
     {
       "target": "usd",
-      "summary": "نمودار دلار به ریال، در همان صفحهٔ شخصی کنار سایر بازارها قرار می‌گیرد؛ پیش‌بینی و عوامل تنها با مجوز متناظر دریافت می‌شوند."
+      "summary": "هالهٔ دلار بر پایهٔ میانگین خطای تاریخی همان مدل، با فاصلهٔ برابر بالا و پایین و واحد ریال محاسبه می‌شود؛ قیمت‌ها و پیش‌بینی مرکزی تغییر نکرده‌اند."
     },
     {
-      "target": "gold-history",
-      "summary": "تاریخچهٔ تغییر پیش‌بینی طلا از نوار ابزار همان نمودار شخصی باز می‌شود؛ مسیرهای قدیمی به نمودار موجود در صفحه هدایت می‌شوند."
+      "target": "gold-halo",
+      "summary": "از دکمهٔ هالهٔ پیش‌بینی، میانگین و تعداد نمونه‌ها را ببینید یا فاصلهٔ بالا و پایین را جداگانه وارد کنید؛ بازگشت به حالت میانگین، مقدار خودکار را دوباره فعال می‌کند."
     },
     {
-      "target": "usd-history",
-      "summary": "دکمهٔ تاریخچهٔ پیش‌بینی دلار در نمودار همان بخش باقی است و با نمودارهای طلا تداخل ندارد."
+      "target": "usd-halo",
+      "summary": "تنظیم هالهٔ دلار با دو فاصلهٔ ریالی مستقل در دسترس است؛ ورود عدد فارسی و ذخیرهٔ تنظیم نمایش هر نمودار پشتیبانی می‌شود."
     },
     {
       "target": "simulator",
-      "summary": "شبیه‌ساز طلا از همان نمایشگر مشترک قیمت و پیش‌بینی استفاده می‌کند؛ سفارش‌ها، دفتر معاملات و واحد دلار حفظ شده‌اند."
+      "summary": "نمودار اصلی شبیه‌ساز طلا از همان هالهٔ میانگین و تنظیم دستی استفاده می‌کند؛ تغییر هاله فقط نمایش را عوض می‌کند و دستورهای معامله یا محاسبهٔ سود را تغییر نمی‌دهد."
     },
     {
       "target": "usd-simulator",
-      "summary": "شبیه‌ساز دلار نمایشگر مشترک را دارد و حساب، سفارش‌ها و محاسبات سودِ ریالی مستقل باقی می‌مانند."
+      "summary": "نمودار اصلی شبیه‌ساز دلار هاله و فاصله‌های دستی را به ریال نشان می‌دهد؛ حساب ریالی و مقادیر صادرشدهٔ مدل مستقل از تنظیم نمایشی باقی می‌مانند."
     },
     {
-      "target": "navigation",
-      "summary": "دکمهٔ نمودار در منوها همیشه به صفحهٔ شخصی برمی‌گردد؛ دسترسی به بخش‌های بیشتر و سایر صفحه‌ها حفظ شده است."
+      "target": "usd-backtest",
+      "summary": "هالهٔ میانگین در بک‌تست دلار فقط خطاهایی را به‌کار می‌برد که تا مبدأ آزمون محقق شده‌اند؛ داده‌های بعد از مبدأ وارد این میانگین نمی‌شوند."
     },
     {
       "target": "changes",
-      "summary": "آزمون جداسازی کاربران، ذخیرهٔ چیدمان، دسترسی‌ها و مرورگرهای موبایل به همراه تصاویر موبایل این ساختار ثبت شده‌اند."
+      "summary": "آزمون محاسبهٔ میانگین مطلق، استقلال از بازهٔ نمودار، واحدها، فاصله‌های نامتقارن، ذخیرهٔ تنظیمات و مرورگر موبایل همراه تصاویر این تغییر ثبت شد."
     }
   ]
 }

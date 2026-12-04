@@ -453,5 +453,25 @@
       "rebar.chart.read"
     ],
     "selector": ".personal-section"
+  },
+  {
+    "id": "gold-halo",
+    "name": "هالهٔ خطای پیش‌بینی طلا",
+    "href": "/?view=forecast&section=gold-halo",
+    "permissions": [
+      "gold.forecast.read"
+    ],
+    "selector": ".chart-popover.halo-settings",
+    "action": "forecast-halo"
+  },
+  {
+    "id": "usd-halo",
+    "name": "هالهٔ خطای پیش‌بینی دلار",
+    "href": "/charts/usd?section=usd-halo",
+    "permissions": [
+      "usd.forecast.read"
+    ],
+    "selector": ".chart-popover.halo-settings",
+    "action": "forecast-halo"
   }
 ]

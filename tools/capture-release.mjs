@@ -34,7 +34,7 @@ export async function capture({planFile,out,working=false,build=true}){
   for(const change of plan.changes){
    const target=engine.target(change.target),page=await context.newPage();
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
-   const boardResources={chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
+   const boardResources={'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(Object.hasOwn(boardResources,target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
     let board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());
@@ -55,6 +55,7 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();
    if(['permissions','paper-permissions'].includes(target.action)&&!(await page.locator('[data-permission="changes.read"]').count()))await page.getByRole('button',{name:'نقش جدید',exact:true}).click();
    if(target.action==='factors'&&!(await page.locator('[role=dialog]:visible,dialog[open]').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
+   if(target.action==='forecast-halo'){if(!await page.locator('.chart-popover.halo-settings').count())await page.getByRole('button',{name:'هالهٔ پیش‌بینی',exact:true}).click();const menu=page.getByRole('dialog',{name:'هالهٔ پیش‌بینی',exact:true});await menu.getByLabel('روش هاله',{exact:true}).selectOption('manual');await menu.getByLabel('فاصلهٔ پایین هاله',{exact:true}).fill(target.id==='usd-halo'?'30000':'30');await menu.getByLabel('فاصلهٔ بالای هاله',{exact:true}).fill(target.id==='usd-halo'?'70000':'70');}
    if(target.action==='usd-backtest')await page.getByRole('button',{name:'اجرای بک‌تست',exact:true}).click();
    if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
    if(target.action==='usd-factors'&&!(await page.locator('.chart-popover.factor-dropdown').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
