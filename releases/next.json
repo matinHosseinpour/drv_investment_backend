@@ -1,69 +1,68 @@
 {
-  "version": "2026.12.04.3",
-  "title": "نمای تک‌نموداری طلا و دلار",
+  "version": "2026.12.04.4",
+  "title": "صفحهٔ شخصی نمودارها و چیدمان بخش‌ها",
   "base": {
-    "front": "0c3b848b17ebe097230a4e417dddaf86ff40190d",
-    "backend": "e95894dc6fafa589008d37a99427cd62fdc61c94"
+    "front": "d864dbad253c660071c12c8339bc619e4048342d",
+    "backend": "dcf4f734296c6b0e10c737840f37a12501ee7b3c"
   },
   "coverageOverrides": {
-    "front/src/components/Dashboard.tsx": [
-      "chart",
-      "gold-history"
+    "front/src/app/charts/[id]/page.tsx": [
+      "personal-charts",
+      "navigation"
+    ],
+    "front/src/app/layout.tsx": [
+      "personal-charts",
+      "navigation"
+    ],
+    "front/src/app/page.tsx": [
+      "personal-charts",
+      "navigation"
     ],
     "front/src/components/AccessWorkspace.tsx": [
+      "navigation"
+    ],
+    "front/src/components/Chart.tsx": [
       "chart",
-      "gold-history"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
       "usd",
-      "usd-history"
-    ],
-    "front/src/components/SimulatorForecastCharts.tsx": [
       "simulator",
       "usd-simulator"
     ],
-    "front/src/components/HorizonForecasts.tsx": [
-      "chart",
-      "usd",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history"
+    "front/src/components/Dashboard.tsx": [
+      "navigation"
     ],
     "front/src/components/ReleaseFocus.tsx": [
       "chart",
       "usd",
       "gold-history",
-      "usd-history"
+      "usd-history",
+      "navigation"
     ],
-    "backend/engine/release-targets.json": [
-      "changes"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "backend/test/e2e.mjs": [
+    "front/src/components/SimulatorForecastCharts.tsx": [
+      "simulator",
+      "usd-simulator",
       "chart",
       "usd"
     ],
-    "backend/test/usd-e2e.mjs": [
-      "usd"
+    "front/src/components/UsdWorkspace.tsx": [
+      "navigation"
     ],
-    "backend/test/prediction-history-e2e.mjs": [
-      "gold-history"
-    ],
-    "backend/test/history-clock-browser.mjs": [
-      "gold-history"
-    ],
-    "backend/test/chart-export-browser.mjs": [
-      "gold-history",
-      "usd"
-    ],
-    "backend/test/paper-orders-browser.mjs": [
+    "front/src/lib/simulator-prices.mjs": [
       "simulator",
-      "usd-simulator"
+      "usd-simulator",
+      "chart",
+      "usd"
     ],
-    "backend/test/single-chart-browser.mjs": [
+    "front/test/simulator-prices.test.mjs": [
+      "simulator",
+      "usd-simulator",
+      "chart",
+      "usd"
+    ],
+    "front/src/app/personal-charts.css": [
+      "personal-charts",
+      "navigation"
+    ],
+    "front/src/components/ModelChart.tsx": [
       "chart",
       "usd",
       "simulator",
@@ -71,9 +70,75 @@
       "gold-history",
       "usd-history"
     ],
-    "backend/docs/chart-orders.md": [
+    "front/src/components/ModelSettings.tsx": [
+      "chart",
+      "usd",
       "simulator",
       "usd-simulator"
+    ],
+    "front/src/components/PersonalAssetChart.tsx": [
+      "chart",
+      "usd",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/PersonalCharts.tsx": [
+      "personal-charts",
+      "chart-picker",
+      "chart-sections",
+      "board-metals"
+    ],
+    "front/src/components/Workspace.tsx": [
+      "personal-charts",
+      "navigation"
+    ],
+    "backend/engine/release-targets.json": [
+      "changes"
+    ],
+    "backend/src/main.ts": [
+      "personal-charts",
+      "navigation"
+    ],
+    "backend/test/single-chart-browser.mjs": [
+      "chart",
+      "usd",
+      "gold-history",
+      "usd-history",
+      "simulator",
+      "usd-simulator"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "changes"
+    ],
+    "backend/docs/personal-chart-board.md": [
+      "personal-charts",
+      "chart-picker",
+      "chart-sections",
+      "board-metals"
+    ],
+    "backend/engine/chart-boards.cjs": [
+      "personal-charts",
+      "chart-picker",
+      "chart-sections",
+      "board-metals"
+    ],
+    "backend/src/chart-boards.ts": [
+      "personal-charts",
+      "chart-picker",
+      "chart-sections",
+      "board-metals"
+    ],
+    "backend/test/chart-boards.test.mjs": [
+      "personal-charts",
+      "chart-picker",
+      "chart-sections",
+      "board-metals"
+    ],
+    "backend/test/personal-board-browser.mjs": [
+      "personal-charts",
+      "chart-picker",
+      "chart-sections",
+      "board-metals"
     ],
     "front/releases/mobile/permissions-mobile.png": [
       "changes"
@@ -195,39 +260,61 @@
     "front/releases/mobile/usd-simulator-mobile.png": [
       "changes"
     ],
-    "backend/test/paper-orders-service.test.mjs": [
-      "simulator",
-      "usd-simulator"
+    "backend/test/releases-browser.mjs": [
+      "changes",
+      "chart",
+      "gold-history",
+      "usd-history"
     ]
   },
   "changes": [
     {
+      "target": "personal-charts",
+      "summary": "تب نمودار با صفحهٔ خالیِ شخصی شروع می‌شود؛ داشبورد و تب‌های اجباری بازارها حذف شده‌اند و چیدمان هر کاربر جداگانه ذخیره می‌شود."
+    },
+    {
+      "target": "chart-picker",
+      "summary": "با دکمهٔ پلاس، بازار دلخواه را فقط از میان دسترسی‌های همان حساب انتخاب کنید؛ قیمت و پیش‌بینی سطح دسترسی جدا دارند."
+    },
+    {
+      "target": "chart-sections",
+      "summary": "هر بخش یک ستون تمام‌عرض یا دو ستون در دسکتاپ دارد؛ در موبایل همیشه تک‌ستونه است. ترتیب بخش‌ها، جابه‌جایی دو نمودار و حذف یا تغییر بازار در دسترس است."
+    },
+    {
+      "target": "board-metals",
+      "summary": "مس، آهن و میلگرد و سایر بازارهای مجاز را می‌توان کنار طلا و دلار افزود؛ بازارهای بدون مدل فقط تاریخچهٔ موجود را نشان می‌دهند و نبود داده صریح اعلام می‌شود."
+    },
+    {
       "target": "chart",
-      "summary": "نمودارهای جداگانهٔ هفتگی و ماهانهٔ طلا حذف شدند؛ پیش‌بینی و حاشیهٔ خطا روی همان نمودار اصلی باقی مانده و تاریخچه از نوار ابزار آن باز می‌شود."
+      "summary": "نمودار اونس طلا با پیش‌بینی، حاشیهٔ خطا و ابزارهای قبلی داخل بخش انتخابی قرار می‌گیرد؛ تنظیمات و ترسیم‌های نمودارهای تکراری مستقل هستند."
     },
     {
       "target": "usd",
-      "summary": "کارت‌های افق‌های کوتاه و بلند دلار از زیر نمودار حذف شدند؛ تنها نمودار اصلی قیمت و پیش‌بینی دلار به ریال نمایش داده می‌شود."
-    },
-    {
-      "target": "simulator",
-      "summary": "شبیه‌ساز طلا فقط یک نمودار اصلی برای قیمت، پیش‌بینی و سفارش‌گذاری دارد؛ کارت‌های افق‌های جدا حذف شدند."
-    },
-    {
-      "target": "usd-simulator",
-      "summary": "شبیه‌ساز دلار فقط نمودار اصلی را نشان می‌دهد؛ سفارش‌ها و محاسبات سود ریالی حفظ شده‌اند."
+      "summary": "نمودار دلار به ریال، در همان صفحهٔ شخصی کنار سایر بازارها قرار می‌گیرد؛ پیش‌بینی و عوامل تنها با مجوز متناظر دریافت می‌شوند."
     },
     {
       "target": "gold-history",
-      "summary": "دکمهٔ تاریخچهٔ پیش‌بینی طلا به نوار ابزار نمودار اصلی منتقل شد و مسیرهای قبلی تاریخچه همچنان به آن هدایت می‌شوند."
+      "summary": "تاریخچهٔ تغییر پیش‌بینی طلا از نوار ابزار همان نمودار شخصی باز می‌شود؛ مسیرهای قدیمی به نمودار موجود در صفحه هدایت می‌شوند."
     },
     {
       "target": "usd-history",
-      "summary": "تاریخچهٔ پیش‌بینی دلار از نمودار اصلی در دسترس است؛ لینک‌های قدیمی افق‌های جدا به همان نمودار هدایت می‌شوند."
+      "summary": "دکمهٔ تاریخچهٔ پیش‌بینی دلار در نمودار همان بخش باقی است و با نمودارهای طلا تداخل ندارد."
+    },
+    {
+      "target": "simulator",
+      "summary": "شبیه‌ساز طلا از همان نمایشگر مشترک قیمت و پیش‌بینی استفاده می‌کند؛ سفارش‌ها، دفتر معاملات و واحد دلار حفظ شده‌اند."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "شبیه‌ساز دلار نمایشگر مشترک را دارد و حساب، سفارش‌ها و محاسبات سودِ ریالی مستقل باقی می‌مانند."
+    },
+    {
+      "target": "navigation",
+      "summary": "دکمهٔ نمودار در منوها همیشه به صفحهٔ شخصی برمی‌گردد؛ دسترسی به بخش‌های بیشتر و سایر صفحه‌ها حفظ شده است."
     },
     {
       "target": "changes",
-      "summary": "تصاویر موبایل و آزمون‌های مرورگر برای نمای تک‌نموداری طلا و دلار، کاربران محدود و شبیه‌ساز به‌روز شدند."
+      "summary": "آزمون جداسازی کاربران، ذخیرهٔ چیدمان، دسترسی‌ها و مرورگرهای موبایل به همراه تصاویر موبایل این ساختار ثبت شده‌اند."
     }
   ]
 }

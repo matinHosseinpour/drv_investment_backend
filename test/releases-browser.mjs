@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,randomUUID} from 'node:crypto';
 import {chromium,webkit} from 'playwright';
 import {preview} from '../tools/release-preview.mjs';
 const backend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),front=path.resolve(backend,'../front'),require=createRequire(import.meta.url),e=require('../engine/releases.cjs'),{openStore}=require('../tools/store.cjs');
@@ -14,6 +14,8 @@ async function ready(page){await page.locator('[data-screen-ready=true]').waitFo
 try{
  session=await preview({backend,front,build:false});
  const db=openStore(session.directory);try{const fixture=structuredClone(bundle);fixture.manifest.preview=false;fixture.manifest.title='تاریخچهٔ تصویری تغییرات نرم‌افزار';e.publish(db,fixture,{verified:true,...fixture.manifest.commits});}finally{db.close();}
+ // Deep links use the user's explicitly saved chart cards, never an auto-created dashboard.
+ let board=(await request('/chart-board')).body;for(const resource of ['gold','usd'])board=(await request('/chart-board',{method:'PUT',body:{requestId:randomUUID(),expectedRevision:board.revision,operation:{type:'addSection',columns:1,resource}}})).body;
  assert.equal((await request('/changes',{cookie:''})).status,401);assert.equal((await request('/changes/'+bundle.manifest.id+'/images/changes-mobile',{cookie:''})).status,401);
  const passwords=new Map();async function create(username,allow){const password=randomBytes(24).toString('base64url');passwords.set(username,password);assert.equal((await request('/admin/users',{method:'POST',body:{username,password,name:'کاربر آزمایشی',roleIds:[],allow}})).status,201);const r=await request('/auth/login',{method:'POST',cookie:'',body:{username,password}});assert.equal(r.status,201);return r.cookie;}
  const allowed=await create('changes_reader',['changes.read','gold.chart.read']),denied=await create('changes_denied',['gold.chart.read']);
@@ -27,7 +29,7 @@ try{
  for(const width of [390,320])for(const theme of ['light','dark']){await page.setViewportSize({width,height:844});await page.evaluate(t=>{localStorage.setItem('gpp-gold-theme',t);document.documentElement.dataset.theme=t;},theme);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(backend,`artifacts/changes-${width}-${theme}.png`),fullPage:true});}
  await page.locator('.release-shot').first().click();await page.getByRole('dialog',{name:'تصویر تغییر نرم‌افزار'}).waitFor();await page.getByRole('button',{name:'بستن تصویر',exact:true}).click();
  await page.setViewportSize({width:390,height:844});
- if(bundle.manifest.changes.some(c=>c.target==='chart')){await page.locator('.release-change a[href$="section=chart"]').click();await page.waitForURL('**section=chart');await ready(page);await page.locator('.plot-panel.release-focus').waitFor();assert.ok(await page.locator('.plot-panel').evaluate(n=>n.getBoundingClientRect().top<80));}
+ if(bundle.manifest.changes.some(c=>c.target==='chart')){await page.locator('.release-change a[href$="section=chart"]').click();await page.waitForURL('**section=chart');await ready(page);await page.locator('[data-board-chart][data-resource=gold].release-focus').waitFor();assert.ok(await page.locator('[data-board-chart][data-resource=gold]').evaluate(n=>n.getBoundingClientRect().top<80));}
  if(bundle.manifest.changes.some(c=>c.target==='permissions')){await page.goto(session.origin+'/changes');await ready(page);await page.locator('.release-change a[href$="section=permissions"]').click();await page.waitForURL('**section=permissions');await page.locator('[data-permission="changes.read"].release-focus').waitFor();assert.ok(await page.locator('[data-permission="changes.read"]').evaluate(n=>n.getBoundingClientRect().top<innerHeight));}
  if(bundle.manifest.changes.some(c=>c.target==='usd-simulator')){
   await page.goto(session.origin+'/changes');await ready(page);await page.locator('.release-change a[href="/?view=simulator&simAsset=usd"]').click();await page.waitForURL('**simAsset=usd');await page.locator('.simulator[data-simulator-ready=true]').waitFor();await page.getByRole('heading',{name:'شبیه‌ساز دلار',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'دلار · حساب ریالی',exact:true}).getAttribute('aria-pressed'),'true');

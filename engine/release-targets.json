@@ -25,7 +25,7 @@
       "gold.forecast.read",
       "gold.factors.read"
     ],
-    "selector": ".plot-panel"
+    "selector": "[data-board-chart][data-resource=gold]"
   },
   {
     "id": "horizons",
@@ -34,7 +34,7 @@
     "permissions": [
       "gold.forecast.read"
     ],
-    "selector": ".plot-panel"
+    "selector": "[data-board-chart][data-resource=gold]"
   },
   {
     "id": "factors",
@@ -43,7 +43,7 @@
     "permissions": [
       "gold.factors.read"
     ],
-    "selector": ".plot-panel",
+    "selector": "[data-board-chart][data-resource=gold]",
     "action": "factors"
   },
   {
@@ -69,20 +69,20 @@
   {
     "id": "markets",
     "name": "قیمت بازارها",
-    "href": "/?view=forecast&section=markets",
+    "href": "/?section=personal-charts",
     "permissions": [
       "usd.chart.read",
       "silver.chart.read",
       "eur.chart.read",
       "usdt.chart.read"
     ],
-    "selector": ".market-grid",
+    "selector": ".personal-board",
     "workspace": "full"
   },
   {
     "id": "commodities",
     "name": "فلزات بازار ایران",
-    "href": "/?view=forecast&section=commodities",
+    "href": "/?section=personal-charts",
     "permissions": [
       "gold18.chart.read",
       "mithqal.chart.read",
@@ -91,7 +91,7 @@
       "copper.chart.read",
       "zinc.chart.read"
     ],
-    "selector": ".commodity-board",
+    "selector": ".personal-board",
     "workspace": "full"
   },
   {
@@ -189,7 +189,7 @@
       "usd.forecast.read",
       "usd.factors.read"
     ],
-    "selector": ".usd-main-chart"
+    "selector": "[data-board-chart][data-resource=usd]"
   },
   {
     "id": "usd-horizons",
@@ -198,7 +198,7 @@
     "permissions": [
       "usd.forecast.read"
     ],
-    "selector": ".usd-main-chart"
+    "selector": "[data-board-chart][data-resource=usd]"
   },
   {
     "id": "usd-backtest",
@@ -229,7 +229,7 @@
     "permissions": [
       "usd.factors.read"
     ],
-    "selector": ".chart-popover.factor-dropdown",
+    "selector": "[data-board-chart][data-resource=usd]",
     "action": "usd-factors"
   },
   {
@@ -244,7 +244,7 @@
   {
     "id": "asset-tabs",
     "name": "انتخاب بازار در همان صفحه",
-    "href": "/charts/usd",
+    "href": "/?section=personal-charts",
     "permissions": [
       "gold.chart.read",
       "usd.chart.read",
@@ -257,7 +257,7 @@
       "rebar.chart.read",
       "zinc.chart.read"
     ],
-    "selector": ".resource-links",
+    "selector": ".personal-board",
     "workspace": "full"
   },
   {
@@ -321,7 +321,7 @@
       "gold.chart.read",
       "gold.drawings.write"
     ],
-    "selector": ".plot-panel",
+    "selector": "[data-board-chart][data-resource=gold]",
     "action": "workbench-drawings"
   },
   {
@@ -331,18 +331,17 @@
     "permissions": [
       "gold.chart.read"
     ],
-    "selector": ".plot-panel",
+    "selector": "[data-board-chart][data-resource=gold]",
     "action": "workbench-studies"
   },
   {
     "id": "market-chart",
     "name": "نمودار تاریخی بازارها",
-    "href": "/?view=forecast&section=markets",
+    "href": "/?section=personal-charts",
     "permissions": [
       "usd.chart.read"
     ],
-    "selector": ".market-modal",
-    "action": "market-chart"
+    "selector": ".personal-board"
   },
   {
     "id": "factor-history",
@@ -407,5 +406,52 @@
     ],
     "selector": "[data-permission=\"gold.simulator.automate\"]",
     "action": "paper-permissions"
+  },
+  {
+    "id": "personal-charts",
+    "name": "صفحهٔ شخصی نمودارها",
+    "href": "/?section=personal-charts",
+    "permissions": [],
+    "selector": ".personal-board"
+  },
+  {
+    "id": "chart-picker",
+    "name": "افزودن نمودار شخصی",
+    "href": "/?section=chart-picker",
+    "permissions": [
+      "gold.chart.read",
+      "usd.chart.read",
+      "silver.chart.read",
+      "copper.chart.read",
+      "eur.chart.read",
+      "usdt.chart.read",
+      "gold18.chart.read",
+      "mithqal.chart.read",
+      "rebar.chart.read",
+      "zinc.chart.read",
+      "gold.forecast.read",
+      "usd.forecast.read"
+    ],
+    "selector": ".personal-picker[open]"
+  },
+  {
+    "id": "chart-sections",
+    "name": "چیدمان سکشن‌های نمودار",
+    "href": "/?section=chart-sections",
+    "permissions": [
+      "gold.forecast.read",
+      "usd.forecast.read"
+    ],
+    "selector": ".personal-section"
+  },
+  {
+    "id": "board-metals",
+    "name": "نمودارهای مس و میلگرد",
+    "href": "/?section=board-metals",
+    "permissions": [
+      "copper.chart.read",
+      "rebar.chart.read"
+    ],
+    "selector": ".personal-section"
   }
 ]
