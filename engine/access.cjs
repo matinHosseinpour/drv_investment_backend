@@ -3,6 +3,7 @@ const resources=[
  {id:'gold',name:'اونس طلا',primary:true,forecast:true,factors:true},
  {id:'usd',name:'دلار',primary:true,forecast:true,factors:true}, {id:'silver',name:'نقره',primary:true}, {id:'copper',name:'مس',primary:true},
  ...[['eur','یورو'],['usdt','تتر'],['gold18','طلای ۱۸ عیار'],['mithqal','مثقال طلا'],['rebar','میلگرد'],['zinc','روی']].map(([id,name])=>({id,name})),
+ {id:'datasets',name:'آرشیو داده‌ها و عوامل پژوهش'},
 ];
 const actions=[['chart.read','مشاهدهٔ قیمت و نمودار'],['drawings.write','ترسیم و ذخیرهٔ چیدمان شخصی'],['forecast.read','مشاهدهٔ پیش‌بینی آینده'],['factors.read','مشاهدهٔ عوامل و فرمول'],['factors.write','تغییر ترکیب عوامل'],['forecast.run','اجرای تحلیل و بازآموزی شخصی'],['backtest.run','اجرای بک‌تست'],['export','دریافت خروجی داده']];
 const globalActions=[['changes.read','مشاهدهٔ تغییرات نرم‌افزار'],['calendar.read','مشاهدهٔ تقویم و نشانگر رویدادها'],['calendar.write','افزودن، ویرایش و حذف رویدادهای مشترک'],['monitor.read','مشاهدهٔ پایش داده‌ها'],['system.monitor','پایش زیرساخت سرور'],['users.read','مشاهدهٔ کاربران'],['users.write','ساخت و ویرایش کاربران'],['users.sessions','مشاهده و قطع نشست‌ها'],['users.passwords','بازنشانی رمز کاربران'],['roles.read','مشاهدهٔ نقش‌ها'],['roles.write','ساخت و ویرایش نقش‌ها'],['audit.read','مشاهدهٔ تاریخچهٔ مدیریت'],['invites.create','ساخت دعوت‌نامه'],['system.refresh','دریافت منابع سرور']];

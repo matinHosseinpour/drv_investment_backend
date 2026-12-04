@@ -1,6 +1,7 @@
 // Personal chart arrangement only. Prices, forecasts and grants never come from a board.
 const {randomUUID,createHash}=require('node:crypto');
 const policy=require('./access.cjs');
+const series=require('./series-catalogue.cjs');
 class BoardError extends Error{constructor(code,status=400){super(code);this.code=code;this.status=status;}}
 const fail=(code,status)=>{throw new BoardError(code,status);};
 const hash=b=>createHash('sha256').update(JSON.stringify(b,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)).digest('hex');
@@ -10,8 +11,8 @@ class ChartBoards{
  constructor(db){this.db=db;db.exec(`CREATE TABLE IF NOT EXISTS chart_boards(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,payload TEXT NOT NULL,revision INTEGER NOT NULL,updated_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS chart_board_actions(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,request_id TEXT NOT NULL,request_hash TEXT NOT NULL,revision INTEGER NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(user_id,request_id));`);}
  load(user){const row=this.db.prepare('SELECT * FROM chart_boards WHERE user_id=?').get(user.id);return row?{sections:JSON.parse(row.payload),revision:row.revision,updatedAt:row.updated_at}:{sections:[],revision:0,updatedAt:null};}
- permitted(user,resource){if(typeof resource!=='string'||!policy.resources.some(r=>r.id===resource))fail('INVALID_RESOURCE');if(!policy.can(user,resource+'.chart.read'))fail('RESOURCE_FORBIDDEN',403);return resource;}
- view(user){const state=this.load(user);return {schema:'personal_chart_board_1',...state,limits:{sections:16,chartsPerSection:2},sections:state.sections.map(s=>({...s,charts:s.charts.map(c=>policy.can(user,c.resource+'.chart.read')?{...c,preferences:policy.can(user,c.resource+'.factors.read')?c.preferences:{}}:{id:c.id,unavailable:true})}))};}
+ permitted(user,resource){if(!series.definition(resource))fail('INVALID_RESOURCE');if(!series.permitted(user,resource))fail('RESOURCE_FORBIDDEN',403);return resource;}
+ view(user){const state=this.load(user);return {schema:'personal_chart_board_1',...state,limits:{sections:16,chartsPerSection:2},sections:state.sections.map(s=>({...s,charts:s.charts.map(c=>series.permitted(user,c.resource)?{...c,preferences:policy.can(user,c.resource+'.factors.read')?c.preferences:{}}:{id:c.id,unavailable:true})}))};}
  change(user,b){
   fields(b,['requestId','expectedRevision','operation']);if(typeof b.requestId!=='string'||!/^[a-zA-Z0-9_-]{16,80}$/.test(b.requestId)||!Number.isInteger(b.expectedRevision)||b.expectedRevision<0)fail('INVALID_BOARD_REQUEST');
   const op=b.operation;if(!op||typeof op.type!=='string')fail('INVALID_BOARD_REQUEST');const digest=hash(b);

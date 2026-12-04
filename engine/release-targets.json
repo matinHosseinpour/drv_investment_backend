@@ -575,5 +575,25 @@
     ],
     "selector": ".admin-audit-section",
     "action": "users-audit"
+  },
+  {
+    "id": "dataset-chart",
+    "name": "نمودار دادهٔ جمع‌آوری‌شده",
+    "href": "/data/data.gold.nominal2y",
+    "permissions": [
+      "datasets.chart.read"
+    ],
+    "selector": ".personal-dataset-chart",
+    "action": "dataset-detail"
+  },
+  {
+    "id": "series-compare",
+    "name": "افزودن داده از جست‌وجوی TradingView",
+    "href": "/data/data.gold.miningInputs.electricity?section=series-compare",
+    "permissions": [
+      "datasets.chart.read"
+    ],
+    "selector": ".personal-dataset-chart",
+    "action": "series-compare"
   }
 ]

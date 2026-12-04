@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "title": "بازطراحی مدیریت کاربران و دسترسی‌ها",
+  "version": "1.3.0",
+  "title": "تمام داده‌های جمع‌آوری‌شده در نمودارهای شخصی",
   "base": {
     "front": "5f6fb056f0d32429cbb692407dd4613051007aa9",
     "backend": "6899615a5b3f45e01895ae350ae22c84fe200365"
@@ -136,7 +136,11 @@
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "changes"
+      "changes",
+      "financial-silver",
+      "financial-copper",
+      "dataset-chart",
+      "series-compare"
     ],
     "front/src/app/pwa-version.js/route.ts": [
       "pwa-update",
@@ -180,7 +184,11 @@
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "changes"
+      "changes",
+      "financial-silver",
+      "financial-copper",
+      "dataset-chart",
+      "series-compare"
     ],
     "front/src/lib/pwa-update.mjs": [
       "pwa-update",
@@ -371,9 +379,105 @@
       "user-sessions",
       "user-security",
       "users-audit"
+    ],
+    "front/src/app/personal-charts.css": [
+      "chart-picker",
+      "dataset-chart",
+      "personal-charts"
+    ],
+    "front/src/components/PersonalCharts.tsx": [
+      "personal-charts",
+      "chart-picker",
+      "dataset-chart"
+    ],
+    "front/src/components/PersonalAssetChart.tsx": [
+      "chart",
+      "usd",
+      "board-metals",
+      "dataset-chart"
+    ],
+    "front/src/components/Workspace.tsx": [
+      "personal-charts",
+      "dataset-chart"
+    ],
+    "front/src/modules/financial-chart/FinancialChart.tsx": [
+      "chart",
+      "usd",
+      "financial-silver",
+      "financial-copper",
+      "dataset-chart",
+      "series-compare",
+      "chart-picker"
+    ],
+    "front/src/components/DatasetChart.tsx": [
+      "dataset-chart",
+      "series-compare"
+    ],
+    "front/src/components/DatasetDetail.tsx": [
+      "dataset-chart"
+    ],
+    "front/src/components/SeriesPicker.tsx": [
+      "chart-picker"
+    ],
+    "front/src/lib/series-client.ts": [
+      "chart-picker",
+      "series-compare"
+    ],
+    "front/src/app/data/[id]/page.tsx": [
+      "dataset-chart",
+      "series-compare"
+    ],
+    "backend/src/series.ts": [
+      "dataset-chart",
+      "series-compare",
+      "chart-picker"
+    ],
+    "backend/engine/series-catalogue.cjs": [
+      "dataset-chart",
+      "series-compare",
+      "chart-picker"
+    ],
+    "backend/engine/chart-boards.cjs": [
+      "personal-charts",
+      "dataset-chart"
+    ],
+    "backend/engine/access.cjs": [
+      "permissions",
+      "users",
+      "dataset-chart"
+    ],
+    "backend/src/main.ts": [
+      "dataset-chart",
+      "series-compare"
+    ],
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
+    ],
+    "backend/test/chart-boards.test.mjs": [
+      "changes"
     ]
   },
   "changes": [
+    {
+      "target": "personal-charts",
+      "summary": "بازارها، عوامل فرمول و سری‌های آرشیوی از یک فهرست مجاز قابل ساخت، جایگزینی و ذخیره در صفحهٔ شخصی هستند؛ چیدمان و کارت‌های قبلی حفظ شده‌اند."
+    },
+    {
+      "target": "chart-picker",
+      "summary": "انتخاب‌گر داده با جست‌وجوی نام یا نماد، فیلتر گروه، واحد و پوشش واقعی آرشیو بازطراحی شد؛ دلار، تتر، عوامل و زیرمجموعه‌های داده در همان مسیر قابل افزودن‌اند."
+    },
+    {
+      "target": "dataset-chart",
+      "summary": "آرشیو پژوهش شامل عوامل و گونه‌های مستقل آن‌ها، داده‌های نرخ بهره و برق، اقتصاد، صندوق‌ها و قیمت‌ها با منبع و بازهٔ واقعی قابل نمایش است. داده‌های رویدادی یا ناموجود به قیمت ساختگی تبدیل نمی‌شوند."
+    },
+    {
+      "target": "series-compare",
+      "summary": "جست‌وجو و Compare داخل خود TradingView به تمام سری‌های مجاز متصل شد. مقایسه‌ها در چیدمان شخصی ذخیره می‌شوند و تغییر نماد اصلی، همان کارت را با دادهٔ انتخابی جایگزین می‌کند."
+    },
+    {
+      "target": "board-metals",
+      "summary": "تمام بازارهای صفحهٔ شخصی، از جمله تتر و بازارهای فلزات، از قالب اصلی TradingView استفاده می‌کنند. کندل فقط با OHLC واقعی نمایش داده می‌شود و خط مشاهده‌شده رنگ ثابت استاندارد دارد."
+    },
     {
       "target": "users",
       "summary": "فهرست کاربران با جدول دسکتاپ و کارت موبایل، آمار واقعی، جست‌وجو، فیلتر وضعیت و نقش، مرتب‌سازی و صفحه‌بندی بازطراحی شد."
@@ -416,11 +520,11 @@
     },
     {
       "target": "financial-silver",
-      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
+      "summary": "نمودار این بازار از رندر اصلی TradingView استفاده می‌کند؛ قیمت واقعی با رنگ ثابت استاندارد و کندل فقط با OHLC منتشرشده نمایش داده می‌شود. دسترسی، واحد و داده‌های منبع حفظ شده‌اند."
     },
     {
       "target": "financial-copper",
-      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
+      "summary": "نمودار این بازار از رندر اصلی TradingView استفاده می‌کند؛ قیمت واقعی با رنگ ثابت استاندارد و کندل فقط با OHLC منتشرشده نمایش داده می‌شود. دسترسی، واحد و داده‌های منبع حفظ شده‌اند."
     },
     {
       "target": "factors",
@@ -460,11 +564,11 @@
     },
     {
       "target": "navigation",
-      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
+      "summary": "مسیر نمودارهای شخصی، مدیریت دسترسی و تغییرات نرم‌افزار از منوی سامانه در دسترس است؛ نمایش موبایل و اعداد لاتین حفظ شده‌اند."
     },
     {
       "target": "login",
-      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
+      "summary": "نمایش اعداد و پیام‌های صفحهٔ ورود با قاعدهٔ اعداد لاتین هماهنگ است؛ ورودی نام کاربری، رمز و شناسه‌ها بدون تبدیل باقی می‌ماند."
     },
     {
       "target": "pwa-update",
