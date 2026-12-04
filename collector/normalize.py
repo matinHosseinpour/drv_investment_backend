@@ -3,7 +3,6 @@
 from pathlib import Path
 import argparse,calendar,copy,csv,datetime as dt,html,io,json,math,re,zipfile,xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
-import xlrd
 p=argparse.ArgumentParser();p.add_argument('--base',required=True);p.add_argument('--dir',required=True);p.add_argument('--out',required=True);a=p.parse_args();raw=Path(a.dir);data=copy.deepcopy(json.loads(Path(a.base).read_text()));manifest=json.loads((raw/'manifest.json').read_text());asof=manifest['asOfDate'];sources=[];revisions=[]
 def xlsx_rows(file):
  ns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
@@ -101,6 +100,7 @@ def parse_source(s):
     except (ValueError,TypeError,OverflowError):continue
   assert len(rows)>1000;old={r[0]:r for r in data['gld']};old.update({r[0]:r for r in rows});data['gld']=sorted(old.values());return [[r[0],r[1]] for r in rows]
  if id=='gpr':
+  import xlrd
   wb=xlrd.open_workbook(str(file));sheet=wb.sheet_by_index(0);head=sheet.row_values(0);di=head.index('month');vi=head.index('GPR');rows=[]
   for i in range(1,sheet.nrows):
    date=xlrd.xldate_as_datetime(sheet.cell_value(i,di),wb.datemode).strftime('%Y-%m');value=sheet.cell_value(i,vi)
