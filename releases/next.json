@@ -423,6 +423,12 @@
     ],
     "backend/test/e2e.mjs": [
       "changes"
+    ],
+    "backend/test/core.test.mjs": [
+      "changes"
+    ],
+    "backend/test/paper-orders-service.test.mjs": [
+      "changes"
     ]
   },
   "changes": [

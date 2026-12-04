@@ -70,7 +70,10 @@ test('live horizons use the server Tehran day and a separate daily cache without
 test('automatic published horizon outputs enter the persistent history without needing a browser or another fit',async()=>{
  const snapshot=models.current(),file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id),report=JSON.parse(readFileSync(file,'utf8')),target=report.horizons[0].targetDate;
  const before=models.predictionHistory(member.id,target,undefined,'false');assert.ok(before.total>=1);assert.equal(before.daily.at(-1).price,report.horizons[0].endpoint.price);
- assert.equal(before.daily.at(-1).snapshotId,snapshot.id);assert.equal(before.daily.at(-1).originDate,report.settings.start);assert.ok(before.daily.at(-1).maxTrainingTarget<report.settings.start);
+ const issued=before.daily.at(-1),endpoint=report.horizons[0].endpoint;
+ assert.equal(issued.snapshotId,snapshot.id);assert.equal(issued.originDate,report.settings.start);assert.equal(issued.maxTrainingTarget,endpoint.training?.maxTargetDate??null);
+ if(endpoint.training)assert.ok(issued.maxTrainingTarget<report.settings.start);
+ else{assert.equal(issued.price,null);assert.equal(issued.reason,endpoint.reason);assert.ok(issued.reason,'Unavailable forecasts must retain their source reason without inventing training');}
  await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(models.predictionHistory(member.id,target,undefined,'false').total,before.total);
  const frozen=models.options({originDate:'2024-02-01'},'horizons');assert.equal(frozen.live,undefined);
 });
