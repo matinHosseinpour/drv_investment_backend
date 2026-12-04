@@ -1,101 +1,16 @@
 {
-  "version": "2026.12.04.11",
-  "title": "رنگ استاندارد کندل‌ها و پیش‌بینی آبی در تمام نمودارها",
+  "version": "2026.12.04.12",
+  "title": "یک نشانگر تقویم برای هر روز نمودار",
   "base": {
-    "front": "787f00678e47626e7bccc0dd43036ea6c09b1443",
-    "backend": "52f4efed774ad096f36775a12294430b3e52fece"
+    "front": "b837d6c4fc745ed530b44b49f3a0fd3406014bcd",
+    "backend": "dc89af866582eac3b4986f1475d925bbfc069fe3"
   },
   "coverageOverrides": {
-    "front/AGENTS.md": [
-      "changes"
-    ],
-    "front/src/app/components.css": [
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
       "usd",
       "financial-silver",
-      "financial-copper",
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/app/globals.css": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper",
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/app/simulator.css": [
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/components/Chart.tsx": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/ForecastBand.ts": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/PriceStyleSeries.ts": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/chart-semantics.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper",
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
+      "financial-copper"
     ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
@@ -106,100 +21,36 @@
     "front/src/modules/financial-chart/README.md": [
       "changes"
     ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/native-storage.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "backend/docs/chart-workbench.md": [
-      "changes"
-    ],
-    "backend/docs/indicators.md": [
-      "changes"
-    ],
-    "backend/test/e2e.mjs": [
+    "front/test/native-datafeed.test.mjs": [
       "changes"
     ],
     "backend/test/financial-module-browser.mjs": [
       "changes"
     ],
-    "backend/tools/capture-release.mjs": [
-      "changes"
-    ],
     "backend/releases/next.json": [
-      "changes"
-    ],
-    "backend/test/prediction-history-e2e.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
     },
     {
       "target": "usd",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
     },
     {
       "target": "financial-silver",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
     },
     {
       "target": "financial-copper",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "backtest",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "usd-backtest",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "simulator",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "usd-simulator",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "gold-history",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "usd-history",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "factor-history",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "markets",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "commodities",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
-    },
-    {
-      "target": "board-metals",
-      "summary": "رنگ‌بندی یکسان نمودارها: پیش‌بینی و هالهٔ آن آبی، خط مقدار واقعی خاکستری متناسب با تم، و کندل صعودی سبز و نزولی قرمز است. رنگ‌های قدیمی چیدمان‌های اصلی هم اصلاح می‌شوند."
+      "summary": "هر روز دارای رویداد فقط یک دایره روی محور زمان دارد؛ عنوان تمام رویدادهای همان روز داخل همان نشانگر باقی می‌ماند و نشانگرهای قدیمی هنگام تغییر فیلتر پاک می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "قانون مشترک رنگ‌ها در هر دو موتور نمودار و تم روشن و تیره هماهنگ شد. این نسخه فقط لوکال است و دیپلوی نمی‌شود."
+      "summary": "نشانگرهای تکراری روزانه تجمیع شدند. نسخه روی لوکال بررسی می‌شود و دیپلوی نمی‌شود."
     }
   ]
 }
