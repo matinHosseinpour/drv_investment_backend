@@ -1,179 +1,99 @@
 {
-  "version": "2026.12.04.8",
-  "title": "زمان‌بندی هوشمند دریافت داده‌ها",
+  "version": "2026.12.04.9",
+  "title": "جداسازی کنترل‌های نمودار و اصلاح حرکت نشانگر",
   "base": {
-    "front": "61a90b01743508e0d7aa62fd216e80cc4ba5978f",
-    "backend": "edd7cc2794df9c342424fc65d756a3cc0f586341"
+    "front": "873dd51416c3544369ff9b926d26bd3f5fd5b206",
+    "backend": "e7c035c8284b8d87f25e0a140761650658ce5d80"
   },
   "coverageOverrides": {
-    "front/src/components/MarketCards.tsx": [
-      "markets"
-    ],
-    "front/src/components/MonitoringWorkspace.tsx": [
-      "monitoring"
-    ],
-    "front/src/lib/live-quotes-store.mjs": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "chart",
-      "usd"
-    ],
-    "front/test/live-quotes.test.mjs": [
-      "changes"
-    ],
-    "front/src/components/useTechnicalHistory.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/useLiveQuotes.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/PersonalAssetChart.tsx": [
-      "financial-silver",
-      "financial-copper"
-    ],
-    "backend/docs/data-cadence.md": [
-      "changes"
-    ],
-    "backend/engine/usd-data.cjs": [
-      "changes"
-    ],
-    "backend/collector/normalize.py": [
-      "changes"
-    ],
-    "backend/src/calendar.ts": [
-      "changes"
-    ],
-    "backend/test/data-cadence.test.mjs": [
-      "changes"
-    ],
-    "backend/README.md": [
-      "changes"
-    ],
-    "backend/src/refresh.ts": [
-      "changes"
-    ],
-    "backend/test/collector-cadence.test.mjs": [
-      "changes"
-    ],
-    "backend/test/markets.test.mjs": [
-      "changes"
-    ],
-    "backend/test/refresh-schedule.test.mjs": [
-      "changes"
-    ],
-    "backend/docs/indicators.md": [
-      "changes"
-    ],
-    "backend/engine/data-cadence.cjs": [
-      "monitoring"
-    ],
-    "backend/collector/download.mjs": [
-      "changes"
-    ],
-    "backend/src/markets.ts": [
-      "chart",
-      "usd",
-      "markets",
-      "financial-silver",
-      "financial-copper",
-      "monitoring"
-    ],
-    "backend/src/technical.ts": [
-      "monitoring"
-    ],
-    "backend/.env.example": [
-      "changes"
-    ],
-    "backend/src/config.ts": [
-      "changes"
-    ],
-    "backend/src/usd-models.ts": [
-      "changes"
-    ],
-    "front/releases/mobile/chart-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/usd-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/financial-silver-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/financial-copper-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/markets-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/monitoring-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/changes-mobile.png": [
-      "changes"
-    ],
-    "front/releases/mobile/current.json": [
-      "changes"
-    ],
     "front/src/components/Chart.tsx": [
       "chart",
       "usd",
       "financial-silver",
-      "financial-copper"
+      "financial-copper",
+      "markets",
+      "commodities",
+      "simulator",
+      "usd-simulator",
+      "backtest",
+      "usd-backtest",
+      "gold-history",
+      "usd-history"
     ],
-    "front/src/lib/live-candle-close.mjs": [
+    "front/src/modules/financial-chart/financial-chart.css": [
       "chart",
       "usd",
       "financial-silver",
       "financial-copper"
     ],
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
+    ],
+    "backend/test/financial-module-browser.mjs": [
+      "changes"
+    ],
+    "backend/docs/advanced-charts-integration.md": [
+      "changes"
+    ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/live-cadence-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/core.test.mjs": [
+    "backend/tools/capture-release.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "نرخ زندهٔ اونس از مسیر سبک مشترک هر ۲ ثانیه بررسی می‌شود؛ تاریخچه و بازآموزی از جریان قیمت جدا شدند. نرخ جدید در حالت کندلی هم بدون ساختن OHLC نمایش داده می‌شود."
+      "summary": "کنترل‌های اختصاصی، ابزارهای ترسیم، بازه‌ها و مقادیر نقطه در کادر جداگانه بالای نمودار طلا قرار گرفتند؛ نشانگر پس از کلیک همچنان حرکت می‌کند. موتور نمودار فعلاً Lightweight Charts است."
     },
     {
       "target": "usd",
-      "summary": "قیمت زندهٔ دلار با تناوب ۲ ثانیه‌ای روی چارت می‌آید؛ CPI ایران هر ۱۲ ساعت و تاریخچه‌های ورودی مدل ساعتی بررسی می‌شوند."
+      "summary": "کنترل‌ها و ابزارهای اختصاصی دلار به کادر بالای نمودار منتقل شدند؛ انتخاب نقطه دیگر خطوط نشانگر متحرک را مخفی نمی‌کند."
     },
     {
       "target": "financial-silver",
-      "summary": "نرخ نقرهٔ بازار با مسیر زندهٔ مشترک دریافت می‌شود؛ میانگین ماهانهٔ نقرهٔ بانک جهانی تناوب مستقل ۱۲ ساعته دارد."
+      "summary": "ابزارها، بازه‌ها و اطلاعات نقره از بوم نمودار جدا شدند و در کادر بالای آن قرار گرفتند."
     },
     {
       "target": "financial-copper",
-      "summary": "دریافت معاملات مس و بازار صنعتی به تناوب ۱۵ دقیقه‌ای مستقل منتقل شد؛ دادهٔ منتشرنشده ساخته نمی‌شود."
+      "summary": "کنترل‌ها و اطلاعات اختصاصی مس در کادر جداگانه بالای نمودار قرار گرفتند؛ جابه‌جایی نمودار پس از انتخاب نقطه فعال می‌ماند."
     },
     {
       "target": "markets",
-      "summary": "نرخ‌های سریع طلا، ارز و نقره هر ۲ ثانیه بررسی می‌شوند؛ خطا و زمان واقعی انتشار منبع حفظ شده‌اند."
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
     },
     {
-      "target": "monitoring",
-      "summary": "زمان‌بندی همهٔ منابع با تناوب انتشار، آخرین تلاش و بررسی بعدی نمایش داده می‌شود؛ سقف تمام برنامه‌ها و تلاش‌های مجدد ۱۲ ساعت است."
+      "target": "commodities",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+    },
+    {
+      "target": "simulator",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+    },
+    {
+      "target": "backtest",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+    },
+    {
+      "target": "usd-backtest",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+    },
+    {
+      "target": "gold-history",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
+    },
+    {
+      "target": "usd-history",
+      "summary": "در نمودار مشترک، کلیک روی تاریخ خطوط نشانگر متحرک را مخفی نمی‌کند؛ انتخاب دقیق نقطه هنگام حرکت و جابه‌جایی نمودار حفظ می‌شود."
     },
     {
       "target": "changes",
-      "summary": "منابع روزانه، هفتگی و ماهانه زمان‌بندی مستقل دارند؛ بازهٔ انتشار H.15 و COT با ساعت نیویورک بررسی می‌شود و دانلودها و برازش‌های تکراری حذف شدند."
+      "summary": "موتور کامل Advanced Charts و مسیر رسمی دریافت آن بررسی و مستند شد. این انتشار موتور کامل را نصب نمی‌کند؛ جداسازی کنترل‌ها و اصلاح رفتار نشانگر را ارائه می‌دهد."
     }
   ]
 }
