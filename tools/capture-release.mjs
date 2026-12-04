@@ -32,7 +32,7 @@ export async function capture({planFile,out,working=false,build=true}){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
   const split=session.cookie.indexOf('=');await context.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
   for(const change of plan.changes){
-   const target=engine.target(change.target),captureContext=target.action==='anonymous'?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
+   const target=engine.target(change.target),captureContext=['anonymous','pwa-update'].includes(target.action)?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
    const boardResources={'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(Object.hasOwn(boardResources,target.id)){
@@ -46,6 +46,8 @@ export async function capture({planFile,out,working=false,build=true}){
    // Show the actual conversation/composer, even in the empty isolated store.
    if(target.id==='chat'){const r=await fetch(session.origin+'/api/chat/threads',{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('CHAT_PREVIEW_SETUP_FAILED');}
    if(target.id.includes('simulator')){const asset=target.id.startsWith('usd-')?'usd':'gold',headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},current=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json());if(!current.wallet){const r=await fetch(session.origin+'/api/simulator/wallet?asset='+asset,{method:'POST',headers,body:JSON.stringify({initialCash:asset==='usd'?'1000000000':'10000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}if(target.action?.startsWith('paper-orders-')){const snapshot=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json()),price=snapshot.priceHistory.at(-1)?.value;if(!price)throw Error('SIMULATOR_ARCHIVED_REFERENCE_MISSING');const r=await fetch(session.origin+'/api/simulator/pending-orders?asset='+asset,{method:'POST',headers,body:JSON.stringify({side:'buy',type:'limit',productId:asset==='usd'?'usd':'fine',unit:asset==='usd'?'dollar':'ounce',quantity:'1',limitPrice:Number(price).toFixed(6),clientId:randomUUID(),name:'سفارش آزمایشی از نرخ آرشیوی'})});if(!r.ok)throw Error('SIMULATOR_ORDER_PREVIEW_SETUP_FAILED');}}
+   // Isolated UI lifecycle evidence: next patch metadata only, never business-data fixtures.
+   if(target.action==='pwa-update'){const parts=plan.version.split('.').map(Number);parts[2]++;await page.route('**/app-version.json',route=>route.fulfill({json:{version:parts.join('.')}}));}
    await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
    await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
    await page.evaluate(()=>document.fonts.ready);
@@ -54,11 +56,11 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.id==='chat')await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
    if(target.action==='more'&&!(await page.locator('.more-sheet[open]').count()))await page.locator('.mobile-nav').getByRole('button',{name:'بیشتر',exact:true}).click();
    if(['permissions','paper-permissions'].includes(target.action)&&!(await page.locator('[data-permission="changes.read"]').count()))await page.getByRole('button',{name:'نقش جدید',exact:true}).click();
-   if(target.action==='factors'&&!(await page.locator('[role=dialog]:visible,dialog[open]').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
+   if(target.action==='factors')await page.locator('.chart-factor-switches').waitFor();
    if(target.action==='forecast-halo'){if(!await page.locator('.chart-popover.halo-settings').count())await page.getByRole('button',{name:'هالهٔ پیش‌بینی',exact:true}).click();const menu=page.getByRole('dialog',{name:'هالهٔ پیش‌بینی',exact:true});await menu.getByLabel('روش هاله',{exact:true}).selectOption('manual');await menu.getByLabel('فاصلهٔ پایین هاله',{exact:true}).fill(target.id==='usd-halo'?'30000':'30');await menu.getByLabel('فاصلهٔ بالای هاله',{exact:true}).fill(target.id==='usd-halo'?'70000':'70');}
    if(target.action==='usd-backtest')await page.getByRole('button',{name:'اجرای بک‌تست',exact:true}).click();
    if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
-   if(target.action==='usd-factors'&&!(await page.locator('.chart-popover.factor-dropdown').count()))await page.getByRole('button',{name:'عوامل نمودار',exact:true}).click();
+   if(target.action==='usd-factors')await page.locator('.chart-factor-switches').waitFor();
    if(['gold-history','usd-history'].includes(target.action))await page.locator('.prediction-history-modal[open]').waitFor({state:'visible',timeout:120000});
    if(target.action==='market-chart')await page.getByRole('button',{name:'نمودار تاریخچهٔ دلار',exact:true}).click();
    if(target.action==='workbench-studies')await page.locator('[data-board-chart][data-resource=gold]').getByRole('button',{name:'اندیکاتورها',exact:true}).click();

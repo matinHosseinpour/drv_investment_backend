@@ -1,548 +1,347 @@
 {
-  "version": "2026.12.05.1",
-  "title": "اعداد لاتین و نمایش مقادیر بدون اعشار",
+  "version": "1.1.0",
+  "title": "کنترل عوامل، ذخیرهٔ خودکار و پیش‌بینی آینده",
   "base": {
-    "front": "f78c20af11ea6dc99085933e674ff7525b99b292",
-    "backend": "4de1fd9f146e9c55e83c70ff881e13c204e92d2c"
+    "front": "5f6fb056f0d32429cbb692407dd4613051007aa9",
+    "backend": "6899615a5b3f45e01895ae350ae22c84fe200365"
   },
   "coverageOverrides": {
-    "front/AGENTS.md": [
-      "changes"
-    ],
-    "front/src/app/layout.tsx": [
+    "front/src/components/ChartWorkbench.tsx": [
       "chart",
       "usd",
-      "financial-silver",
-      "financial-copper",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
+      "changes"
+    ],
+    "front/src/components/ModelChart.tsx": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
       "factor-history",
-      "markets",
-      "commodities",
-      "board-metals",
-      "sources",
-      "models",
-      "usd-sources",
-      "calendar",
-      "monitoring",
-      "chat",
-      "users",
-      "permissions",
-      "account",
-      "navigation",
-      "simulator-advice",
-      "usd-simulator-advice",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "changes"
+    ],
+    "front/test/pwa-update.test.mjs": [
+      "pwa-update",
       "login",
       "changes"
     ],
-    "front/src/components/CalendarWorkspace.tsx": [
-      "calendar"
-    ],
     "front/src/components/Chart.tsx": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
+      "changes"
     ],
-    "front/src/components/ChartCompare.tsx": [
+    "front/src/components/FactorControls.tsx": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
+      "changes"
     ],
-    "front/src/components/ChartWorkbench.tsx": [
+    "front/src/components/FactorHistory.tsx": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
+      "changes"
     ],
-    "front/src/components/ChatComposer.tsx": [
-      "chat"
+    "front/src/components/UsdWorkspace.tsx": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "changes"
+    ],
+    "front/src/lib/forecast-display.mjs": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "changes"
+    ],
+    "front/test/pwa.test.mjs": [
+      "changes"
+    ],
+    "front/test/forecast-display.test.mjs": [
+      "changes"
+    ],
+    "front/src/app/app-version.json/route.ts": [
+      "pwa-update",
+      "login",
+      "changes"
     ],
     "front/src/components/Dashboard.tsx": [
       "chart",
-      "backtest",
-      "sources",
-      "models",
-      "account",
-      "navigation"
-    ],
-    "front/src/components/FinalGoldModel.tsx": [
-      "models"
-    ],
-    "front/src/components/FixedOriginBacktest.tsx": [
-      "backtest"
-    ],
-    "front/src/components/IndicatorSettings.tsx": [
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
+      "changes"
     ],
-    "front/src/components/JalaliDateInput.tsx": [
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
       "usd",
-      "financial-silver",
-      "financial-copper",
-      "calendar",
-      "backtest",
-      "usd-backtest",
-      "gold-history",
-      "usd-history",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/components/Login.tsx": [
-      "login"
-    ],
-    "front/src/components/MarketCards.tsx": [
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/components/Messenger.tsx": [
-      "chat"
-    ],
-    "front/src/components/MonitoringWorkspace.tsx": [
-      "monitoring"
-    ],
-    "front/src/components/PredictionHistory.tsx": [
-      "gold-history",
-      "usd-history"
-    ],
-    "front/src/components/ScreenshotReport.tsx": [
-      "chat"
-    ],
-    "front/src/components/Simulator.tsx": [
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/components/SimulatorAdvisor.tsx": [
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/components/SimulatorTradingDesk.tsx": [
-      "simulator",
-      "usd-simulator",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/components/TreasuryYields.tsx": [
-      "chart",
+      "factors",
+      "usd-factors",
       "factor-history",
-      "sources"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "usd",
-      "usd-backtest",
-      "usd-sources"
-    ],
-    "front/src/components/UsersPanel.tsx": [
-      "users",
-      "permissions"
-    ],
-    "front/src/components/VoiceMessage.tsx": [
-      "chat"
-    ],
-    "front/src/components/useChartDrawings.ts": [
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
+      "changes"
     ],
-    "front/src/lib/EconomicEventLines.ts": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/TodayLine.ts": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/api.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper",
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals",
-      "sources",
-      "models",
-      "usd-sources",
-      "calendar",
-      "monitoring",
-      "chat",
-      "users",
-      "permissions",
-      "account",
-      "navigation",
-      "simulator-advice",
-      "usd-simulator-advice",
+    "front/src/app/pwa-version.js/route.ts": [
+      "pwa-update",
       "login",
       "changes"
     ],
-    "front/src/lib/drawing-tools.mjs": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/indicators.mjs": [
-      "backtest",
-      "usd-backtest",
-      "simulator",
-      "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals"
-    ],
-    "front/src/lib/jalali.mjs": [
+    "front/src/app/globals.css": [
       "chart",
       "usd",
       "financial-silver",
       "financial-copper",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
       "gold-history",
       "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals",
-      "sources",
-      "models",
-      "usd-sources",
-      "calendar",
-      "monitoring",
-      "chat",
-      "users",
-      "permissions",
-      "account",
       "navigation",
-      "simulator-advice",
-      "usd-simulator-advice",
       "login",
+      "pwa-update",
       "changes"
     ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
       "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/README.md": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/contract.mjs": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/native-storage.ts": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/test/chart-tools.test.mjs": [
-      "changes"
-    ],
-    "front/src/components/LatinDisplay.tsx": [
-      "chart",
-      "usd",
-      "financial-silver",
-      "financial-copper",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals",
-      "sources",
-      "models",
-      "usd-sources",
-      "calendar",
-      "monitoring",
-      "chat",
-      "users",
-      "permissions",
-      "account",
-      "navigation",
-      "simulator-advice",
-      "usd-simulator-advice",
+      "changes"
+    ],
+    "front/src/lib/pwa-update.mjs": [
+      "pwa-update",
       "login",
       "changes"
     ],
-    "front/src/lib/latin-display.mjs": [
+    "front/AGENTS.md": [
+      "changes"
+    ],
+    "front/src/components/PwaProvider.tsx": [
+      "pwa-update",
+      "login",
+      "changes"
+    ],
+    "front/public/sw.js": [
+      "pwa-update",
+      "login",
+      "changes"
+    ],
+    "front/src/lib/app-version.json": [
+      "pwa-update",
+      "login",
+      "changes"
+    ],
+    "front/src/components/FactorOverlays.tsx": [
       "chart",
       "usd",
-      "financial-silver",
-      "financial-copper",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals",
-      "sources",
-      "models",
-      "usd-sources",
-      "calendar",
-      "monitoring",
-      "chat",
-      "users",
-      "permissions",
-      "account",
-      "navigation",
-      "simulator-advice",
-      "usd-simulator-advice",
-      "login",
       "changes"
     ],
-    "front/src/lib/numbers.mjs": [
+    "front/src/components/useChartLayout.ts": [
       "chart",
       "usd",
-      "financial-silver",
-      "financial-copper",
+      "factors",
+      "usd-factors",
+      "factor-history",
       "backtest",
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "gold-history",
-      "usd-history",
-      "factor-history",
-      "markets",
-      "commodities",
-      "board-metals",
-      "sources",
-      "models",
-      "usd-sources",
-      "calendar",
-      "monitoring",
-      "chat",
-      "users",
-      "permissions",
-      "account",
-      "navigation",
-      "simulator-advice",
-      "usd-simulator-advice",
-      "login",
       "changes"
     ],
-    "front/test/numbers.test.mjs": [
+    "backend/src/models.ts": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "changes"
+    ],
+    "backend/engine/factor-forecast.cjs": [
+      "factor-history",
+      "factors",
+      "usd-factors",
       "changes"
     ],
     "backend/engine/release-targets.json": [
       "changes"
     ],
-    "backend/test/financial-module-browser.mjs": [
+    "backend/test/factor-forecast.test.mjs": [
+      "factor-history",
+      "factors",
+      "usd-factors",
       "changes"
     ],
     "backend/tools/capture-release.mjs": [
       "changes"
     ],
+    "backend/src/usd-models.ts": [
+      "chart",
+      "usd",
+      "factors",
+      "usd-factors",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator",
+      "changes"
+    ],
+    "backend/test/financial-module-browser.mjs": [
+      "changes"
+    ],
+    "backend/tools/stage-release.mjs": [
+      "changes"
+    ],
+    "front/test/native-datafeed.test.mjs": [
+      "changes"
+    ],
+    "backend/docs/software-releases.md": [
+      "changes"
+    ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/e2e.mjs": [
-      "changes"
-    ],
-    "backend/test/core.test.mjs": [
-      "changes"
-    ],
-    "backend/test/paper-orders-service.test.mjs": [
+    "backend/test/workstation-browser.mjs": [
       "changes"
     ]
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
       "target": "usd",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
       "target": "financial-silver",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
       "target": "financial-copper",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
-      "target": "backtest",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "factors",
+      "summary": "ردیف چارت‌ها بالای ردیف عوامل مؤثر به نمودار چسبیده است. دکمه‌های عامل، فرمول را خودکار بازآموزی می‌کنند؛ دکمه‌های چارت فقط نمایش را تغییر می‌دهند."
     },
     {
-      "target": "usd-backtest",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "simulator",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "usd-simulator",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "gold-history",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "usd-history",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "usd-factors",
+      "summary": "ردیف چارت‌ها بالای ردیف عوامل مؤثر به نمودار چسبیده است. دکمه‌های عامل، فرمول را خودکار بازآموزی می‌کنند؛ دکمه‌های چارت فقط نمایش را تغییر می‌دهند."
     },
     {
       "target": "factor-history",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "پیش‌بینی مستقل عوامل تا 5 ماه آینده با روند خطی 60 مشاهدهٔ گذشته و هالهٔ متقارن میانگین خطای تاریخی نمایش داده می‌شود. کمبود تاریخچه یا منبع قدیمی، صریحاً ناموجود می‌ماند؛ این سری وارد فرمول اصلی قیمت نمی‌شود."
     },
     {
-      "target": "markets",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "backtest",
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
-      "target": "commodities",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "usd-backtest",
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
-      "target": "board-metals",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "simulator",
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
-      "target": "sources",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "usd-simulator",
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
-      "target": "models",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "gold-history",
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
-      "target": "usd-sources",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "calendar",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "monitoring",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "chat",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "users",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "permissions",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "account",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "target": "usd-history",
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
       "target": "navigation",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "simulator-advice",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
-    },
-    {
-      "target": "usd-simulator-advice",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     },
     {
       "target": "login",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
+    },
+    {
+      "target": "pwa-update",
+      "summary": "اعلان نسخهٔ جدید با طراحی روشن و تیره، شمارهٔ نسخهٔ استاندارد major.minor.patch و دکمهٔ به‌روزرسانی اضافه شد؛ بدون بارگیری مجدد خودکار صفحه. تصویر، حالت آماده بودن نسخهٔ بعدی را در محیط آزمایشی نشان می‌دهد."
     },
     {
       "target": "changes",
-      "summary": "اعداد نمایشی، تاریخ‌های شمسی، ساعت‌ها و شمارنده‌ها با رقم لاتین نمایش داده می‌شوند. بخش اعشار مقادیر نمایشی حذف می‌شود؛ دادهٔ اصلی، محاسبات و خروجی خام با دقت قبلی حفظ می‌شوند."
+      "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."
     }
   ]
 }

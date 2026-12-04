@@ -506,5 +506,13 @@
     "permissions": [],
     "selector": ".login-page",
     "action": "anonymous"
+  },
+  {
+    "id": "pwa-update",
+    "name": "اعلان نسخهٔ جدید",
+    "href": "/login",
+    "permissions": [],
+    "selector": ".pwa-update-card",
+    "action": "pwa-update"
   }
 ]

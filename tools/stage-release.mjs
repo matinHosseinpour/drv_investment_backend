@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 const backend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),front=path.resolve(backend,'../front'),directory=path.join(front,'releases/mobile');
 export async function stage({reuse=false}={}){
  const notes=JSON.parse(await readFile(path.join(backend,'releases/next.json'),'utf8'));
+ const app=JSON.parse(await readFile(path.join(front,'src/lib/app-version.json'),'utf8'));if(!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(notes.version)||notes.version!==app.version)throw Error('APP_RELEASE_SEMVER_MISMATCH');
  const bundle=reuse?JSON.parse(await readFile(path.join(backend,'artifacts/changelog-preview.json'),'utf8')):await capture({planFile:path.join(backend,'releases/next.json'),out:path.join(backend,'artifacts/changelog-preview.json'),working:true});
  if(bundle.manifest.version!==notes.version||bundle.manifest.title!==notes.title||JSON.stringify(bundle.manifest.changes.map(({target,summary})=>({target,summary})))!==JSON.stringify(notes.changes))throw Error('RECAPTURE_REQUIRED');
  // Bind the captured pictures to exact source contents, including uncommitted intended files.

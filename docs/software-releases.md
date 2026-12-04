@@ -107,3 +107,13 @@ images, 320/390 px layouts, light/dark themes, WebKit, the More menu for scoped
 and full workspaces, enlarged images, exact destination scrolling, denial states
 and direct private-image requests. Generated QA screenshots stay in ignored
 `artifacts/`. Their entries are test-only and never enter production history.
+
+Application update versions use strict `MAJOR.MINOR.PATCH`, beginning with `1.1.0`.
+Bump `front/src/lib/app-version.json` and `backend/releases/next.json` together.
+The staging tool verifies this pair. Existing date-based historical versions stay
+readable. `/app-version.json` exposes only the application version; `/version.json`
+remains the deployment commit contract. The service worker imports its version
+from `/pwa-version.js`, so a new application version changes the worker lifecycle.
+The application shows an in-app update notice, never requests push permission,
+and reloads only when the user presses Update. Capture simulates the next patch's
+public version metadata in an isolated anonymous browser to document that notice.
