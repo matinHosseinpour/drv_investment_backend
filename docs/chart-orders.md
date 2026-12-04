@@ -8,7 +8,7 @@ cache's explicitly documented IRT dollar quote is converted to IRR exactly once.
 ## Interaction
 
 Create a wallet with chosen virtual capital and assumed per-side commission and
-spread. The desk reuses the actual chart workbench and the six forecast horizons,
+spread. The desk reuses the actual chart workbench in a single main chart per asset,
 including error ribbons, indicator panes, drawings, factor controls and protected
 exports. Only users granted each feature can use it. Changing plotted factors
 does not launch fitting; applying a changed formula refits through the existing

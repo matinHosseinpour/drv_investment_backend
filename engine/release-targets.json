@@ -29,12 +29,12 @@
   },
   {
     "id": "horizons",
-    "name": "پیش‌بینی‌های آینده",
+    "name": "پیش‌بینی روی نمودار اصلی طلا",
     "href": "/?view=forecast&section=horizons",
     "permissions": [
       "gold.forecast.read"
     ],
-    "selector": ".horizon-card:not(.forecast-skeleton)"
+    "selector": ".plot-panel"
   },
   {
     "id": "factors",
@@ -193,12 +193,12 @@
   },
   {
     "id": "usd-horizons",
-    "name": "افق‌های پیش‌بینی دلار",
+    "name": "پیش‌بینی روی نمودار اصلی دلار",
     "href": "/charts/usd?section=usd-horizons",
     "permissions": [
       "usd.forecast.read"
     ],
-    "selector": ".horizon-card:not(.forecast-skeleton)"
+    "selector": ".usd-main-chart"
   },
   {
     "id": "usd-backtest",

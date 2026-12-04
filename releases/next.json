@@ -1,172 +1,79 @@
 {
-  "version": "2026.12.04.2",
-  "title": "شبیه‌ساز سفارش‌گذاری روی نمودار طلا و دلار",
+  "version": "2026.12.04.3",
+  "title": "نمای تک‌نموداری طلا و دلار",
   "base": {
-    "front": "fcdc212212333485377911fa8fddad617d9bdb2a",
-    "backend": "660d313ecc94ff256a55cd26e6adc5b790ee4be7"
+    "front": "0c3b848b17ebe097230a4e417dddaf86ff40190d",
+    "backend": "e95894dc6fafa589008d37a99427cd62fdc61c94"
   },
   "coverageOverrides": {
-    "front/src/components/Chart.tsx": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
+    "front/src/components/Dashboard.tsx": [
+      "chart",
+      "gold-history"
     ],
-    "front/src/components/HorizonForecasts.tsx": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
+    "front/src/components/AccessWorkspace.tsx": [
+      "chart",
+      "gold-history"
     ],
-    "front/src/components/ChartOrderLayer.tsx": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/components/Simulator.tsx": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "front/src/components/SimulatorTradingDesk.tsx": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd",
+      "usd-history"
     ],
     "front/src/components/SimulatorForecastCharts.tsx": [
       "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
+      "usd-simulator"
     ],
-    "front/src/app/simulator.css": [
+    "front/src/components/HorizonForecasts.tsx": [
+      "chart",
+      "usd",
       "simulator",
       "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
+      "gold-history",
+      "usd-history"
     ],
     "front/src/components/ReleaseFocus.tsx": [
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice",
-      "paper-permissions"
-    ],
-    "backend/engine/access.cjs": [
-      "paper-permissions"
+      "chart",
+      "usd",
+      "gold-history",
+      "usd-history"
     ],
     "backend/engine/release-targets.json": [
-      "changes"
-    ],
-    "backend/tools/capture-release.mjs": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
+    "backend/test/e2e.mjs": [
+      "chart",
+      "usd"
+    ],
+    "backend/test/usd-e2e.mjs": [
+      "usd"
+    ],
+    "backend/test/prediction-history-e2e.mjs": [
+      "gold-history"
+    ],
+    "backend/test/history-clock-browser.mjs": [
+      "gold-history"
+    ],
+    "backend/test/chart-export-browser.mjs": [
+      "gold-history",
+      "usd"
+    ],
+    "backend/test/paper-orders-browser.mjs": [
+      "simulator",
+      "usd-simulator"
+    ],
+    "backend/test/single-chart-browser.mjs": [
+      "chart",
+      "usd",
+      "simulator",
+      "usd-simulator",
+      "gold-history",
+      "usd-history"
+    ],
     "backend/docs/chart-orders.md": [
-      "changes"
-    ],
-    "front/src/lib/simulator-prices.mjs": [
       "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/simulator.cjs": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/simulator-advice.cjs": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/paper-orders.cjs": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/paper-order-ideas.cjs": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/engine/paper-reservations.cjs": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
-    ],
-    "backend/src/simulator.ts": [
-      "simulator",
-      "usd-simulator",
-      "simulator-orders",
-      "usd-simulator-orders",
-      "simulator-ticket",
-      "usd-simulator-ticket",
-      "simulator-advice",
-      "usd-simulator-advice"
+      "usd-simulator"
     ],
     "front/releases/mobile/permissions-mobile.png": [
       "changes"
@@ -287,48 +194,40 @@
     ],
     "front/releases/mobile/usd-simulator-mobile.png": [
       "changes"
+    ],
+    "backend/test/paper-orders-service.test.mjs": [
+      "simulator",
+      "usd-simulator"
     ]
   },
   "changes": [
     {
-      "target": "simulator-orders",
-      "summary": "سفارش‌های Limit، Stop و Stop Limit طلا با رزرو موجودی، زنجیرهٔ خریدوفروش و خروج‌های جفت حد سود/ضرر روی سرور اجرا می‌شوند؛ اجرای معامله نیازمند نرخ معتبر و تازه است."
+      "target": "chart",
+      "summary": "نمودارهای جداگانهٔ هفتگی و ماهانهٔ طلا حذف شدند؛ پیش‌بینی و حاشیهٔ خطا روی همان نمودار اصلی باقی مانده و تاریخچه از نوار ابزار آن باز می‌شود."
     },
     {
-      "target": "usd-simulator-orders",
-      "summary": "سفارش خودکار دلار با سرمایه و سود به ریال، دفتر FIFO مستقل و رزرو موجودی اجرا می‌شود؛ حساب طلا با آن ترکیب نمی‌شود."
+      "target": "usd",
+      "summary": "کارت‌های افق‌های کوتاه و بلند دلار از زیر نمودار حذف شدند؛ تنها نمودار اصلی قیمت و پیش‌بینی دلار به ریال نمایش داده می‌شود."
     },
     {
       "target": "simulator",
-      "summary": "نمودار اصلی و شش افق پیش‌بینی طلا در شبیه‌ساز، همراه حاشیهٔ خطا و ابزارهای مشترک تحلیل؛ خریدوفروش از قیمت انتخاب‌شدهٔ چارت آغاز می‌شود."
+      "summary": "شبیه‌ساز طلا فقط یک نمودار اصلی برای قیمت، پیش‌بینی و سفارش‌گذاری دارد؛ کارت‌های افق‌های جدا حذف شدند."
     },
     {
       "target": "usd-simulator",
-      "summary": "نمودار دلار به ریال و شش افق آینده به شبیه‌ساز اضافه شد؛ انتخاب سطح سفارش روی چارت با لمس و موس امکان‌پذیر است."
+      "summary": "شبیه‌ساز دلار فقط نمودار اصلی را نشان می‌دهد؛ سفارش‌ها و محاسبات سود ریالی حفظ شده‌اند."
     },
     {
-      "target": "simulator-ticket",
-      "summary": "فرم سفارش از چارت: نوع سفارش، واحد و عیار، مقدار، انقضا، سفارش قبلی و تا چهار خروج جزئی؛ جابه‌جایی خط فقط پس از تأیید ذخیره می‌شود."
+      "target": "gold-history",
+      "summary": "دکمهٔ تاریخچهٔ پیش‌بینی طلا به نوار ابزار نمودار اصلی منتقل شد و مسیرهای قبلی تاریخچه همچنان به آن هدایت می‌شوند."
     },
     {
-      "target": "usd-simulator-ticket",
-      "summary": "فرم سفارش دلار با سطح قیمت ریال به ازای هر دلار، مقدار دلاری، پیش‌نمایش بازار و کنترل موجودی آزاد حساب ریالی."
-    },
-    {
-      "target": "simulator-advice",
-      "summary": "پیشنهاد سفارش طلا با رتبه‌بندی سود سناریوی مرکزی پس از هزینه‌ها، سقف تخصیص و بودجهٔ ریسک؛ انتخاب پیشنهاد فقط فرم بررسی را باز می‌کند و سفارش خودکار ثبت نمی‌کند."
-    },
-    {
-      "target": "usd-simulator-advice",
-      "summary": "پیشنهاد سفارش دلار بر اساس پیش‌بینی منتشرشده، همراه سناریوهای خطای تاریخی و هزینه‌های ریالی؛ با دادهٔ ناکافی، پیشنهاد ساخته نمی‌شود."
-    },
-    {
-      "target": "paper-permissions",
-      "summary": "مجوز مستقل سفارش خودکار برای هر بازار اضافه شد. نقش‌های موجود گسترش داده نشدند؛ لغو دسترسی، سفارش‌های باز همان حساب را متوقف و موجودی رزرو را آزاد می‌کند."
+      "target": "usd-history",
+      "summary": "تاریخچهٔ پیش‌بینی دلار از نمودار اصلی در دسترس است؛ لینک‌های قدیمی افق‌های جدا به همان نمودار هدایت می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "مستندات روش اجرای سفارش، محدودیت نرخ و انقضا، دسترسی‌ها و تصاویر واقعی موبایل برای جریان سفارش‌گذاری و پیشنهادها اضافه شد."
+      "summary": "تصاویر موبایل و آزمون‌های مرورگر برای نمای تک‌نموداری طلا و دلار، کاربران محدود و شبیه‌ساز به‌روز شدند."
     }
   ]
 }
