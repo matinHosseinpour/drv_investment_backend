@@ -99,6 +99,21 @@
     "front/src/components/ReleaseFocus.tsx": [
       "financial-silver",
       "financial-copper"
+    ],
+    "front/releases/mobile/chart-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/current.json": [
+      "changes"
+    ],
+    "front/releases/mobile/financial-copper-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/financial-silver-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-mobile.png": [
+      "changes"
     ]
   },
   "changes": [
