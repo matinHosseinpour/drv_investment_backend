@@ -49,3 +49,13 @@ test('market premium payloads cannot reveal a denied benchmark or FX series thro
  const commodity={id:'gold18',value:900,premium:{fairValue:888,inputs:[{id:'gold18',value:900},{id:'gold_world',value:3000},{id:'usd',value:100000}]}},controller=new MarketsController({summary:async()=>({items:[{id:'usd',value:100000},{id:'silver',value:30}],commodities:[commodity]}),history:async()=>({asset:commodity,rows:[]})}),limited={role:'user',access:{permissions:['gold18.chart.read','usd.chart.read']}};
  const result=await controller.summary({user:limited});assert.equal(result.commodities[0].value,900);assert.equal(result.commodities[0].premium,undefined);assert.deepEqual(result.items.map(x=>x.id),['usd']);assert.equal((await controller.history('gold18',{user:limited})).asset.premium,undefined);await assert.rejects(controller.history('gold_world',{user:limited}),e=>e.getStatus()===403);assert.equal((await controller.summary({user:root})).commodities[0].premium.inputs[1].value,3000);
 });
+
+test('user list filters and statistics use the full authorized dataset with stable pagination',()=>{
+ const role=users.createRole(request(root,{name:'Filter role',permissions:['usd.chart.read']})).role,a=create('filter_active',{roleIds:[role.id]}),b=create('filter_blocked',{roleIds:[role.id]});users.update(b.id,request(root,{disabled:true}));
+ const active=users.list({search:'filter_',roleId:role.id,status:'active',sort:'name'});assert.deepEqual(active.users.map(u=>u.id),[a.id]);assert.equal(active.total,1);assert.equal(active.stats.total,db.sql.prepare('SELECT count(*) n FROM users').get().n);assert.equal(active.stats.active+active.stats.blocked,active.stats.total);
+ const blocked=users.list({search:'filter_',roleId:role.id,status:'blocked',page:9000});assert.deepEqual(blocked.users.map(u=>u.id),[b.id]);assert.equal(blocked.page,1);assert.equal(blocked.pages,1);
+ assert.equal(users.list({search:"' OR 1=1 --"}).total,0);assert.throws(()=>users.list({status:'unknown'}));assert.throws(()=>users.list({sort:'name;DROP TABLE users'}));assert.throws(()=>users.list({roleId:'unknown-role'}));
+});
+test('role assignment counts require user-reading permission and do not widen role-only readers',()=>{
+ const reader=create('role_counts_reader',{roleIds:[],allow:['roles.read']}),counts=users.roles(request(root)).roles;assert.ok(counts.every(r=>Number.isSafeInteger(r.assignedUsers)));assert.ok(users.roles(request(reader)).roles.every(r=>r.assignedUsers===undefined));
+});

@@ -514,5 +514,66 @@
     "permissions": [],
     "selector": ".pwa-update-card",
     "action": "pwa-update"
+  },
+  {
+    "id": "roles",
+    "name": "نقش‌ها و دسترسی‌ها",
+    "href": "/?view=users&section=roles",
+    "permissions": [
+      "roles.read"
+    ],
+    "selector": ".roles-management"
+  },
+  {
+    "id": "user-access",
+    "name": "دسترسی‌های کاربر",
+    "href": "/?view=users",
+    "permissions": [
+      "users.read",
+      "roles.read"
+    ],
+    "selector": ".user-access-editor",
+    "action": "user-access"
+  },
+  {
+    "id": "user-profile",
+    "name": "اطلاعات کاربر",
+    "href": "/?view=users",
+    "permissions": [
+      "users.write"
+    ],
+    "selector": ".admin-profile-form",
+    "action": "user-profile"
+  },
+  {
+    "id": "user-sessions",
+    "name": "نشست‌های کاربر",
+    "href": "/?view=users",
+    "permissions": [
+      "users.sessions"
+    ],
+    "selector": ".admin-user-dialog",
+    "action": "user-sessions"
+  },
+  {
+    "id": "user-security",
+    "name": "امنیت حساب کاربر",
+    "href": "/?view=users",
+    "permissions": [
+      "users.write",
+      "users.passwords"
+    ],
+    "selector": ".admin-user-dialog",
+    "action": "user-security"
+  },
+  {
+    "id": "users-audit",
+    "name": "تاریخچهٔ مدیریت",
+    "href": "/?view=users",
+    "permissions": [
+      "audit.read"
+    ],
+    "selector": ".admin-audit-section",
+    "action": "users-audit"
   }
 ]

@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "title": "کنترل عوامل، ذخیرهٔ خودکار و پیش‌بینی آینده",
+  "version": "1.2.0",
+  "title": "بازطراحی مدیریت کاربران و دسترسی‌ها",
   "base": {
     "front": "5f6fb056f0d32429cbb692407dd4613051007aa9",
     "backend": "6899615a5b3f45e01895ae350ae22c84fe200365"
@@ -116,7 +116,15 @@
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "changes"
+      "changes",
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
     ],
     "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
@@ -152,7 +160,15 @@
       "navigation",
       "login",
       "pwa-update",
-      "changes"
+      "changes",
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
     ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
@@ -187,7 +203,15 @@
     "front/src/lib/app-version.json": [
       "pwa-update",
       "login",
-      "changes"
+      "changes",
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
     ],
     "front/src/components/FactorOverlays.tsx": [
       "chart",
@@ -272,9 +296,116 @@
     ],
     "backend/test/workstation-browser.mjs": [
       "changes"
+    ],
+    "front/docs/user-access-design.md": [
+      "changes"
+    ],
+    "front/src/components/AccessSwitch.tsx": [
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
+    ],
+    "front/test/access-editor.test.mjs": [
+      "changes"
+    ],
+    "front/src/components/ReleaseFocus.tsx": [
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
+    ],
+    "front/src/components/AccessSettings.tsx": [
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
+    ],
+    "front/src/components/UsersPanel.tsx": [
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
+    ],
+    "front/src/lib/access-editor.mjs": [
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
+    ],
+    "backend/test/e2e.mjs": [
+      "changes"
+    ],
+    "backend/test/access.test.mjs": [
+      "changes"
+    ],
+    "backend/test/users-browser.mjs": [
+      "changes"
+    ],
+    "backend/src/users.ts": [
+      "users",
+      "roles",
+      "permissions",
+      "user-access",
+      "user-profile",
+      "user-sessions",
+      "user-security",
+      "users-audit"
     ]
   },
   "changes": [
+    {
+      "target": "users",
+      "summary": "فهرست کاربران با جدول دسکتاپ و کارت موبایل، آمار واقعی، جست‌وجو، فیلتر وضعیت و نقش، مرتب‌سازی و صفحه‌بندی بازطراحی شد."
+    },
+    {
+      "target": "roles",
+      "summary": "نقش‌ها با جست‌وجو، کارت‌های خوانا، تعداد مجوز و کاربران مجاز، کپی نقش پایه و ویرایش متمرکز نمایش داده می‌شوند."
+    },
+    {
+      "target": "permissions",
+      "summary": "مجوزهای هر نقش به سوییچ روشن/خاموش با گروه‌بندی موضوعی، جست‌وجو و پشتیبانی از کیبورد تبدیل شدند. پیش‌نیازها و ثبت تغییرات با ذخیره حفظ شده‌اند."
+    },
+    {
+      "target": "user-access",
+      "summary": "نقش‌های کاربر و دسترسی نهایی با سوییچ تنظیم می‌شوند. ارث‌بری، اجازه و منع اختصاصی مشخص‌اند و بازنشانی به نقش‌ها وجود دارد؛ حساب‌ها بدون اقدام مدیر تغییر نمی‌کنند."
+    },
+    {
+      "target": "user-profile",
+      "summary": "ویرایش مشخصات در پنل متمرکز انجام می‌شود؛ تغییر سطح حساب، محدودیت مدیر اصلی و هشدار تغییر ذخیره‌نشده حفظ شده‌اند."
+    },
+    {
+      "target": "user-sessions",
+      "summary": "نشست‌های کاربر در تب مستقل، با زمان‌های شمسی و اعداد لاتین نمایش داده می‌شوند؛ قطع نشست و خروج پس از تغییر مجوز حفظ شده است."
+    },
+    {
+      "target": "user-security",
+      "summary": "فعال‌بودن حساب به سوییچ تبدیل شد و تنظیم رمز در بخش مستقل قرار گرفت. محدودیت تغییر حساب خود و حوزهٔ اختیار مدیر همچنان روی سرور کنترل می‌شود."
+    },
+    {
+      "target": "users-audit",
+      "summary": "تاریخچهٔ مدیریت در تب مستقل با عنوان رویداد، عامل تغییر و زمان نمایش داده می‌شود؛ رمز و توکن وارد گزارش یا تصاویر انتشار نمی‌شوند."
+    },
     {
       "target": "chart",
       "summary": "کنترل AutoSave در هدر نمودار، نمایش عوامل به صورت دو ردیف مستقل و بخش آیندهٔ پیش‌بینی با خط نقطه‌چین اضافه شد. داده‌های مشاهده‌شده و دسترسی حساب‌ها حفظ شده‌اند."

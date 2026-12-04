@@ -1,7 +1,7 @@
 import {BadRequestException,Controller,Delete,Get,Inject,NotFoundException,Param,Patch,Post,Query,Req} from '@nestjs/common';
 import {randomUUID} from 'node:crypto';
 import {AuthRequest,AuthService,email,field,password,username} from './auth';
-import {AccessService,Require,demand} from './access';
+import {AccessService,Require,demand,can} from './access';
 import {Db} from './db';
 const {passwordHash}=require('../tools/store.cjs');
 @Controller('access')
@@ -15,7 +15,17 @@ export class UsersController{
  private find(id:string){const u=this.db.sql.prepare('SELECT * FROM users WHERE id=?').get(id);if(!u)throw new NotFoundException('کاربر پیدا نشد.');return u;}
  private manageable(req:AuthRequest,id:string){const u=this.find(id);this.access.assertManage(req.user,u);return u;}
  private present(u:any){return {...this.auth.present(u),disabled:!!u.disabled,createdAt:u.createdAt||u.created_at,activeSessions:u.activeSessions};}
- @Require('users.read') @Get('users') list(@Query() q:any){const page=Math.max(1,Math.min(10000,Math.floor(Number(q.page)||1))),search=String(q.search||'').trim().toLowerCase().slice(0,100),where="instr(lower(username||' '||name||' '||coalesce(email,'')),?)>0";const total=this.db.sql.prepare('SELECT count(*) n FROM users WHERE '+where).get(search).n;const users=this.db.sql.prepare('SELECT id,username,email,name,role,created_at AS createdAt,disabled,(SELECT count(*) FROM sessions s WHERE s.user_id=users.id AND s.expires_at>?) AS activeSessions FROM users WHERE '+where+' ORDER BY created_at DESC,id LIMIT 25 OFFSET ?').all(new Date().toISOString(),search,(page-1)*25);return {users:users.map((u:any)=>this.present(u)),total,page,pages:Math.max(1,Math.ceil(total/25))};}
+ @Require('users.read') @Get('users') list(@Query() q:any={}){
+  const search=String(q.search||'').trim().toLowerCase().slice(0,100),status=q.status||'all',roleId=q.roleId||'all',sort=q.sort||'recent';
+  if(!['all','active','blocked'].includes(status)||typeof roleId!=='string'||roleId.length>100||!['recent','oldest','name'].includes(sort))throw new BadRequestException('فیلتر کاربران معتبر نیست.');
+  const filters=["instr(lower(username||' '||name||' '||coalesce(email,'')),?)>0"],params:any[]=[search];
+  if(status!=='all'){filters.push('disabled=?');params.push(status==='blocked'?1:0);}
+  if(roleId==='admin')filters.push("role='admin'");else if(roleId!=='all'){this.access.roleIds([roleId]);filters.push('EXISTS(SELECT 1 FROM user_roles ur WHERE ur.user_id=users.id AND ur.role_id=?)');params.push(roleId);}
+  const where=filters.join(' AND '),total=this.db.sql.prepare('SELECT count(*) n FROM users WHERE '+where).get(...params).n,pages=Math.max(1,Math.ceil(total/25)),page=Math.min(pages,Math.max(1,Math.min(10000,Math.floor(Number(q.page)||1)))),order=sort==='name'?'name COLLATE NOCASE,id':sort==='oldest'?'created_at,id':'created_at DESC,id',now=new Date().toISOString();
+  const users=this.db.sql.prepare('SELECT id,username,email,name,role,created_at AS createdAt,disabled,(SELECT count(*) FROM sessions s WHERE s.user_id=users.id AND s.expires_at>?) AS activeSessions FROM users WHERE '+where+' ORDER BY '+order+' LIMIT 25 OFFSET ?').all(now,...params,(page-1)*25);
+  const stats=this.db.sql.prepare("SELECT count(*) total,coalesce(sum(disabled=0),0) active,coalesce(sum(disabled=1),0) blocked,coalesce(sum(role='admin'),0) admins FROM users").get();
+  return {users:users.map((u:any)=>this.present(u)),total,page,pages,stats};
+ }
  @Require('users.write') @Post('users') create(@Req() req:AuthRequest){const b=req.body||{},role=b.role??'user';if(!['admin','user'].includes(role))throw new BadRequestException('نقش معتبر انتخاب کنید.');if(role==='admin'&&req.user.role!=='admin')throw new BadRequestException('ساخت مدیر اصلی فقط برای مدیر اصلی مجاز است.'); // Only the platform administrator can create another administrator.
   const assignment=this.access.validateAssignment(req.user,{id:'new',role:'user'}, {roleIds:b.roleIds??['viewer'],allow:b.allow??[],deny:b.deny??[]});
   const user=this.db.sql.transaction(()=>{const u=this.auth.create(b,role);this.access.assign(u.id,assignment);this.auth.audit(req.user.id,u.id,'user_created',{role,roleIds:assignment.roleIds});return this.present(this.find(u.id));})();return {user};
@@ -30,7 +40,7 @@ export class UsersController{
  @Require('users.sessions') @Post('users/:id/sessions/:sessionId/revoke') revokeOne(@Param('id') id:string,@Param('sessionId') sessionId:string,@Req() req:AuthRequest){this.manageable(req,id);const count=this.db.sql.prepare('DELETE FROM sessions WHERE user_id=? AND id=?').run(id,sessionId).changes;if(!count)throw new NotFoundException('نشست پیدا نشد.');this.auth.audit(req.user.id,id,'session_revoked',{sessionId});this.auth.notify(id);return {ok:true};}
  @Require('users.passwords') @Post('users/:id/password') reset(@Param('id') id:string,@Req() req:AuthRequest){this.manageable(req,id);if(id===req.user.id)throw new BadRequestException('رمز خودتان را از بخش حساب تغییر دهید.');const pw=password(req.body);this.db.sql.transaction(()=>{this.db.sql.prepare('UPDATE users SET password=? WHERE id=?').run(passwordHash(pw),id);this.db.sql.prepare('DELETE FROM sessions WHERE user_id=?').run(id);this.auth.audit(req.user.id,id,'password_reset');})();this.auth.notify(id);return {ok:true};}
  @Require('audit.read') @Get('audit') audit(){return {events:this.db.sql.prepare('SELECT a.id,a.action,a.created_at AS createdAt,a.details,u.username AS actor,t.username AS target FROM audit a LEFT JOIN users u ON u.id=a.actor_id LEFT JOIN users t ON t.id=a.target_id ORDER BY a.id DESC LIMIT 100').all().map((r:any)=>({...r,details:JSON.parse(r.details)}))};}
- @Require('roles.read') @Get('roles') roles(){return {...this.access.catalogue(),roles:this.access.roles()};}
+ @Require('roles.read') @Get('roles') roles(@Req() req?:AuthRequest){return {...this.access.catalogue(),roles:this.access.roles().map((role:any)=>({...role,...(can(req?.user,'users.read')?{assignedUsers:this.db.sql.prepare('SELECT count(*) n FROM user_roles WHERE role_id=?').get(role.id).n}:{})}))};}
  @Require('roles.write') @Post('roles') createRole(@Req() req:AuthRequest){return this.saveRole(req);}
  @Require('roles.write') @Patch('roles/:id') updateRole(@Param('id') id:string,@Req() req:AuthRequest){return this.saveRole(req,id);}
  private saveRole(req:AuthRequest,id?:string){const b=req.body||{},name=field(b.name,'نام نقش',2,80).trim(),description=typeof b.description==='string'?b.description.trim():'',permissions=this.access.permissions(b.permissions);if(description.length>500)throw new BadRequestException();const old=id?this.access.role(id):null;if(id&&(!Number.isSafeInteger(b.revision)||b.revision<1))throw new BadRequestException('نسخهٔ نقش معتبر نیست.');if(this.db.sql.prepare('SELECT 1 FROM access_roles WHERE name=? AND id<>?').get(name,id||''))throw new BadRequestException('نام نقش تکراری است.');if(old?.system)throw new BadRequestException('نقش پایه ثابت است؛ یک کپی جدید بسازید.');if(req.user.role!=='admin'&&[...permissions,...(old?.permissions||[])].some(p=>!req.user.access?.permissions.includes(p)))throw new BadRequestException('دسترسی نقش خارج از حوزهٔ شماست.');
