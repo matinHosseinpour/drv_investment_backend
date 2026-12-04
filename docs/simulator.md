@@ -152,3 +152,11 @@ The same 30-second source collection and strict executable-quote requirements
 apply to dollars. An old historical quote remains visible but cannot execute.
 Dollar assessments freeze an already issued global USD model forecast and use
 an exact subsequent USD/IRR close, never a gold close. Their output is in IRR.
+
+## Chart order desk
+
+The main Trade panel now uses the [chart order desk](chart-orders.md), shared
+price/forecast charts and server-matched conditional orders. The older immediate
+`quotes`/`orders` API remains supported; available cash/inventory now excludes
+pending-order reservations. New automated permissions are opt-in. The portfolio,
+funding, FIFO ledger and frozen-forecast assessment remain independently available.

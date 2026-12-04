@@ -1,6 +1,7 @@
 // Read-only, deterministic paper-trading policy. Never fits models or books orders.
 const {SimulationError,products,units,decimal,ratio,spotMicros}=require('./simulator.cjs');
 const {tehranDay}=require('./live-origin.cjs');
+const {reservations}=require('./paper-reservations.cjs');
 const fail=code=>{throw new SimulationError(code);};
 const validPrice=v=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=1e8;
 function advise(engine,user,body,cached,forecast,now=Date.now()){
@@ -8,7 +9,7 @@ function advise(engine,user,body,cached,forecast,now=Date.now()){
  if(body.all!==undefined&&typeof body.all!=='boolean')fail('INVALID_ORDER');
  const product=(engine.usd?[{id:'usd',fineness:1000000}]:products).find(p=>p.id===body.productId),unit=(engine.usd?[{id:'dollar',factor:1n}]:units).find(u=>u.id===body.unit);
  if(!product||!unit)fail('INVALID_PRODUCT');
- const wallet=engine.requireWallet(user),position=engine.positions(wallet).find(p=>p.productId===product.id),held=position?.atoms||0n;
+ const wallet=engine.requireWallet(user),position=engine.positions(wallet).find(p=>p.productId===product.id),reserved=reservations(engine.db,wallet.id),held=(position?.atoms||0n)-(reserved.inventory.get(product.id)||0n);
  const atoms=body.all?held:decimal(body.quantity,8,100000000000000n)*(engine.usd?1n:unit.factor*BigInt(product.fineness));
  if(atoms<=0n)fail('INVALID_AMOUNT');
  const feed=engine.quote(cached,now),base={schema:'paper_advice_1',policy:'historical_band_cost_gate_v1',asset:engine.asset,currency:engine.currency,moneyPrecision:engine.precision,generatedAt:new Date(now).toISOString(),walletRevision:wallet.revision,productId:product.id,unit:unit.id,quantity:ratio(atoms,engine.usd?100000000n:unit.factor*BigInt(product.fineness)*100000000n),all:!!body.all,feed,feeBps:wallet.fee_bps,spreadBps:wallet.spread_bps};
@@ -22,7 +23,7 @@ function advise(engine,user,body,cached,forecast,now=Date.now()){
  const prices={central:forecast.price,lower:band?forecast.lower:null,upper:band?forecast.upper:null},proceeds={};
  for(const [key,value] of Object.entries(prices))proceeds[key]=value===null?null:engine.price(atoms,spotMicros(value),'sell',wallet.fee_bps,wallet.spread_bps).cash;
  const money=v=>v===null?null:engine.money(v),scenarios=baseline=>Object.fromEntries(Object.entries(proceeds).map(([k,v])=>[k,v===null?null:money(v-baseline)]));
- const buyAllowed=!body.all&&buy.cash<=BigInt(wallet.cash_cents),sellAllowed=held>=atoms;
+ const buyAllowed=!body.all&&buy.cash<=BigInt(wallet.cash_cents)-reserved.cash,sellAllowed=held>=atoms;
  // Solve the rounded ledger's exact minimum future spot giving nonnegative net buy P&L.
  let lo=1n,hi=100000000000000n;
  if(engine.price(atoms,hi,'sell',wallet.fee_bps,wallet.spread_bps).cash<buy.cash)hi=null;

@@ -99,9 +99,10 @@
     "name": "شبیه‌ساز معامله",
     "href": "/?view=simulator",
     "permissions": [
-      "gold.simulator.read"
+      "gold.simulator.read",
+      "gold.forecast.read"
     ],
-    "selector": ".simulator[data-simulator-ready=true]"
+    "selector": ".sim-order-main-chart"
   },
   {
     "id": "chat",
@@ -264,9 +265,10 @@
     "name": "شبیه‌ساز خریدوفروش دلار",
     "href": "/?view=simulator&simAsset=usd",
     "permissions": [
-      "usd.simulator.read"
+      "usd.simulator.read",
+      "usd.forecast.read"
     ],
-    "selector": ".simulator[data-simulator-ready=true]",
+    "selector": ".sim-order-main-chart",
     "action": "simulator-usd"
   },
   {
@@ -297,7 +299,7 @@
       "gold.simulator.read",
       "gold.forecast.read"
     ],
-    "selector": ".simulator[data-simulator-ready=true]",
+    "selector": ".sim-ideas-dialog[open]",
     "action": "simulator-advice-gold"
   },
   {
@@ -308,7 +310,7 @@
       "usd.simulator.read",
       "usd.forecast.read"
     ],
-    "selector": ".simulator[data-simulator-ready=true]",
+    "selector": ".sim-ideas-dialog[open]",
     "action": "simulator-advice-usd"
   },
   {
@@ -350,5 +352,60 @@
       "gold.factors.read"
     ],
     "selector": ".factor-history-page"
+  },
+  {
+    "id": "simulator-orders",
+    "name": "سفارش‌های باز طلا",
+    "href": "/?view=simulator&section=simulator-orders",
+    "permissions": [
+      "gold.simulator.read",
+      "gold.forecast.read"
+    ],
+    "selector": ".sim-order-book",
+    "action": "paper-orders-gold"
+  },
+  {
+    "id": "simulator-ticket",
+    "name": "سفارش از نمودار طلا",
+    "href": "/?view=simulator&section=simulator-ticket",
+    "permissions": [
+      "gold.simulator.automate",
+      "gold.forecast.read"
+    ],
+    "selector": ".sim-order-dialog[open]",
+    "action": "paper-ticket-gold"
+  },
+  {
+    "id": "usd-simulator-orders",
+    "name": "سفارش‌های باز دلار",
+    "href": "/?view=simulator&simAsset=usd&section=usd-simulator-orders",
+    "permissions": [
+      "usd.simulator.read",
+      "usd.forecast.read"
+    ],
+    "selector": ".sim-order-book",
+    "action": "paper-orders-usd"
+  },
+  {
+    "id": "usd-simulator-ticket",
+    "name": "سفارش از نمودار دلار",
+    "href": "/?view=simulator&simAsset=usd&section=usd-simulator-ticket",
+    "permissions": [
+      "usd.simulator.automate",
+      "usd.forecast.read"
+    ],
+    "selector": ".sim-order-dialog[open]",
+    "action": "paper-ticket-usd"
+  },
+  {
+    "id": "paper-permissions",
+    "name": "دسترسی سفارش خودکار",
+    "href": "/?view=users&section=paper-permissions",
+    "permissions": [
+      "users.read",
+      "roles.write"
+    ],
+    "selector": "[data-permission=\"gold.simulator.automate\"]",
+    "action": "paper-permissions"
   }
 ]

@@ -1,180 +1,334 @@
 {
-  "version": "2026.12.04.1",
-  "title": "محیط حرفه‌ای تحلیل و ترسیم نمودار",
+  "version": "2026.12.04.2",
+  "title": "شبیه‌ساز سفارش‌گذاری روی نمودار طلا و دلار",
   "base": {
-    "front": "7ea5fd46599669766b917e717544a74bf9a2a3dc",
-    "backend": "5d1a9d12e68da81340ce0cf038b181002487e7a8"
+    "front": "fcdc212212333485377911fa8fddad617d9bdb2a",
+    "backend": "660d313ecc94ff256a55cd26e6adc5b790ee4be7"
   },
   "coverageOverrides": {
-    "front/src/app/layout.tsx": [
-      "chart",
-      "horizons",
-      "backtest",
-      "gold-history",
-      "usd",
-      "usd-horizons",
-      "usd-backtest",
-      "usd-history",
-      "factor-history",
+    "front/src/components/Chart.tsx": [
       "simulator",
       "usd-simulator",
-      "market-chart",
-      "workbench-drawings",
-      "workbench-studies"
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
     ],
-    "front/src/components/Dashboard.tsx": [
-      "chart",
-      "horizons",
-      "backtest",
-      "gold-history",
-      "usd",
-      "usd-horizons",
-      "usd-backtest",
-      "usd-history",
-      "factor-history",
+    "front/src/components/HorizonForecasts.tsx": [
       "simulator",
       "usd-simulator",
-      "market-chart",
-      "workbench-drawings",
-      "workbench-studies"
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
     ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "chart",
-      "horizons",
-      "backtest",
-      "gold-history",
-      "usd",
-      "usd-horizons",
-      "usd-backtest",
-      "usd-history",
-      "factor-history",
+    "front/src/components/ChartOrderLayer.tsx": [
       "simulator",
       "usd-simulator",
-      "market-chart",
-      "workbench-drawings",
-      "workbench-studies"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "usd",
-      "usd-horizons",
-      "usd-backtest",
-      "usd-history"
-    ],
-    "front/src/components/FactorHistory.tsx": [
-      "factor-history"
-    ],
-    "front/src/components/MarketCards.tsx": [
-      "market-chart"
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
     ],
     "front/src/components/Simulator.tsx": [
       "simulator",
-      "usd-simulator"
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
     ],
-    "front/src/lib/indicators.mjs": [
-      "chart",
-      "horizons",
-      "backtest",
-      "gold-history",
-      "usd",
-      "usd-horizons",
-      "usd-backtest",
-      "usd-history",
-      "factor-history",
+    "front/src/components/SimulatorTradingDesk.tsx": [
       "simulator",
       "usd-simulator",
-      "market-chart",
-      "workbench-drawings",
-      "workbench-studies"
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/components/SimulatorForecastCharts.tsx": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/app/simulator.css": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/src/components/ReleaseFocus.tsx": [
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice",
+      "paper-permissions"
     ],
     "backend/engine/access.cjs": [
-      "users",
-      "permissions"
+      "paper-permissions"
+    ],
+    "backend/engine/release-targets.json": [
+      "changes"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "changes"
+    ],
+    "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/docs/chart-orders.md": [
+      "changes"
+    ],
+    "front/src/lib/simulator-prices.mjs": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/simulator.cjs": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/simulator-advice.cjs": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/paper-orders.cjs": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/paper-order-ideas.cjs": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/engine/paper-reservations.cjs": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "backend/src/simulator.ts": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders",
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-advice",
+      "usd-simulator-advice"
+    ],
+    "front/releases/mobile/permissions-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/revision-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/simulator-orders-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/workbench-studies-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/simulator-advice-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-sources-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/workbench-drawings-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-history-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/monitoring-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/backtest-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/commodities-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-horizons-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-simulator-ticket-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/factors-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/changes-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/calendar-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/navigation-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/chart-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/markets-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/factor-history-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/simulator-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/chat-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/current.json": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-revision-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-simulator-orders-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/asset-tabs-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/market-chart-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/horizons-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/simulator-ticket-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/paper-permissions-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/account-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-backtest-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-factors-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/models-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/sources-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/gold-history-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-simulator-advice-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/users-mobile.png": [
+      "changes"
+    ],
+    "front/releases/mobile/usd-simulator-mobile.png": [
+      "changes"
     ]
   },
   "changes": [
     {
-      "target": "backtest",
-      "summary": "ابزارهای ترسیم و تنظیم نمایش به نمودار بک‌تست اضافه شد؛ محاسبات مبدأ ثابت تغییر نکرده‌اند."
+      "target": "simulator-orders",
+      "summary": "سفارش‌های Limit، Stop و Stop Limit طلا با رزرو موجودی، زنجیرهٔ خریدوفروش و خروج‌های جفت حد سود/ضرر روی سرور اجرا می‌شوند؛ اجرای معامله نیازمند نرخ معتبر و تازه است."
     },
     {
-      "target": "changes",
-      "summary": "محیط نمودار با ابزارهای ترسیم، تنظیمات و چیدمان شخصی به‌روزرسانی شد."
-    },
-    {
-      "target": "chart",
-      "summary": "نوار ابزار فشرده، ۸۶ ابزار ترسیم، ۱۷ نوع نمایش، مقایسهٔ بازارها و چیدمان چند نمودار اضافه شد؛ پیش‌بینی و عوامل حفظ شدند."
-    },
-    {
-      "target": "commodities",
-      "summary": "ابزارهای مشترک نمودار در تاریخچهٔ کالاها در دسترس‌اند؛ اطلاعات ناموجود ساخته نمی‌شوند."
-    },
-    {
-      "target": "factor-history",
-      "summary": "نمودار تاریخی هر عامل ابزارهای تحلیل و چیدمان شخصی مستقل دریافت کرد."
-    },
-    {
-      "target": "factors",
-      "summary": "کنترل مستقل «در فرمول / روی چارت» در کنار ابزارهای جدید حفظ شده است."
-    },
-    {
-      "target": "gold-history",
-      "summary": "تنظیمات جدید نمودار و اندیکاتورها در تاریخچهٔ تغییر پیش‌بینی طلا در دسترس‌اند."
-    },
-    {
-      "target": "horizons",
-      "summary": "چارت افق‌های پیش‌بینی، ابزارهای ترسیم و تنظیمات نمایش دریافت کرد؛ حاشیهٔ خطا حفظ شده است."
-    },
-    {
-      "target": "market-chart",
-      "summary": "نمودار تاریخی بازارها ابزارهای مشترک و فضای ذخیرهٔ جداگانه در همان بازار دارد."
-    },
-    {
-      "target": "markets",
-      "summary": "چیدمان شخصی نمودارهای بازارها در فضای همان بازار ذخیره می‌شود."
-    },
-    {
-      "target": "navigation",
-      "summary": "نسخهٔ جدید نمودار در صفحه‌های طلا، دلار و تاریخچه‌ها در دسترس است."
-    },
-    {
-      "target": "permissions",
-      "summary": "مدیر می‌تواند مجوز «ترسیم و ذخیرهٔ چیدمان شخصی» را برای هر بازار جداگانه تعیین کند."
+      "target": "usd-simulator-orders",
+      "summary": "سفارش خودکار دلار با سرمایه و سود به ریال، دفتر FIFO مستقل و رزرو موجودی اجرا می‌شود؛ حساب طلا با آن ترکیب نمی‌شود."
     },
     {
       "target": "simulator",
-      "summary": "ابزارهای تحلیل و ترسیم روی نمودار شبیه‌ساز طلا اضافه شد؛ محاسبات معامله تغییر نکرده‌اند."
-    },
-    {
-      "target": "usd",
-      "summary": "چارت دلار محیط تحلیل، ترسیم، مقایسه و ذخیرهٔ چیدمان شخصی دریافت کرد."
-    },
-    {
-      "target": "usd-backtest",
-      "summary": "نمودار بک‌تست دلار تنظیمات نمایش و ابزارهای ترسیم دریافت کرد."
-    },
-    {
-      "target": "usd-history",
-      "summary": "تاریخچهٔ تغییر پیش‌بینی دلار از محیط نمودار جدید استفاده می‌کند."
-    },
-    {
-      "target": "usd-horizons",
-      "summary": "نمودارهای افق‌های دلار از ابزارهای مشترک جدید استفاده می‌کنند."
+      "summary": "نمودار اصلی و شش افق پیش‌بینی طلا در شبیه‌ساز، همراه حاشیهٔ خطا و ابزارهای مشترک تحلیل؛ خریدوفروش از قیمت انتخاب‌شدهٔ چارت آغاز می‌شود."
     },
     {
       "target": "usd-simulator",
-      "summary": "چیدمان نمودار دلار شبیه‌ساز با دسترسی و فضای ذخیرهٔ مستقل بازار دلار نگه‌داری می‌شود."
+      "summary": "نمودار دلار به ریال و شش افق آینده به شبیه‌ساز اضافه شد؛ انتخاب سطح سفارش روی چارت با لمس و موس امکان‌پذیر است."
     },
     {
-      "target": "users",
-      "summary": "مجوز مستقل ترسیم و ذخیرهٔ چیدمان برای هر بازار اضافه شد؛ نقش‌های قبلی خودکار ارتقا نمی‌یابند."
+      "target": "simulator-ticket",
+      "summary": "فرم سفارش از چارت: نوع سفارش، واحد و عیار، مقدار، انقضا، سفارش قبلی و تا چهار خروج جزئی؛ جابه‌جایی خط فقط پس از تأیید ذخیره می‌شود."
     },
     {
-      "target": "workbench-drawings",
-      "summary": "خط، کانال، فیبوناچی، گن، الگو، اندازه‌گیری، شکل، متن و تصویر همراه با تنظیمات و درخت اشیا اضافه شدند؛ ذخیره‌ها مختص هر حساب‌اند."
+      "target": "usd-simulator-ticket",
+      "summary": "فرم سفارش دلار با سطح قیمت ریال به ازای هر دلار، مقدار دلاری، پیش‌نمایش بازار و کنترل موجودی آزاد حساب ریالی."
     },
     {
-      "target": "workbench-studies",
-      "summary": "جست‌وجوی اندیکاتور، تنظیم قیمت مبنا و ظاهر، پنهان‌سازی و ذخیرهٔ قالب اندیکاتورها اضافه شد."
+      "target": "simulator-advice",
+      "summary": "پیشنهاد سفارش طلا با رتبه‌بندی سود سناریوی مرکزی پس از هزینه‌ها، سقف تخصیص و بودجهٔ ریسک؛ انتخاب پیشنهاد فقط فرم بررسی را باز می‌کند و سفارش خودکار ثبت نمی‌کند."
+    },
+    {
+      "target": "usd-simulator-advice",
+      "summary": "پیشنهاد سفارش دلار بر اساس پیش‌بینی منتشرشده، همراه سناریوهای خطای تاریخی و هزینه‌های ریالی؛ با دادهٔ ناکافی، پیشنهاد ساخته نمی‌شود."
+    },
+    {
+      "target": "paper-permissions",
+      "summary": "مجوز مستقل سفارش خودکار برای هر بازار اضافه شد. نقش‌های موجود گسترش داده نشدند؛ لغو دسترسی، سفارش‌های باز همان حساب را متوقف و موجودی رزرو را آزاد می‌کند."
+    },
+    {
+      "target": "changes",
+      "summary": "مستندات روش اجرای سفارش، محدودیت نرخ و انقضا، دسترسی‌ها و تصاویر واقعی موبایل برای جریان سفارش‌گذاری و پیشنهادها اضافه شد."
     }
   ]
 }
