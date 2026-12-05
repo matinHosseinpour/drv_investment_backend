@@ -33,7 +33,10 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
  private async fetchJson(url:string,body?:any){return JSON.parse(await this.fetchText(url,body));}
  private saveHistory(id:string,parsed:any){const old=this.load(id+':history'),map=new Map((old?.rows||[]).map((r:any)=>[r.date,r]));for(const row of parsed.rows||[])map.set(row.date,row);this.save(id+':history',archives.merge(id,{...old,...parsed,rows:[...map.values()]}));}
  onApplicationBootstrap(){for(const asset of allAssets){const combined=archives.merge(asset.id,this.load(asset.id+':history'));if(combined.rows.length)this.save(asset.id+':history',combined);}if(this.enabled()){void this.refreshQuotes();void this.refreshIndustrial();void this.warmHistories();}}
- @Interval(2000) async tick(){if(!this.load('schedulerHeartbeat')||Date.now()-Date.parse(this.load('schedulerHeartbeat'))>=30000)this.save('schedulerHeartbeat',new Date().toISOString());if(this.enabled()&&!this.stopped){void this.refreshQuotes();void this.refreshIndustrial();void this.warmHistories();}}
+ @Interval(2000) async tick(){if(!this.load('schedulerHeartbeat')||Date.now()-Date.parse(this.load('schedulerHeartbeat'))>=30000)this.save('schedulerHeartbeat',new Date().toISOString());if(this.enabled()&&!this.stopped){void this.refreshQuotes();void this.refreshIndustrial();}}
+ // Daily archives have an hourly retrieval policy. Walking and parsing every
+ // archive on the two-second quote clock competes with interactive requests.
+ @Interval(60000) async historyTick(){if(this.enabled()&&!this.stopped)await this.warmHistories();}
  private async refreshQuotes(){
   if(this.quotes)return this.quotes;
   const state=this.load('quoteSchedule')||{lastAttemptAt:this.load('quotesAttempt')};if(!cadence.due('quotes',state))return;this.save('quotesAttempt',new Date().toISOString());

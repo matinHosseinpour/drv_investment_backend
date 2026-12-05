@@ -1,504 +1,59 @@
 {
-  "version": "1.5.6",
-  "title": "بازار و آرشیو، اپشن صندوق طلا و فضای کار جمع‌وجور",
+  "version": "1.5.7",
+  "title": "بهینه‌سازی سرعت نمودارها و کاهش پردازش تکراری",
   "base": {
-    "front": "d3edacf47e1b8255a0f8ca7e93954a90af071d28",
-    "backend": "e05fecde50a1a3a325004af1700bb394142e0e0d"
+    "front": "2beb8933b972736589297094aa1da45dde8af34c",
+    "backend": "5a019d0619e22785d6f4182d6e7bd63c80dbea24"
   },
+  "changes": [
+    {
+      "target": "factors",
+      "summary": "قیمت واقعی اونس پیش از آماده‌شدن پیش‌بینی نمایش داده می‌شود؛ دریافت قیمت، اطلاعات مدل و پیش‌بینی هم‌زمان و گزارش ثابت بدون پردازش دوباره ارائه می‌شود."
+    },
+    {
+      "target": "usd-factors",
+      "summary": "گزارش آمادهٔ دلار برای همان نسخهٔ داده و همان روز دوباره استفاده می‌شود؛ تغییر نسخهٔ داده کش را باطل می‌کند و پیش‌بینی و آرشیو کامل حفظ می‌شوند."
+    },
+    {
+      "target": "monitoring",
+      "summary": "بررسی آرشیوهای روزانه از چرخهٔ 2 ثانیه‌ای نرخ بازار جدا شد؛ نرخ روز با همان تناوب و آرشیو با سیاست زمانی مستقل بررسی می‌شود."
+    },
+    {
+      "target": "changes",
+      "summary": "کاهش کار تکراری سرور، کش محدود و وابسته به نسخهٔ فایل، دریافت موازی داده و نمایش زودتر قیمت واقعی؛ دسترسی‌ها همچنان برای هر درخواست بررسی می‌شوند."
+    }
+  ],
   "coverageOverrides": {
-    "front/src/components/Chart.tsx": [
-      "factors",
-      "usd-factors",
-      "iran-gold",
-      "dataset-chart",
-      "backtest"
-    ],
-    "front/src/components/ArchiveCoverage.tsx": [
-      "archive-coverage"
-    ],
-    "front/src/components/PersonalAssetChart.tsx": [
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "front/src/lib/simulator-prices.mjs": [
-      "usd-factors"
-    ],
-    "front/src/components/ModelSettings.tsx": [
-      "factors",
-      "usd-factors",
-      "daily-model-settings"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "factors",
-      "usd-factors",
-      "daily-model-settings"
-    ],
-    "front/test/chart-semantics.test.mjs": [
-      "changes"
-    ],
-    "front/src/lib/chart-semantics.ts": [
-      "factors",
-      "usd-factors",
-      "iran-gold",
-      "dataset-chart",
-      "backtest"
-    ],
-    "front/src/components/ChartCompare.tsx": [
-      "istanbul",
-      "usd-aed"
-    ],
-    "front/src/lib/app-version.json": [
-      "changes"
-    ],
-    "front/src/components/IranGoldChart.tsx": [
-      "iran-gold"
-    ],
-    "front/test/simulator-prices.test.mjs": [
-      "changes"
-    ],
-    "front/src/lib/chart-appearance.mjs": [
-      "factors",
-      "usd-factors",
-      "iran-gold",
-      "dataset-chart",
-      "backtest"
-    ],
-    "front/src/components/DatasetChart.tsx": [
-      "dataset-chart",
-      "archive-coverage"
-    ],
-    "front/AGENTS.md": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "factors",
-      "usd-factors",
-      "iran-gold",
-      "dataset-chart",
-      "backtest"
-    ],
-    "backend/engine/iran-market-sources.cjs": [
-      "usd-factors",
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "archive-coverage",
-      "monitoring"
-    ],
-    "backend/engine/markets.cjs": [
-      "usd-factors",
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "archive-coverage",
-      "monitoring"
-    ],
-    "backend/docs/main-forecast-band.md": [
-      "changes"
-    ],
-    "backend/engine/access.cjs": [
-      "roles",
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "gold-options",
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "backend/src/series.ts": [
-      "dataset-chart",
-      "istanbul",
-      "usd-aed",
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "backend/test/iran-market.test.mjs": [
-      "changes"
-    ],
-    "backend/src/markets.ts": [
-      "usd-factors",
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "archive-coverage",
-      "monitoring"
-    ],
-    "backend/test/daily-origin.test.mjs": [
-      "changes"
-    ],
-    "backend/test/iran-market-browser.mjs": [
-      "changes"
-    ],
-    "backend/src/technical.ts": [
-      "usd-factors",
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "archive-coverage",
-      "monitoring"
-    ],
-    "backend/tools/release-preview.mjs": [
-      "changes"
-    ],
-    "backend/seed/archive-coverage.json": [
-      "dataset-chart",
-      "archive-coverage"
+    "backend/src/models.ts": [
+      "factors"
     ],
     "backend/src/usd-models.ts": [
       "usd-factors"
     ],
-    "backend/docs/iran-gold.md": [
-      "changes"
-    ],
-    "backend/engine/market-archive.cjs": [
-      "usd-factors",
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "archive-coverage",
+    "backend/src/markets.ts": [
       "monitoring"
     ],
-    "backend/engine/series-catalogue.cjs": [
-      "dataset-chart",
-      "istanbul",
-      "usd-aed",
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "backend/engine/gold-models-engine.js": [
-      "factors",
-      "daily-model-settings"
-    ],
-    "backend/seed/series-catalogue.json": [
-      "dataset-chart",
-      "archive-coverage"
-    ],
-    "backend/test/v22.test.mjs": [
+    "backend/engine/versioned-cache.cjs": [
       "changes"
     ],
-    "backend/tools/collect-iran-market-history.cjs": [
+    "backend/test/performance.test.mjs": [
       "changes"
     ],
-    "backend/test/iran-gold.test.mjs": [
+    "backend/test/performance-browser.mjs": [
       "changes"
     ],
-    "backend/tools/extend-series-archive.cjs": [
-      "changes"
-    ],
-    "backend/src/models.ts": [
-      "factors",
-      "daily-model-settings"
-    ],
-    "backend/engine/release-targets.json": [
-      "iran-gold",
-      "istanbul",
-      "usd-aed",
-      "archive-coverage",
-      "daily-model-settings"
-    ],
-    "backend/src/main.ts": [
-      "iran-gold"
-    ],
-    "backend/tools/import-bourseeye-archive.py": [
-      "changes"
-    ],
-    "backend/test/markets.test.mjs": [
-      "changes"
-    ],
-    "backend/src/iran-gold.ts": [
-      "iran-gold"
-    ],
-    "backend/seed/iran-market-history.json.gz": [
-      "usd-factors",
-      "iran-gold",
-      "istanbul",
-      "usd-aed"
-    ],
-    "backend/seed/series-archive.json.gz": [
-      "dataset-chart",
-      "archive-coverage"
-    ],
-    "backend/engine/iran-gold.cjs": [
-      "iran-gold"
-    ],
-    "backend/docs/forecast-halo.md": [
-      "changes"
-    ],
-    "backend/tools/capture-release.mjs": [
-      "changes"
-    ],
-    "front/src/lib/main-forecast-band.mjs": [
-      "iran-gold"
-    ],
-    "backend/engine/model-history-tail.cjs": [
-      "factors",
-      "iran-gold"
-    ],
-    "backend/seed/model-history-tail.json.gz": [
-      "factors",
-      "iran-gold"
-    ],
-    "backend/tools/collect-model-history-tail.py": [
-      "changes"
-    ],
-    "backend/engine/usd-data.cjs": [
-      "usd-factors"
-    ],
-    "backend/test/core.test.mjs": [
-      "changes"
-    ],
-    "backend/test/usd-models-service.test.mjs": [
+    "backend/docs/performance.md": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "front/src/components/DesktopWorkspace.tsx": [
-      "navigation",
-      "gold-options"
-    ],
-    "front/src/app/compact-workspace.css": [
-      "navigation",
-      "factors",
-      "usd-factors",
-      "dataset-chart",
-      "gold-options",
-      "chat",
-      "account",
-      "sources",
-      "models",
-      "calendar",
-      "monitoring",
-      "simulator",
-      "roles"
-    ],
-    "front/src/app/layout.tsx": [
-      "navigation",
-      "factors",
-      "dataset-chart",
-      "gold-options",
-      "chat",
-      "account",
-      "calendar",
-      "monitoring"
-    ],
-    "front/src/components/Workspace.tsx": [
-      "navigation",
-      "factors"
-    ],
-    "front/src/components/Dashboard.tsx": [
-      "navigation",
-      "backtest",
-      "chat",
-      "account",
-      "sources",
-      "models"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "navigation",
-      "chat",
-      "account"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "navigation",
-      "usd-factors"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "navigation"
-    ],
-    "front/src/components/FundFlowChart.tsx": [
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "front/src/components/GoldOptions.tsx": [
-      "gold-options"
-    ],
-    "front/src/app/gold-options/page.tsx": [
-      "gold-options"
-    ],
-    "front/src/app/bug-chat.css": [
-      "support-report",
-      "chat"
-    ],
-    "front/src/components/BugReportHub.tsx": [
-      "support-report"
-    ],
-    "front/src/components/ChatComposer.tsx": [
-      "support-report",
-      "chat"
-    ],
-    "front/src/components/FloatingBugButton.tsx": [
-      "support-report",
-      "chat"
-    ],
-    "front/src/components/ScreenshotReport.tsx": [
-      "support-report"
-    ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "usd-factors"
-    ],
-    "backend/src/gold-options.ts": [
-      "gold-options"
-    ],
-    "backend/engine/gold-options.cjs": [
-      "gold-options"
-    ],
-    "backend/engine/fund-flows.cjs": [
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "backend/seed/fund-flows-global.json": [
-      "global-fund-flow"
-    ],
-    "backend/seed/fund-flows-iran.json.gz": [
-      "iran-fund-flow"
-    ],
-    "front/test/native-datafeed.test.mjs": [
-      "changes"
-    ],
-    "backend/test/workspace-features-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/native-controls-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/chat-keyboard-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/fund-flows.test.mjs": [
-      "changes"
-    ],
-    "backend/test/gold-options.test.mjs": [
-      "changes"
-    ],
-    "backend/tools/import-fund-flows.cjs": [
-      "changes"
-    ],
-    "backend/docs/gold-options.md": [
-      "changes"
-    ],
-    "backend/src/chat.ts": [
-      "support-report",
-      "chat"
-    ],
-    "backend/test/support.test.mjs": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/native-storage.ts": [
+    "front/src/components/ModelChart.tsx": [
       "factors",
       "usd-factors"
     ],
-    "backend/test/releases-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/desktop-workspace-browser.mjs": [
-      "changes"
-    ],
-    "backend/docs/support-button.md": [
-      "support-report"
-    ],
-    "front/src/lib/report-capture.ts": [
-      "support-report"
-    ],
-    "backend/test/technical.test.mjs": [
+    "front/src/lib/app-version.json": [
       "changes"
     ]
-  },
-  "changes": [
-    {
-      "target": "factors",
-      "summary": "تمام پیش‌بینی‌های گذشته و آینده آبی و نقطه‌چین شدند. بازآموزی مدل اونس در هر مبدأ روزانه فقط از نتایج محقق‌شدهٔ قبل از همان مبدأ استفاده می‌کند."
-    },
-    {
-      "target": "usd-factors",
-      "summary": "حذف ناخواستهٔ تاریخچه توسط گزارش کوتاه اصلاح شد؛ آرشیو دلار از سال 2000، دادهٔ منتشرشدهٔ 13 آذر و نرخ روز با زمان و منبع مشخص نمایش داده می‌شوند. نرخ قدیمی منبع اصلی می‌تواند از منبع جایگزین تازه‌تر دریافت شود."
-    },
-    {
-      "target": "iran-gold",
-      "summary": "نمودار مهم طلای ایران 18 عیار با قیمت واقعی مستقل و پیش‌بینی فرمول V1 اضافه شد؛ بازسازی روزانه از ورودی‌های قبل از هر روز و آینده از پیش‌بینی اونس و دلار همان تاریخ محاسبه می‌شود."
-    },
-    {
-      "target": "istanbul",
-      "summary": "دلار استانبول به مجموعهٔ نمودارها، جست‌وجوی نماد و پایش اضافه شد؛ واحد تومان و محدودیت پوشش آرشیو مشخص است."
-    },
-    {
-      "target": "usd-aed",
-      "summary": "دلار ضمنی درهم امارات اضافه شد: قیمت درهم در ایران ضرب در 3.6725؛ نرخ محاسبه‌شده با قیمت معاملهٔ مستقل دلار اشتباه گرفته نمی‌شود."
-    },
-    {
-      "target": "dataset-chart",
-      "summary": "آرشیوهای قیمت پژوهش با تاریخ‌های منتشرشدهٔ بیشتر تکمیل شدند؛ مقادیر قبلی حفظ و تاریخ‌های فاقد مشاهده مشخص شدند."
-    },
-    {
-      "target": "archive-coverage",
-      "summary": "پوشش هر آرشیو از بازهٔ درخواستی سال 2000 و تاریخ اولین و آخرین مشاهده قابل بررسی است. تاریخ‌های فاقد منبع و داده‌های قبل از شروع ابزار ساخته نشده‌اند."
-    },
-    {
-      "target": "daily-model-settings",
-      "summary": "تنظیمات مدل اونس بازآموزی روزانه و شروع بازه از سال 2000 را نشان می‌دهد؛ نبود ورودی یا نمونهٔ آموزش کافی همچنان بدون پیش‌بینی می‌ماند."
-    },
-    {
-      "target": "roles",
-      "summary": "مجوزهای مشاهدهٔ پیش‌بینی و فرمول طلای ایران و نمودارهای جدید مستقل‌اند؛ دسترسی نقش‌های سفارشی قبلی گسترش پیدا نمی‌کند."
-    },
-    {
-      "target": "monitoring",
-      "summary": "منابع و پوشش بازارهای جدید و تاریخچهٔ تکمیلی در پایش داده‌ها لحاظ شدند؛ زمان مشاهده از زمان دریافت جدا می‌ماند."
-    },
-    {
-      "target": "backtest",
-      "summary": "خط تمام پیش‌بینی‌ها در نمودارهای تحلیل و بک‌تست نیز آبی و نقطه‌چین است؛ فاصله‌های فاقد پیش‌بینی حفظ می‌شوند."
-    },
-    {
-      "target": "changes",
-      "summary": "افزوده‌شدن بازارها و اپشن صندوق طلا، گسترش آرشیوهای موجود، پیش‌بینی روزانه و نقطه‌چین، منوی همبرگری و گزارش پشتیبانی یک‌مرحله‌ای با محدودیت پوشش دادهٔ شفاف."
-    },
-    {
-      "target": "navigation",
-      "summary": "منوی پایین موبایل حذف و منوی همبرگری مشترک با لینک‌های متناسب با دسترسی اضافه شد؛ سایدبار دسکتاپ حفظ و جمع‌وجورتر شد."
-    },
-    {
-      "target": "support-report",
-      "summary": "گزارش پشتیبانی در یک صفحه: تصویر قابل علامت‌گذاری، متن، ویس و ارسال؛ ارسال تصویر بدون متن و نگهداری پیش‌نویس هنگام خطا اصلاح شد."
-    },
-    {
-      "target": "gold-options",
-      "summary": "ابزار تحلیل اختیار اروپایی واحد صندوق‌های طلای ایران با ورودی مشخصات قرارداد، ارزش مدل، نوسان ضمنی، حساسیت‌ها، سود و زیان و سربه‌سر چند قرارداد؛ معادل طلای 18 عیار با فرض روشن نسبت ثابت."
-    },
-    {
-      "target": "iran-fund-flow",
-      "summary": "دو معیار مستقل خالص پول حقیقی و صدور و ابطال صندوق‌های پوشش‌داده‌شدهٔ ایران، با تعداد صندوق‌های دارای مشاهده و محدودیت عضویت تاریخی اضافه شد."
-    },
-    {
-      "target": "global-fund-flow",
-      "summary": "جریان پول ماهانهٔ عمومی صندوق‌های جهانی در 2026 و جریان طلای فصلانهٔ آرشیوی جدا نمایش داده می‌شوند؛ پوشش پولی کامل تاریخی هنوز دریافت نشده است."
-    },
-    {
-      "target": "chat",
-      "summary": "پیام‌رسان با حذف فضای رزروشدهٔ منوی پایین و حفظ جای ورودی هنگام نمایش صفحه‌کلید جمع‌وجور شد."
-    },
-    {
-      "target": "sources",
-      "summary": "صفحهٔ منابع با فاصله‌های کمتر و منوی همبرگری مشترک نمایش داده می‌شود."
-    },
-    {
-      "target": "models",
-      "summary": "صفحهٔ فرمول‌ها و راهنمای ورودی‌ها با فاصله‌های کمتر و ناوبری مشترک نمایش داده می‌شود."
-    },
-    {
-      "target": "account",
-      "summary": "صفحهٔ حساب و تنظیمات با فاصله‌های کمتر و ناوبری مشترک نمایش داده می‌شود."
-    },
-    {
-      "target": "calendar",
-      "summary": "صفحهٔ تقویم با ناوبری همبرگری و فاصله‌های کمتر در موبایل و دسکتاپ نمایش داده می‌شود."
-    },
-    {
-      "target": "simulator",
-      "summary": "فضای شبیه‌ساز با فاصله‌های کمتر و ناوبری مشترک نمایش داده می‌شود."
-    }
-  ]
+  }
 }
