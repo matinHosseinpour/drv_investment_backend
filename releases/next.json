@@ -1,49 +1,30 @@
 {
-  "version": "1.5.8",
-  "title": "رویدادهای خودکار ایران و جهانی با تنظیم مستقل هر نمودار",
+  "version": "1.5.9",
+  "title": "نمایش اختیاری رویدادهای گذشته در هر نمودار",
   "base": {
-    "front": "9dbd6cbd9b3d7732eaa9c9e22ea23822cb506371",
-    "backend": "b8b4e28127a093f0b4bdaf1f5fa20453b74defd3"
+    "front": "8e1b7d8c03783a357ba1de093fdfc570437718a7",
+    "backend": "88ee4b5282418d07f3fa6b32fd58e9be1a0dcd78"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "تنظیم منطقهٔ رویدادها برای هر نمودار: فقط ایران، فقط جهانی یا هر دو؛ انتخاب منطقه، اهمیت و نمایش در چیدمان همان نمودار ذخیره می‌شود."
+      "summary": "گزینهٔ «نمایش رویدادهای گذشته» به تنظیمات تقویم هر چارت اضافه شد؛ پیش‌فرض خاموش است و امروز و آینده بر اساس روز تهران باقی می‌مانند."
     },
     {
       "target": "usd",
-      "summary": "فیلتر مستقل رویدادهای ایرانی و جهانی روی نمودار دلار و سایر نمودارها؛ تغییر آن محاسبهٔ مدل را اجرا نمی‌کند."
-    },
-    {
-      "target": "calendar",
-      "summary": "دریافت خودکار اطلاعیه‌های تاریخ‌دار مرکز مبادله، گزارش‌های بانک مرکزی و اعلان‌های ایبنا؛ تاریخ انتشار از تاریخ برگزاری جدا و منطقه در تقویم قابل انتخاب است."
-    },
-    {
-      "target": "monitoring",
-      "summary": "منابع ایران و جهانی هر ساعت به‌طور خودکار بررسی می‌شوند؛ خطاها و آخرین دریافت نمایش داده می‌شود و رویدادهای قبلی در خطای منبع حفظ می‌شوند."
+      "summary": "نمایش گذشته در نمودار دلار و سایر چارت‌ها مستقل ذخیره می‌شود؛ فیلتر منطقه و اهمیت هم‌زمان روی نشانگرها و فهرست رویدادها اعمال می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "تقویم مشترک ایران و جهانی با منابع مشخص، تاریخ شمسی، حفظ ویرایش‌های مدیر و تنظیم مستقل هر چارت."
+      "summary": "تنظیم گذشته پس از بارگذاری مجدد و تغییر نمای موبایل حفظ می‌شود؛ تنظیمات قدیمی هم با گذشتهٔ خاموش باز می‌شوند و آرشیو تقویم حفظ است."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/CalendarWorkspace.tsx": [
-      "calendar"
-    ],
-    "front/src/components/Chart.tsx": [
-      "chart",
-      "usd"
-    ],
     "front/src/components/ChartCalendar.tsx": [
       "chart",
       "usd"
     ],
-    "front/src/lib/calendar-view.mjs": [
-      "chart",
-      "calendar"
-    ],
-    "front/src/lib/chart-workbench.mjs": [
+    "front/src/components/Chart.tsx": [
       "chart",
       "usd"
     ],
@@ -51,45 +32,28 @@
       "chart",
       "usd"
     ],
-    "front/src/lib/app-version.json": [
-      "changes"
+    "front/src/lib/calendar-view.mjs": [
+      "chart",
+      "usd"
     ],
-    "front/docs/economic-calendar.md": [
+    "front/src/lib/app-version.json": [
       "changes"
     ],
     "front/test/calendar.test.mjs": [
       "changes"
     ],
-    "backend/src/calendar.ts": [
-      "calendar"
-    ],
-    "backend/engine/calendar-sources.cjs": [
-      "calendar"
-    ],
-    "backend/engine/calendar-iran.cjs": [
-      "calendar"
-    ],
-    "backend/engine/data-cadence.cjs": [
-      "monitoring"
-    ],
-    "backend/seed/economic-calendar-iran.json": [
-      "calendar"
-    ],
-    "backend/docs/economic-calendar.md": [
-      "changes"
-    ],
-    "backend/test/calendar.test.mjs": [
+    "front/docs/economic-calendar.md": [
       "changes"
     ],
     "backend/test/calendar-region-browser.mjs": [
       "chart",
       "usd"
     ],
-    "backend/tools/release-preview.mjs": [
-      "calendar"
+    "backend/test/halo-controls-browser.mjs": [
+      "changes"
     ],
-    "backend/tools/capture-release.mjs": [
-      "chart"
+    "backend/docs/economic-calendar.md": [
+      "changes"
     ],
     "backend/releases/next.json": [
       "changes"
