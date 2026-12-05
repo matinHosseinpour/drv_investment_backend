@@ -1,25 +1,35 @@
 {
-  "version": "1.5.3",
-  "title": "یکپارچگی کنترل‌ها و قاب نمودار",
+  "version": "1.5.4",
+  "title": "رفع تکرار سری‌ها و برچسب‌های نمودار",
   "base": {
-    "front": "d0c48fa245f8b81d11fe6da719a374ba02ad1a8a",
-    "backend": "9a729bac7453c49a90d014b12ae78604a932e94f"
+    "front": "c3678d92c78c92aca0ec27589f3a82cc9a42fe44",
+    "backend": "d846187fc2b830bfa12e1a65fa253ef90b72eeed"
   },
   "coverageOverrides": {
-    "front/src/modules/financial-chart/financial-chart.css": [
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "factors",
       "usd-factors",
       "dataset-chart",
       "financial-silver",
       "financial-copper"
     ],
+    "front/src/modules/financial-chart/native-studies.mjs": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/test/native-studies.test.mjs": [
+      "changes"
+    ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "backend/tools/verify-live-deployment.py": [
+    "backend/test/financial-module-browser.mjs": [
       "changes"
     ],
-    "backend/test/live_runtime_test.py": [
+    "backend/test/native-layout-browser.mjs": [
       "changes"
     ],
     "backend/releases/next.json": [
@@ -29,27 +39,27 @@
   "changes": [
     {
       "target": "factors",
-      "summary": "کادر عوامل، کنترل‌ها و نمودار طلا به یک قاب پیوسته تبدیل شدند؛ فاصلهٔ خالی و گوشه‌ها و مرزهای جداگانه حذف شدند."
+      "summary": "سری‌ها و هاله‌های تکراری نمودار طلا هنگام بازیابی چیدمان حذف می‌شوند و با رفرش و تغییر اندازه دوباره ساخته نمی‌شوند."
     },
     {
       "target": "usd-factors",
-      "summary": "کنترل‌های بالای نمودار دلار بدون فاصله به هدر اصلی چسبیده‌اند و بخشی از همان قاب نمودار هستند."
+      "summary": "سری‌ها و نمادهای قدیمی نامعتبر دلار هنگام بازیابی پاک‌سازی می‌شوند؛ قیمت و پیش‌بینی فقط یک بار رسم می‌شوند."
     },
     {
       "target": "dataset-chart",
-      "summary": "کنترل‌ها و نمودار داده‌های جمع‌آوری‌شده در یک قاب یکپارچه و پیوسته نمایش داده می‌شوند."
+      "summary": "بازیابی چیدمان و قالب اندیکاتورها بدون ساخت سری‌های تکراری انجام می‌شود."
     },
     {
       "target": "financial-silver",
-      "summary": "قاب کنترل‌های نقره با خود نمودار یکپارچه شد و فاصلهٔ میان دو بخش حذف شد."
+      "summary": "هر سری سامانه در نمودار نقره تنها یک نمونه دارد و ترسیم‌ها و اندیکاتورهای شخصی حفظ می‌شوند."
     },
     {
       "target": "financial-copper",
-      "summary": "کنترل‌های نمودار مس بدون قاب جدا و فاصلهٔ خالی، در ادامهٔ خود نمودار قرار گرفته‌اند."
+      "summary": "تکرار سری‌های سامانه هنگام بازیابی نمودار مس رفع شد."
     },
     {
       "target": "changes",
-      "summary": "یکپارچگی قاب نمودارها در موبایل، دسکتاپ و هر دو تم بهبود یافت؛ بررسی سلامت انتشار نیز با اندازهٔ جدید صفحهٔ ورود سازگار شد."
+      "summary": "رفع تکرار سری‌ها و برچسب‌های محور در موبایل و دسکتاپ با حفظ چیدمان و ترسیم‌های شخصی."
     }
   ]
 }
