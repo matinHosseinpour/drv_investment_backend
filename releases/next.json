@@ -1,9 +1,9 @@
 {
-  "version": "1.5.4",
-  "title": "رفع تکرار سری‌ها و برچسب‌های نمودار",
+  "version": "1.5.5",
+  "title": "هماهنگی کنترل‌ها و افزودن نماد در نمودار",
   "base": {
-    "front": "c3678d92c78c92aca0ec27589f3a82cc9a42fe44",
-    "backend": "d846187fc2b830bfa12e1a65fa253ef90b72eeed"
+    "front": "c0c221168c6aa22dd58918ba2bfc9378e2d3bb7b",
+    "backend": "f0da1bf02e80cbcc317d80c31f290ada84d69d95"
   },
   "coverageOverrides": {
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
@@ -20,16 +20,27 @@
       "financial-silver",
       "financial-copper"
     ],
-    "front/test/native-studies.test.mjs": [
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/financial-chart.css": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/test/native-datafeed.test.mjs": [
       "changes"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "backend/test/financial-module-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/native-layout-browser.mjs": [
+    "backend/test/native-controls-browser.mjs": [
       "changes"
     ],
     "backend/releases/next.json": [
@@ -39,27 +50,27 @@
   "changes": [
     {
       "target": "factors",
-      "summary": "سری‌ها و هاله‌های تکراری نمودار طلا هنگام بازیابی چیدمان حذف می‌شوند و با رفرش و تغییر اندازه دوباره ساخته نمی‌شوند."
+      "summary": "نمایش نمادهای افزوده‌شده از + و حفظ آن‌ها هنگام تغییر اندازهٔ صفحه اصلاح شد. حذف یا مخفی‌کردن پیش‌بینی و هاله با کنترل‌های بالا هماهنگ است و روشن‌کردن دوباره آن‌ها را بازمی‌گرداند."
     },
     {
       "target": "usd-factors",
-      "summary": "سری‌ها و نمادهای قدیمی نامعتبر دلار هنگام بازیابی پاک‌سازی می‌شوند؛ قیمت و پیش‌بینی فقط یک بار رسم می‌شوند."
+      "summary": "حذف یا مخفی‌کردن پیش‌بینی و هاله از داخل نمودار با دکمه‌های بالا هماهنگ است و روشن‌کردن دوباره، سری را بازمی‌گرداند. افزودن نماد هنگام تغییر نمایش پایدارتر شده و گزینه‌های افزودن در موبایل در دسترس هستند."
     },
     {
       "target": "dataset-chart",
-      "summary": "بازیابی چیدمان و قالب اندیکاتورها بدون ساخت سری‌های تکراری انجام می‌شود."
+      "summary": "افزودن نماد از + و بازیابی آن پایدارتر شد؛ گزینه‌های انتخاب مقیاس در موبایل بالای نوار پایین قرار می‌گیرند."
     },
     {
       "target": "financial-silver",
-      "summary": "هر سری سامانه در نمودار نقره تنها یک نمونه دارد و ترسیم‌ها و اندیکاتورهای شخصی حفظ می‌شوند."
+      "summary": "افزودن و حذف نمادهای مقایسه‌ای پایدارتر شد و گزینه‌های انتخاب مقیاس در موبایل بالای نوار پایین قرار می‌گیرند."
     },
     {
       "target": "financial-copper",
-      "summary": "تکرار سری‌های سامانه هنگام بازیابی نمودار مس رفع شد."
+      "summary": "افزودن و حذف نمادهای مقایسه‌ای پایدارتر شد و گزینه‌های انتخاب مقیاس در موبایل بالای نوار پایین قرار می‌گیرند."
     },
     {
       "target": "changes",
-      "summary": "رفع تکرار سری‌ها و برچسب‌های محور در موبایل و دسکتاپ با حفظ چیدمان و ترسیم‌های شخصی."
+      "summary": "هماهنگی کنترل‌های نمودار با حذف و مخفی‌کردن سری‌ها و اصلاح دسترسی به گزینه‌های افزودن نماد در موبایل."
     }
   ]
 }
