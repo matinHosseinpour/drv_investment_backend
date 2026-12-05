@@ -49,3 +49,32 @@ card's series; it does not retain the prior price model's overlays.
 
 `/data/:id` provides a permission-checked detail destination for any catalogue
 entry without adding a card to the user's board.
+
+## Archive display and source limits
+
+The native chart opens a new workspace on the entire available range from 2000,
+including forecasts. Existing saved zooms remain intact; “کل آرشیو” restores the
+full range on mobile and desktop. Pre-2000 warm-up stays in model inputs and is
+not fabricated onto the visible boundary. Gold rendering uses daily calendar
+output, preserving its adjusted-origin and non-evaluation labels.
+
+The explicit EUR/AED supplements extend their published observations to
+2008-01-21. The AED-implied USD chart inherits those dates and the existing 3.6725
+conversion. TGJU/current stored observations win overlaps. Supplemental records
+remain close-only, in toman, with provider URLs, hashes and non-vintage status.
+`tools/extend-currency-archive.cjs` imports only explicitly downloaded public
+Alanchand EUR/AED files; bulk refreshes preserve those supplements.
+
+2000 is the requested boundary, not a claim that every instrument existed then.
+Iranian gold, city-specific FX, later funds, USDT and unavailable research series
+retain their genuine first observations and null gaps. The IMF CPI query
+IRN.CPI._T.IX.M confirmed null pre-April-2004 observations; those rows cannot
+supply a 1999/2000 CPI input. Annual inflation, official FX and theoretical gold
+parity are never substituted for the corresponding monthly CPI or free-market
+price history. Each chart exposes actual coverage; model charts also expose the
+first calculable historical target separately.
+
+Native range restoration waits for both primary data and managed studies after
+updates. The saved calendar window is reapplied after a price/forecast refresh;
+responsive remounts retain the user's chosen time range. This prevents a late
+forecast or a phone/desktop resize from silently moving the start of the chart.

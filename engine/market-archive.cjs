@@ -7,7 +7,7 @@ function coverage(rows,start='2000-01-01'){
 }
 // Supplemental archives fill dates only. Existing stored observations win.
 function merge(id,current){
- const document=archive(),sources=[document.assets[id],...(id==='usd'?[document.assets.usd_pre2011,document.assets.usd_supplement]:id==='gold18'?[document.assets.gold18_supplement]:[])].filter(Boolean),map=new Map();
+ const document=archive(),sources=[document.assets[id],...(id==='usd'?[document.assets.usd_pre2011]:[]),document.assets[id+'_supplement']].filter(Boolean),map=new Map();
  for(const source of [...sources].reverse())for(const row of source.rows)map.set(row.date,row);
  for(const row of current?.rows||[])map.set(row.date,row);
  const rows=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));

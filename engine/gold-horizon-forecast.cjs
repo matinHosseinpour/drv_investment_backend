@@ -15,7 +15,7 @@ class Engine{
  async run(options={}, {onProgress=()=>{},shouldCancel=()=>false}={}){
   const version=options.model||this.archive.models.at(-1).id,spec=this.archive.models.find(m=>m.id===version);if(!spec)throw Error('UNKNOWN_MODEL');
   const live=options.live===true,requested=options.originDate||(live?tehranDay():this.archive.asOfDate);
-  if(live&&(!dates.validDate(requested)||requested<'2015-01-01'||requested>tehranDay()))throw Error('INVALID_LIVE_ORIGIN');
+  if(live&&(!dates.validDate(requested)||requested<'2000-01-01'||requested>tehranDay()))throw Error('INVALID_LIVE_ORIGIN');
   const origin=live?requested:fixed.originDate(this.archive,requested,this.excludeFlagged),frozen=fixed.freezeData(this.archive,origin),context=new direct.Engine(frozen,{excludeFlagged:this.excludeFlagged}),row=live?liveOrigin(context,this.archive,origin):context.historyMap.get(origin);
   if(!row)throw Error('MISSING_ORIGIN');
   if(live)row.liveBasis.featureCarry=row.liveBasis.featureCarry.filter(input=>spec.featureIds.includes(input.id));

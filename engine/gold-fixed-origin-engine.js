@@ -26,11 +26,11 @@ function freezeData(data,cutoff){
 }
 
 function originDate(data,requested,excludeFlagged){
- if(!dates.validDate(requested)||requested<'2015-01-01'||requested>data.asOfDate)throw Error('INVALID_ORIGIN_DATE');
+ if(!dates.validDate(requested)||requested<'2000-01-01'||requested>data.asOfDate)throw Error('INVALID_ORIGIN_DATE');
  const two=new Map(data.series.DGS2),ten=new Map(data.series.DGS10),flagged=new Set(excludeFlagged?data.goldFlaggedDates:[]);
  const joint=data.gold.filter(([d,p])=>d<=requested&&finite(p)&&p>0&&finite(two.get(d))&&finite(ten.get(d))&&!flagged.has(d));
  const date=joint.at(-1)?.[0];
- if(!date||date<'2015-01-01'||epoch(requested)-epoch(date)>7*DAY)throw Error('NO_RECENT_JOINT_ORIGIN');
+ if(!date||date<'2000-01-01'||epoch(requested)-epoch(date)>7*DAY)throw Error('NO_RECENT_JOINT_ORIGIN');
  return date;
 }
 

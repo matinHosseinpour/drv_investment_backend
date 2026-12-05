@@ -1,6 +1,6 @@
 {
   "schema": "archive_coverage_1",
-  "generatedAt": "2026-12-05T13:50:06.634Z",
+  "generatedAt": "2026-12-05T20:42:33.682Z",
   "requestedStart": "2000-01-01",
   "policy": "Observation coverage only. Native monthly, quarterly and event frequencies are retained. Missing pre-inception or unavailable periods are not synthesized. Current retrieved archives are not point-in-time publication vintages.",
   "series": [
@@ -4875,30 +4875,30 @@
     {
       "id": "eur",
       "requestedStart": "2000-01-01",
-      "first": "2012-06-28",
-      "last": "2026-12-03",
-      "observations": 3788,
+      "first": "2008-01-21",
+      "last": "2026-12-05",
+      "observations": 5803,
       "status": "partial",
       "missingBefore": {
         "from": "2000-01-01",
-        "through": "2012-06-27"
+        "through": "2008-01-20"
       },
       "policy": "Native observations only; no interpolation, estimated annual rates, fabricated candles or pre-inception values. Observation date does not prove original publication availability.",
-      "warmupFirst": "2012-06-28"
+      "warmupFirst": "2008-01-21"
     },
     {
       "id": "aed",
       "requestedStart": "2000-01-01",
-      "first": "2012-09-01",
-      "last": "2026-12-03",
-      "observations": 3718,
+      "first": "2008-01-21",
+      "last": "2026-12-05",
+      "observations": 5793,
       "status": "partial",
       "missingBefore": {
         "from": "2000-01-01",
-        "through": "2012-08-31"
+        "through": "2008-01-20"
       },
       "policy": "Native observations only; no interpolation, estimated annual rates, fabricated candles or pre-inception values. Observation date does not prove original publication availability.",
-      "warmupFirst": "2012-09-01"
+      "warmupFirst": "2008-01-21"
     },
     {
       "id": "mithqal",

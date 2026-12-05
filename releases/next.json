@@ -1,61 +1,163 @@
 {
-  "version": "1.5.9",
-  "title": "نمایش اختیاری رویدادهای گذشته در هر نمودار",
+  "version": "1.5.10",
+  "title": "نمایش کل آرشیو و پیش‌بینی روزانه بدون ورود دادهٔ آینده",
   "base": {
-    "front": "8e1b7d8c03783a357ba1de093fdfc570437718a7",
-    "backend": "88ee4b5282418d07f3fa6b32fd58e9be1a0dcd78"
+    "front": "e95e6f077ecfc2eee2dc645ecb768bdcf0f4eb01",
+    "backend": "f86cbecb363160c2c40246eac94cf30140eb380f"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "گزینهٔ «نمایش رویدادهای گذشته» به تنظیمات تقویم هر چارت اضافه شد؛ پیش‌فرض خاموش است و امروز و آینده بر اساس روز تهران باقی می‌مانند."
+      "summary": "نمودارهای جدید با کل آرشیو موجود از سال 2000 باز می‌شوند؛ «کل آرشیو» محدودهٔ کامل را در موبایل و دسکتاپ برمی‌گرداند. خروجی روزانهٔ مدل طلا نیز در نمایش استفاده می‌شود. آرشیو با کندل ناقص به‌صورت خط قیمت کامل نشان داده می‌شود و کندل ساختگی تولید نمی‌شود."
     },
     {
       "target": "usd",
-      "summary": "نمایش گذشته در نمودار دلار و سایر چارت‌ها مستقل ذخیره می‌شود؛ فیلتر منطقه و اهمیت هم‌زمان روی نشانگرها و فهرست رویدادها اعمال می‌شوند."
+      "summary": "پیش‌بینی تاریخی دلار پیش از 2023، روزبه‌روز با همان معادله و فقط نتایج محقق‌شدهٔ قبل از مبدأ بازآموزی می‌شود؛ کمبود داده و آموزش به‌صورت خالی حفظ می‌شود."
+    },
+    {
+      "target": "iran-gold",
+      "summary": "نمایش کل سابقهٔ واقعی و پیش‌بینی روزانهٔ طلای ایران؛ اولین تاریخ قابل محاسبه جدا از پوشش قیمت واقعی نمایش داده می‌شود."
+    },
+    {
+      "target": "archive-coverage",
+      "summary": "سابقهٔ یورو، درهم و دلار ضمنی درهم تا 2008-01-21 گسترش یافت. پوشش واقعی هر چارت و دوره‌های ناموجود مشخص‌اند؛ دادهٔ قبل از ایجاد ابزار ساخته نمی‌شود."
+    },
+    {
+      "target": "backtest",
+      "summary": "محدودیت تقویمی 2015 از ورودی‌های تاریخی طلا برداشته شد؛ انتخاب از 2000 با حفظ شروط ورودی و آموزش کافی انجام می‌شود."
+    },
+    {
+      "target": "usd-backtest",
+      "summary": "مبدأ بک‌تست و بازنگری دلار از 2000 پذیرفته می‌شود؛ هر محاسبه داده‌های بعد از مبدأ را از آموزش و کالیبراسیون کنار می‌گذارد."
     },
     {
       "target": "changes",
-      "summary": "تنظیم گذشته پس از بارگذاری مجدد و تغییر نمای موبایل حفظ می‌شود؛ تنظیمات قدیمی هم با گذشتهٔ خاموش باز می‌شوند و آرشیو تقویم حفظ است."
+      "summary": "تست جابه‌جایی روزانهٔ مبدأ، ثابت‌ماندن نتیجه در برابر تغییر داده‌های آینده و استفاده از گرم‌کردن واقعی پیش از 2000 اضافه شد. همهٔ سری‌ها الزاماً سابقه از 2000 ندارند."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/ChartCalendar.tsx": [
+    "backend/docs/series-catalogue.md": [
+      "changes"
+    ],
+    "backend/docs/usd-irr-model.md": [
+      "changes"
+    ],
+    "backend/engine/gold-fixed-origin-engine.js": [
+      "chart",
+      "backtest"
+    ],
+    "backend/engine/gold-horizon-forecast.cjs": [
+      "chart",
+      "backtest"
+    ],
+    "backend/engine/gold-target-revision-engine.js": [
+      "chart",
+      "backtest"
+    ],
+    "backend/engine/market-archive.cjs": [
+      "archive-coverage"
+    ],
+    "backend/engine/usd-models.cjs": [
+      "usd",
+      "usd-backtest"
+    ],
+    "backend/seed/archive-coverage.json": [
+      "changes"
+    ],
+    "backend/seed/iran-market-history.json.gz": [
+      "changes"
+    ],
+    "backend/src/models.ts": [
+      "chart",
+      "backtest"
+    ],
+    "backend/src/usd-models.ts": [
+      "usd",
+      "usd-backtest"
+    ],
+    "backend/test/iran-market.test.mjs": [
+      "changes"
+    ],
+    "backend/test/usd-models.test.mjs": [
+      "changes"
+    ],
+    "backend/tools/collect-iran-market-history.cjs": [
+      "changes"
+    ],
+    "backend/tools/extend-currency-archive.cjs": [
+      "changes"
+    ],
+    "front/src/components/ArchiveCoverage.tsx": [
+      "chart",
+      "usd",
+      "archive-coverage"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "backtest"
+    ],
+    "front/src/components/FixedOriginBacktest.tsx": [
+      "backtest"
+    ],
+    "front/src/components/IranGoldChart.tsx": [
+      "iran-gold"
+    ],
+    "front/src/components/ModelChart.tsx": [
+      "chart",
+      "usd",
+      "archive-coverage"
+    ],
+    "front/src/components/PersonalAssetChart.tsx": [
+      "archive-coverage"
+    ],
+    "front/src/components/PredictionHistory.tsx": [
       "chart",
       "usd"
     ],
-    "front/src/components/Chart.tsx": [
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd",
+      "usd-backtest"
+    ],
+    "front/src/lib/forecast-display.mjs": [
       "chart",
-      "usd"
+      "usd",
+      "iran-gold"
     ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
-      "usd"
+      "usd",
+      "iran-gold"
     ],
-    "front/src/lib/calendar-view.mjs": [
+    "front/test/forecast-display.test.mjs": [
+      "changes"
+    ],
+    "front/docs/financial-chart.md": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/archive-range.mjs": [
       "chart",
-      "usd"
+      "usd",
+      "iran-gold"
+    ],
+    "front/test/archive-range.test.mjs": [
+      "changes"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "front/test/calendar.test.mjs": [
-      "changes"
-    ],
-    "front/docs/economic-calendar.md": [
-      "changes"
-    ],
-    "backend/test/calendar-region-browser.mjs": [
-      "chart",
-      "usd"
-    ],
-    "backend/test/halo-controls-browser.mjs": [
-      "changes"
-    ],
-    "backend/docs/economic-calendar.md": [
-      "changes"
-    ],
     "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/test/archive-display-browser.mjs": [
+      "chart",
+      "usd",
+      "archive-coverage"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "chart",
+      "usd",
+      "archive-coverage"
+    ],
+    "front/test/native-datafeed.test.mjs": [
       "changes"
     ]
   }

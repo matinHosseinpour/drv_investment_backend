@@ -82,3 +82,24 @@ changes do not create forecast jobs.
 
 Browser checks use WebKit/Chromium mobile contexts. Device safe insets are
 simulated in headless tests; they are not physical-iPhone certification.
+
+## Daily reconstruction before 2023
+
+Reports now request target history from 2000-01-01 and retain the genuine 1999
+USD warm-up. The published coefficients were trained before 2023; applying them
+to earlier origins would introduce later training outcomes. For those origins,
+the same selected no-intercept equation is instead fitted independently on each
+decision date using only five-observation targets strictly before that date.
+At least 50 complete examples and full column rank are required. No terms are
+dropped to force a prediction; insufficient histories remain null. The 30 prior
+matched-pair windows and CPI availability rule remain unchanged. The fixed
+published parameters continue to apply from 2023, preserving the worked example.
+These are retrospective reconstructions under the current specification and
+retrieved source vintages, not forecasts issued in 2000. Model constants and
+source publication assumptions are not proof of their historical availability.
+
+Backtest and revision date inputs accept 2000 onward, while issued-forecast
+history still contains only genuinely recorded issues. Report-cache method 3
+invalidates old jobs that omitted pre-2023 targets. Forecast bands and summary
+errors use the same origin-specific fits; a frozen-origin backtest excludes later
+outcomes. Native evaluation uses actual recorded closes, not generated sessions.

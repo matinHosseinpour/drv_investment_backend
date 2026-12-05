@@ -93,7 +93,7 @@
 
     async run(options, { onProgress = () => {}, shouldCancel = () => false } = {}) {
       const targetDate = options.targetDate;
-      if (!dates.validDate(targetDate) || targetDate < '2015-01-01' || targetDate > dates.addMonths(this.data.asOfDate, 120)) throw Error('INVALID_TARGET_DATE');
+      if (!dates.validDate(targetDate) || targetDate < '2000-01-01' || targetDate > dates.addMonths(this.data.asOfDate, 120)) throw Error('INVALID_TARGET_DATE');
       const start = dates.addMonths(targetDate, -5), end = dates.addDays(targetDate, -1), target = epoch(targetDate);
       const total = Math.round((epoch(end) - epoch(start)) / DAY) + 1;
       const calendar = calendarWindows(this.data, this.core.history[0].date, targetDate > this.data.referenceDate ? targetDate : this.data.referenceDate);

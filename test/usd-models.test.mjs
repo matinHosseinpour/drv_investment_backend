@@ -21,3 +21,17 @@ test('CPI overlays contain monthly releases only, not repeated daily carried val
 test('new CPI at the decision date is usable even when the last published dollar close is older',()=>{const e=new Engine({usd:[{date:'2024-03-31',close:100}],aed:[],herat:[],cpi:[{month:'2023-12',value:100},{month:'2024-01',value:104},{month:'2024-02',value:110}]});assert.equal(e.origin('2024-03-31').cpi.month,'2024-01');const r=e.origin('2024-04-01');assert.equal(r.date,'2024-03-31');assert.equal(r.cpi.month,'2024-02');near(predict(r,5,spec.coefficients).price,100*Math.exp(spec.coefficients.CPI*Math.log(110/104)));});
 
 test('USD display MAE covers all native historical predictions in IRR regardless of the visible start, with a frozen-origin cutoff in backtests',()=>{const e=new Engine(data),full=e.forecast({today:data.asOfDate,end:data.asOfDate}),short=e.forecast({start:'2026-01-01',today:data.asOfDate,end:data.asOfDate}),id=e.selection.modelId,s=full.forecastErrorSummary[id];near(s.mae,full.metrics.mae);assert.equal(s.count,full.metrics.n);assert.deepEqual(short.forecastErrorSummary[id],s);assert.equal(s.unit,'IRR');const origin='2025-01-02',a=e.backtest(origin).forecastErrorSummary[id],changed=structuredClone(data);for(const r of changed.usd)if(r.date>origin)r.close*=9;const b=new Engine(changed).backtest(origin).forecastErrorSummary[id];assert.deepEqual(a,b);assert.ok(a.lastTargetDate<=origin);});
+
+test('pre-2023 refits advance by one day, use only matured prior targets and are immune to all later observations',()=>{
+ const origin='2020-03-10',changed=structuredClone(data);for(const key of ['usd','aed','herat'])for(const r of changed[key])if(r.date>=origin)r.close*=9;
+ for(const r of changed.cpi)if(r.month>='2020-02')r.value*=7;
+ const a=new Engine(data),b=new Engine(changed),fit=a.fitAt(origin),after=a.fitAt('2020-03-11');assert.equal(fit.mode,'daily_prior_no_intercept_ols');assert.ok(fit.maxTrainingTarget<origin);assert.ok(after.maxTrainingTarget<'2020-03-11');assert.ok(after.n>fit.n);assert.notDeepEqual(after.values,fit.values);assert.deepEqual(b.fitAt(origin),fit);
+ const source=a.rows.findLast(r=>r.date<origin).date,p=a.prediction(a.origin(source),5),q=b.prediction(b.origin(source),5);assert.deepEqual(p,q);assert.ok(p.price>0);assert.equal(p.fitMode,'daily_prior_no_intercept_ols');assert.ok(p.maxTrainingTarget<source);
+ const issued=a.forecast({start:'2020-03-01',end:'2020-03-20',today:'2020-03-20'});assert.ok(issued.records.some(r=>r.predictions.USD_V4));assert.ok(issued.records.every(r=>!r.predictions.USD_V4||r.predictions.USD_V4.maxTrainingTarget<r.originDate));
+ assert.equal(a.fitAt('2000-01-01'),null);assert.equal(a.fitAt('2023-01-01'),a.fit);
+});
+test('first target in 2000 can use genuine pre-2000 warm-up; missing selected inputs remain null',()=>{
+ const {extendObserved}=require('../engine/usd-data.cjs'),archives=require('../engine/market-archive.cjs'),extended=extendObserved(data,{usd:archives.merge('usd',null),aed:archives.merge('aed',null)},'2026-12-06'),e=new Engine(extended,[]),r=e.forecast({start:'2000-01-01',end:'2000-01-10',today:'2000-01-10'});
+ assert.equal(r.records[0].targetDate,'2000-01-01');assert.ok(r.records[0].originDate<'2000-01-01');assert.equal(r.records[0].predictions.USD_V0.price,e.byDate.get(r.records[0].originDate).close);
+ const full=new Engine(extended);assert.equal(full.prediction(full.origin('2000-01-01'),5),null);
+});
