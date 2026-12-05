@@ -53,7 +53,7 @@ def verify(url):
  front_status,front_body=get(url.rstrip('/')+'/version.json')
  if front_status!=200 or json.loads(front_body).get('commit')!=report['front']['commit']:raise RuntimeError('Live frontend commit does not match running image')
  chart_runtime=verify_chart_runtime(url)
- if get(url.rstrip('/')+'/login')[0]!=200:raise RuntimeError('HTTPS login page unavailable')
+ if get(url.rstrip('/')+'/login',256*1024)[0]!=200:raise RuntimeError('HTTPS login page unavailable')
  for route in ['/api/models/metadata','/api/models/default','/api/admin/users','/api/admin/audit','/api/changes','/api/changes/not-a-release/images/nope']:
   if get(url.rstrip('/')+route)[0]!=401:raise RuntimeError('Unauthenticated private route was not denied')
  return {'status':'passed','scope':'https_health_unauthenticated_access_and_running_image_commits','services':report,'chartRuntime':chart_runtime,'authenticatedRbac':'must additionally verify with authorized production test accounts'}

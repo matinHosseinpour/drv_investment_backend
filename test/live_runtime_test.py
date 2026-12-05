@@ -18,4 +18,16 @@ class RuntimeChecks(unittest.TestCase):
  def test_runtime_requires_the_expected_bytes_even_when_health_is_ok(self):
   with patch.object(module,'get',return_value=(200,b'{"ok":true}')):
    with self.assertRaises(RuntimeError):module.verify_chart_runtime('https://example.test',{'version':'fixture','entrypointSha256':'0'*64})
+
+class HtmlBounds(unittest.TestCase):
+ def test_valid_login_html_larger_than_legacy_cap_remains_bounded(self):
+  from io import BytesIO
+  class Response(BytesIO):
+   status=200
+  body=b'<!doctype html>'+b' '*24000
+  with patch.object(module.http,'open',return_value=Response(body)):
+   self.assertEqual(module.get('https://example.test/login',256*1024),(200,body))
+  with patch.object(module.http,'open',return_value=Response(b'x'*(256*1024+1))):
+   with self.assertRaises(RuntimeError):module.get('https://example.test/login',256*1024)
+
 if __name__=='__main__':unittest.main()

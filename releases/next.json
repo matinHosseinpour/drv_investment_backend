@@ -1,138 +1,19 @@
 {
-  "version": "1.5.2",
-  "title": "مدیریت کاربران و ساده‌سازی هدر نمودار",
+  "version": "1.5.3",
+  "title": "یکپارچگی کنترل‌ها و قاب نمودار",
   "base": {
-    "front": "17d3e20517f3f6121ad3d1acf86b91946e7892ef",
-    "backend": "afcf3b261387967276ca96aaaf59e5f12bad4169"
+    "front": "d0c48fa245f8b81d11fe6da719a374ba02ad1a8a",
+    "backend": "9a729bac7453c49a90d014b12ae78604a932e94f"
   },
   "coverageOverrides": {
-    "front/src/components/UsersPanel.tsx": [
-      "users",
-      "user-create",
-      "user-profile",
-      "user-sessions"
-    ],
-    "backend/src/users.ts": [
-      "users",
-      "user-create",
-      "user-profile",
-      "user-sessions"
-    ],
-    "front/src/components/AccountMobile.tsx": [
-      "account"
-    ],
-    "front/src/components/Dashboard.tsx": [
-      "account"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "account"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "account"
-    ],
-    "front/src/components/CreateUserDialog.tsx": [
-      "user-create"
-    ],
-    "front/src/lib/sms-invitation.mjs": [
-      "user-create"
-    ],
-    "backend/tools/capture-release.mjs": [
-      "user-create"
-    ],
-    "front/src/components/Login.tsx": [
-      "registration"
-    ],
-    "front/src/app/layout.tsx": [
-      "users",
-      "user-create",
-      "user-profile",
-      "user-sessions",
-      "account",
-      "registration"
-    ],
-    "front/src/app/user-management.css": [
-      "users",
-      "user-create",
-      "user-profile",
-      "user-sessions",
-      "account",
-      "registration"
-    ],
-    "backend/tools/store.cjs": [
-      "users",
-      "user-create",
-      "user-profile",
-      "user-sessions",
-      "account",
-      "registration"
-    ],
-    "backend/tools/user-identity.cjs": [
-      "users",
-      "user-create",
-      "user-profile",
-      "user-sessions",
-      "account",
-      "registration"
-    ],
-    "backend/src/auth.ts": [
-      "users",
-      "user-sessions",
-      "account",
-      "registration"
-    ],
-    "backend/engine/release-targets.json": [
-      "registration",
-      "user-create"
+    "front/src/modules/financial-chart/financial-chart.css": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
     ],
     "front/src/lib/app-version.json": [
-      "changes"
-    ],
-    "backend/test/chart-boards.test.mjs": [
-      "changes"
-    ],
-    "backend/test/chart-workspaces.test.mjs": [
-      "changes"
-    ],
-    "backend/test/paper-orders-service.test.mjs": [
-      "changes"
-    ],
-    "backend/test/paper-orders.test.mjs": [
-      "changes"
-    ],
-    "backend/test/simulator-advice.test.mjs": [
-      "changes"
-    ],
-    "backend/test/simulator-currency.test.mjs": [
-      "changes"
-    ],
-    "backend/test/simulator.test.mjs": [
-      "changes"
-    ],
-    "backend/test/users-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/user-identity.test.mjs": [
-      "changes"
-    ],
-    "front/test/sms-invitation.test.mjs": [
-      "changes"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/README.md": [
-      "changes"
-    ],
-    "front/tools/verify-tradingview-runtime.mjs": [
-      "changes"
-    ],
-    "front/test/production-runtime.test.mjs": [
-      "changes"
-    ],
-    "front/Dockerfile": [
-      "changes"
-    ],
-    "front/package.json": [
       "changes"
     ],
     "backend/tools/verify-live-deployment.py": [
@@ -141,133 +22,34 @@
     "backend/test/live_runtime_test.py": [
       "changes"
     ],
-    "front/src/app/globals.css": [
-      "factors",
-      "usd-factors"
-    ],
-    "front/src/components/FactorControls.tsx": [
-      "factors",
-      "usd-factors"
-    ],
-    "front/src/app/chart-toolbar.css": [
-      "factors",
-      "usd-factors",
-      "simulator",
-      "factor-history",
-      "dataset-chart"
-    ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "factors",
-      "usd-factors",
-      "dataset-chart",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/FinancialChart.tsx": [
-      "factors",
-      "usd-factors",
-      "dataset-chart",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/modules/financial-chart/financial-chart.css": [
-      "factors",
-      "usd-factors",
-      "dataset-chart",
-      "financial-silver",
-      "financial-copper"
-    ],
-    "front/src/components/ChartPopover.tsx": [
-      "factors",
-      "usd-factors",
-      "dataset-chart"
-    ],
-    "front/src/components/ChartCalendar.tsx": [
-      "factors",
-      "usd-factors",
-      "simulator",
-      "factor-history",
-      "dataset-chart"
-    ],
-    "front/src/components/Chart.tsx": [
-      "simulator",
-      "factor-history"
-    ],
-    "front/src/modules/financial-chart/native-runtime.json": [
+    "backend/releases/next.json": [
       "changes"
-    ],
-    "front/.dockerignore": [
-      "changes"
-    ],
-    "backend/tools/release-preview.mjs": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/TerminalChrome.tsx": [
-      "factors",
-      "usd-factors"
-    ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "factors",
-      "usd-factors",
-      "dataset-chart"
     ]
   },
   "changes": [
     {
-      "target": "users",
-      "summary": "فهرست کاربران در رایانه و موبایل به کارت تبدیل شد. روی هر کارت، آیکون دستگاه و تعداد واقعی نشست‌های فعال دیده می‌شود؛ جست‌وجو با موبایل هم ممکن است."
-    },
-    {
-      "target": "user-create",
-      "summary": "دکمهٔ «افزودن کاربر جدید» در بالای صفحه قرار دارد. نام فارسی، نام کاربری لاتین پیشنهادی و قابل ویرایش، رمز، موبایل و نقش تعیین می‌شوند. پس از ساخت، دعوت شامل معرفی، لینک و مشخصات ورود برای بازکردن در پیامک آماده است؛ ارسال با خود شماست."
-    },
-    {
-      "target": "user-profile",
-      "summary": "شمارهٔ موبایل به اطلاعات کاربر اضافه شد؛ مدیر می‌تواند آن را ببیند و ویرایش کند. شماره‌های فارسی و عربی و شمارهٔ همراه ایران با کد کشور یکسان ذخیره می‌شوند."
-    },
-    {
-      "target": "user-sessions",
-      "summary": "با بازکردن کارت، نشست‌های فعال و مشخصات قابل تشخیص دستگاه و مرورگر نمایش داده می‌شوند. می‌توانید یک نشست را خارج کنید یا همهٔ توکن‌های ورود کاربر را باطل کنید؛ ورود دوباره لازم خواهد شد."
-    },
-    {
-      "target": "account",
-      "summary": "هر کاربر می‌تواند شمارهٔ موبایل خود را در بخش حساب کاربری ثبت یا اصلاح کند. حساب‌های موجود بدون شماره همچنان قابل استفاده‌اند."
-    },
-    {
-      "target": "registration",
-      "summary": "فیلد اختیاری شمارهٔ موبایل به ثبت‌نام با دعوت اضافه شد. مشخصات قابل تشخیص دستگاه در نشست‌های تازه ثبت می‌شوند؛ مدل ناموجود به‌صورت نامشخص باقی می‌ماند."
-    },
-    {
-      "target": "changes",
-      "summary": "همان TradingView اصلی با فایل‌های لازم برای ابزارها و بارگذاری تدریجی همراه نسخهٔ سرور بسته‌بندی می‌شود. درستی فایل‌ها پیش از ساخت و بارگذاری نمودار در HTTPS کنترل می‌شود؛ مدیریت کاربران و دعوت پیامکی هم در این نسخه اضافه شده‌اند."
-    },
-    {
       "target": "factors",
-      "summary": "رنگ کنترل‌های نمودار طلا بازطراحی شد: عوامل انتخاب‌شده زمینهٔ ملایم و تیک دارند، قیمت اصلی خاکستری و پیش‌بینی و هاله آبی روشن هستند. نوشته‌های دکمه‌ها هنگام بارگذاری هم خوانا می‌مانند. ردیف ابزارهای اضافه و نوار خلاصهٔ رویدادها حذف شدند؛ فقط نمایش تلویزیون و تقویم به هدر اصلی TradingView منتقل شدند."
+      "summary": "کادر عوامل، کنترل‌ها و نمودار طلا به یک قاب پیوسته تبدیل شدند؛ فاصلهٔ خالی و گوشه‌ها و مرزهای جداگانه حذف شدند."
     },
     {
       "target": "usd-factors",
-      "summary": "همان رنگ‌بندی خوانا برای عوامل و کنترل‌های نمودار دلار اعمال شد. حالت روشن و تیره، انتخاب، عبور نشانگر و فوکوس صفحه‌کلید هماهنگ شده‌اند. ردیف ابزارهای اضافه و خلاصهٔ رویدادها حذف شدند و آیکون‌های نمایش تلویزیون و تقویم در هدر اصلی قرار دارند."
-    },
-    {
-      "target": "simulator",
-      "summary": "کنترل‌های نمایش نمودارهای شبیه‌ساز از زمینه‌های خنثی و رنگ آبی ملایم برای پیش‌بینی استفاده می‌کنند؛ حالت فعال و غیرفعال مشخص است."
-    },
-    {
-      "target": "factor-history",
-      "summary": "دکمه‌های نمایش در نمودار تاریخی عوامل، رنگ‌بندی خنثی و متن خوانا دارند؛ رنگ هر سری داده در نشانگر خودش حفظ شده است."
+      "summary": "کنترل‌های بالای نمودار دلار بدون فاصله به هدر اصلی چسبیده‌اند و بخشی از همان قاب نمودار هستند."
     },
     {
       "target": "dataset-chart",
-      "summary": "کنترل‌های نمایش در نمودار داده‌های جمع‌آوری‌شده با رنگ‌بندی جدید و خوانا در تم روشن و تیره هماهنگ شدند."
+      "summary": "کنترل‌ها و نمودار داده‌های جمع‌آوری‌شده در یک قاب یکپارچه و پیوسته نمایش داده می‌شوند."
     },
     {
       "target": "financial-silver",
-      "summary": "هدر نمودار نقره ساده شد؛ نوار ابزار اضافه و خلاصهٔ رویدادها حذف شدند و آیکون‌های نمایش تلویزیون و تقویم داخل هدر TradingView قرار گرفتند."
+      "summary": "قاب کنترل‌های نقره با خود نمودار یکپارچه شد و فاصلهٔ میان دو بخش حذف شد."
     },
     {
       "target": "financial-copper",
-      "summary": "هدر نمودار مس ساده شد؛ نمایش تلویزیون و تقویم در هدر اصلی هستند و نوارهای اضافه حذف شدند."
+      "summary": "کنترل‌های نمودار مس بدون قاب جدا و فاصلهٔ خالی، در ادامهٔ خود نمودار قرار گرفته‌اند."
+    },
+    {
+      "target": "changes",
+      "summary": "یکپارچگی قاب نمودارها در موبایل، دسکتاپ و هر دو تم بهبود یافت؛ بررسی سلامت انتشار نیز با اندازهٔ جدید صفحهٔ ورود سازگار شد."
     }
   ]
 }
