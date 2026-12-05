@@ -10,10 +10,10 @@
   },
   {
     "id": "navigation",
-    "name": "منوی بیشتر",
+    "name": "منوی همبرگری",
     "href": "/?section=more",
     "permissions": [],
-    "selector": ".more-sheet[open]",
+    "selector": ".mobile-menu-dialog[open]",
     "action": "more"
   },
   {
@@ -614,5 +614,97 @@
     "permissions": [],
     "selector": ".login-card",
     "action": "anonymous"
+  },
+  {
+    "id": "iran-gold",
+    "name": "طلای ایران و پیش‌بینی V1",
+    "href": "/charts/gold18",
+    "permissions": [
+      "gold18.chart.read",
+      "gold18.forecast.read",
+      "gold18.factors.read"
+    ],
+    "selector": "[data-board-chart][data-resource=gold18]"
+  },
+  {
+    "id": "istanbul",
+    "name": "نمودار دلار استانبول",
+    "href": "/charts/usd_istanbul",
+    "permissions": [
+      "usd_istanbul.chart.read"
+    ],
+    "selector": "[data-board-chart][data-resource=usd_istanbul]"
+  },
+  {
+    "id": "usd-aed",
+    "name": "دلار ضمنی درهم امارات",
+    "href": "/charts/usd_aed",
+    "permissions": [
+      "usd_aed.chart.read"
+    ],
+    "selector": "[data-board-chart][data-resource=usd_aed]"
+  },
+  {
+    "id": "archive-coverage",
+    "name": "پوشش و تازگی آرشیو",
+    "href": "/charts/usd",
+    "permissions": [
+      "usd.chart.read"
+    ],
+    "selector": "[data-archive-coverage]",
+    "action": "archive-coverage"
+  },
+  {
+    "id": "daily-model-settings",
+    "name": "تنظیمات پیش‌بینی روزانه",
+    "href": "/charts/gold",
+    "permissions": [
+      "gold.forecast.run",
+      "gold.factors.write"
+    ],
+    "selector": ".personal-model-settings",
+    "action": "daily-model-settings"
+  },
+  {
+    "id": "support-report",
+    "name": "گزارش پشتیبانی یک‌مرحله‌ای",
+    "href": "/?section=support-report",
+    "permissions": [
+      "gold.chart.read"
+    ],
+    "selector": ".bug-report-dialog[open]",
+    "action": "support-report"
+  },
+  {
+    "id": "gold-options",
+    "name": "اپشن صندوق‌های طلای ایران",
+    "href": "/gold-options",
+    "permissions": [
+      "gold_options.read"
+    ],
+    "selector": ".options-calculator >header",
+    "action": "gold-options"
+  },
+  {
+    "id": "iran-fund-flow",
+    "name": "جریان پول صندوق‌های طلای ایران",
+    "href": "/gold-options",
+    "permissions": [
+      "gold_options.read",
+      "gold_fund_flow_iran.chart.read"
+    ],
+    "selector": "[data-flow-id=gold_fund_flow_iran]",
+    "action": "fund-flow"
+  },
+  {
+    "id": "global-fund-flow",
+    "name": "جریان پول صندوق‌های طلای خارجی",
+    "href": "/gold-options",
+    "permissions": [
+      "gold_options.read",
+      "gold_fund_flow_global.chart.read"
+    ],
+    "selector": "[data-flow-id=gold_fund_flow_global]",
+    "action": "fund-flow"
   }
 ]

@@ -7,8 +7,9 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),dir=mkdtempSync(path.join(tmpdir(),'chart-usd-service-'));
 process.env.STORAGE_DIR=dir;process.env.NODE_ENV='test';process.env.CHART_ISOLATED_PREVIEW='true';process.env.AUTO_REFRESH='false';
-const {Db}=await import('../dist/db.js'),{UsdModelsService}=await import('../dist/usd-models.js'),data=require('../seed/usd-models.json'),db=new Db(),service=new UsdModelsService(db);
+const {Db}=await import('../dist/db.js'),{UsdModelsService}=await import('../dist/usd-models.js'),db=new Db(),service=new UsdModelsService(db);
 service.onModuleInit();
+const data=service.dataset().data;
 const original=service.calculate;
 service.fetchJSON=async url=>{
  const key=url.includes('USD_IRR_FREE')?'usd':url.includes('AED_IRR_FREE')?'aed':url.includes('afghan_usd')?'herat':'cpi';

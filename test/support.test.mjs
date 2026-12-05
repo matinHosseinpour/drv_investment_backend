@@ -44,3 +44,10 @@ test('simple-password provisioning is refused for production or a different stor
  assert.throws(()=>validateLocalPassword({directory:path.resolve('storage'),environment:'production',origin:'http://localhost:3000'}));assert.throws(()=>validateLocalPassword({directory:dir,environment:'development',origin:'https://gold.darvishipioneers.com'}));
  const store=mkdtempSync(path.join(tmpdir(),'chart-support-cli-')),input=randomBytes(24).toString('base64url');try{const r=spawnSync(process.execPath,[new URL('../tools/provision-support.cjs',import.meta.url).pathname,'--local-password-stdin'],{env:{...process.env,STORAGE_DIR:store,NODE_ENV:'production',APP_ORIGIN:'http://localhost:3000'},input,encoding:'utf8'});assert.notEqual(r.status,0);assert.ok(!(r.stdout+r.stderr).includes(input));}finally{rmSync(store,{recursive:true,force:true});}
 });
+
+test('Screenshot context accepts every registered workspace, preserves idempotency and rejects unknown screens',()=>{
+ for(const screen of ['personal-charts','gold-options','usd','dashboard','changes','gold:forecast','usd:backtest','factor:Y2']){
+  const a=chat.upload(owner,'image','image/png',png),clientId=randomUUID(),body={text:'',attachmentIds:[a.id],clientId,context:{screen,width:390,height:844,capturedAt:new Date().toISOString()}},sent=chat.send(owner,first,body);assert.equal(chat.send(owner,first,body).id,sent.id);assert.equal(chat.messages(owner,first).messages.find(m=>m.id===sent.id).context.screen,screen);
+ }
+ assert.throws(()=>chat.send(owner,first,{text:'unknown',clientId:randomUUID(),context:{screen:'arbitrary-route',width:390,height:844,capturedAt:new Date().toISOString()}}));
+});

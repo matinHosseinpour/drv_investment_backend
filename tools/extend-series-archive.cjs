@@ -1,0 +1,13 @@
+// Explicit archive completion: fill missing published dates; preserve old values.
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto'),archives=require('../engine/market-archive.cjs');
+const folder=path.join(__dirname,'../seed'),catalogue=JSON.parse(fs.readFileSync(path.join(folder,'series-catalogue.json'))),payload=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(folder,'series-archive.json.gz')))),mapping={'data.market.dollar':'usd','data.market.gold18k':'gold18','data.market.ounce':'gold_world','data.market.silver':'silver_world'};
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+for(const [id,asset]of Object.entries(mapping)){
+ const source=archives.merge(asset,null),data=payload[id],entry=catalogue.entries.find(e=>e.id===id),points=new Map(source.rows.filter(r=>r.date>='2000-01-01').map(r=>[r.date,r.close]));
+ for(const point of data.points)points.set(point[0],point[1]);
+ data.points=[...points].sort((a,b)=>a[0].localeCompare(b[0]));data.supplementalSources=source.archiveSources;
+ const finite=data.points.filter(p=>Number.isFinite(p[1]));Object.assign(entry,{firstDate:finite[0]?.[0]||null,lastDate:finite.at(-1)?.[0]||null,observations:finite.length,missing:data.points.length-finite.length,contentSha256:sha(JSON.stringify(data.points)),coverageNote:'آرشیو با تاریخ‌های منتشرشدهٔ منابع تکمیلی گسترش یافته است؛ مقادیر قبلی حفظ شده‌اند. تاریخ‌های فاقد مشاهده پر نشده‌اند و وینتیج انتشار اولیه در دسترس نیست.'});
+}
+fs.writeFileSync(path.join(folder,'series-catalogue.json'),JSON.stringify(catalogue,null,2)+'\n');fs.writeFileSync(path.join(folder,'series-archive.json.gz'),zlib.gzipSync(JSON.stringify(payload)));
+const coverage={schema:'archive_coverage_1',generatedAt:new Date().toISOString(),requestedStart:'2000-01-01',policy:'Observation coverage only. Native monthly, quarterly and event frequencies are retained. Missing pre-inception or unavailable periods are not synthesized. Current retrieved archives are not point-in-time publication vintages.',series:catalogue.entries.map(e=>({id:e.id,name:e.name,frequency:e.frequency,sourceUrl:e.sourceUrl,...archives.coverage(payload[e.id].points||[])})),markets:Object.keys(archives.archive().assets).filter(id=>!/_supplement|_pre2011/.test(id)).map(id=>({id,...archives.merge(id,null).coverage,warmupFirst:archives.merge(id,null).rows[0]?.date||null}))};
+fs.writeFileSync(path.join(folder,'archive-coverage.json'),JSON.stringify(coverage,null,2)+'\n');console.log(JSON.stringify({series:coverage.series.length,markets:coverage.markets.length,extended:Object.keys(mapping),marketCoverage:coverage.markets}));

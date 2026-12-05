@@ -4,7 +4,8 @@ const assets=[
  {id:'silver',instrument:'silver_999',name:'نقره',description:'هر گرم نقرهٔ ۹۹۹',unit:'تومان / گرم',color:'#8295af'},
  {id:'usdt',instrument:'crypto-tether-irr',name:'تتر',description:'تتر در بازار ایران',unit:'تومان / USDT',color:'#26a17b'},
  {id:'eur',instrument:'price_eur',name:'یورو',description:'یورو در بازار آزاد',unit:'تومان / یورو',color:'#7368df'},
-].map(a=>({...a,source:'TGJU',sourceUrl:'https://www.tgju.org/profile/'+a.instrument,sourceUnit:'IRR',currency:'IRT',divisor:10}));
+ {id:'aed',instrument:'price_aed',name:'درهم امارات',description:'درهم در بازار آزاد ایران',unit:'تومان / درهم',color:'#64748b'},
+].map(a=>({...a,source:'TGJU',sourceUrl:'https://www.tgju.org/profile/'+a.instrument,sourceUnit:'IRR',currency:'IRT',divisor:10})).concat([{id:'usd_istanbul',name:'دلار استانبول',description:'دلار بازار استانبول به تومان',unit:'تومان / دلار',provider:'alanchand',source:'Alanchand',sourceUrl:'https://alanchand.com/currencies-price/usd-ist',sourceUnit:'IRT',currency:'IRT',divisor:1},{id:'usd_aed',name:'دلار ضمنی درهم',description:'قیمت درهم × 3.6725؛ نرخ محاسبه‌شدهٔ دلار',unit:'تومان / دلار',provider:'derived',derivedFrom:'aed',multiplier:3.6725,multiplierSourceUrl:'https://centralbank.ae/umbraco/Surface/Exchange/GetExchangeRateAllCurrency',source:'TGJU؛ محاسبه از درهم',sourceUrl:'https://www.tgju.org/profile/price_aed',currency:'IRT',sourceUnit:'IRT',divisor:1}]);
 function number(v){if(typeof v!=='string'&&typeof v!=='number')return null;const n=Number(String(v).replaceAll(',',''));return Number.isFinite(n)&&n>0&&n<1e14?n:null;}
 function day(v){if(typeof v!=='string')return null;const s=v.replaceAll('/','-');return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s?s:null;}
 function quote(raw,asset,now=Date.now()){

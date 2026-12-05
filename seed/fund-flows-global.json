@@ -1,0 +1,120 @@
+{
+  "schema": "reported_global_gold_etf_flows_1",
+  "unit": "billion_USD",
+  "frequency": "monthly",
+  "points": [
+    [
+      "2026-01-31",
+      19
+    ],
+    [
+      "2026-02-28",
+      5.3
+    ],
+    [
+      "2026-03-31",
+      -12
+    ],
+    [
+      "2026-04-30",
+      6.6
+    ],
+    [
+      "2026-05-31",
+      -2
+    ],
+    [
+      "2026-06-30",
+      -8.9
+    ],
+    [
+      "2026-07-31",
+      3
+    ],
+    [
+      "2026-08-31",
+      18
+    ],
+    [
+      "2026-09-30",
+      10
+    ],
+    [
+      "2026-10-31",
+      2.7
+    ]
+  ],
+  "sources": [
+    {
+      "period": "2026-01-31",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/02",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.152Z"
+    },
+    {
+      "period": "2026-02-28",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/03",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.152Z"
+    },
+    {
+      "period": "2026-03-31",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/04",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.152Z"
+    },
+    {
+      "period": "2026-04-30",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/05",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.153Z"
+    },
+    {
+      "period": "2026-05-31",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/06",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.153Z"
+    },
+    {
+      "period": "2026-06-30",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/07",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.153Z"
+    },
+    {
+      "period": "2026-07-31",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/08",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.155Z"
+    },
+    {
+      "period": "2026-08-31",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/09",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.155Z"
+    },
+    {
+      "period": "2026-09-30",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/10",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.155Z"
+    },
+    {
+      "period": "2026-10-31",
+      "source": "World Gold Council",
+      "sourceUrl": "https://www.gold.org/goldhub/research/gold-etfs-holdings-and-flows/2026/11",
+      "reportedPrecision": "Rounded billions of USD in the public monthly report",
+      "retrievedAt": "2026-12-05T15:14:36.155Z"
+    }
+  ],
+  "policy": "Published monthly net monetary flows, preserving the precision of public reports. No inference from AUM or gold holdings. The complete historical downloadable workbook requires a separate WGC sign-in and has not been obtained."
+}

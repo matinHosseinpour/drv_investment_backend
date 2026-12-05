@@ -58,3 +58,8 @@ test('sanitized ingestion records retain last success, count failures and report
 test('disabled market scheduler still persists a readable heartbeat without making network calls',async()=>{
  const previous=process.env.NODE_ENV;process.env.NODE_ENV='test';const m=new MarketsService(db);try{await m.tick();assert.match(m.operational().heartbeat,/^\d{4}-\d{2}-\d{2}T/);assert.equal(m.operational().enabled,false);}finally{await m.onModuleDestroy();if(previous===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previous;}
 });
+
+test('a fallback provider quote is an observed close and cannot borrow another provider OHLC or volume',()=>{
+ histories.set('usd',{rows:[{date:today,open:99,high:110,low:90,close:100,volume:20,ohlcValid:true,source:'test-provider'}],retrievedAt:new Date().toISOString()});
+ try{quotes.set('usd',{quote:{sourceDate:today,value:105,source:'test-provider',observedAt:new Date().toISOString()}});assert.equal(service.series('usd').rows.at(-1).ohlcValid,true);quotes.set('usd',{quote:{sourceDate:today,value:105,source:'Alanchand',observedAt:new Date().toISOString()}});const live=service.series('usd').rows.at(-1);assert.equal(live.close,105);assert.equal(live.source,'Alanchand');assert.equal(live.ohlcValid,false);assert.equal(live.open,undefined);assert.equal(live.volume,undefined);assert.equal(live.provisional,true);}finally{histories.delete('usd');quotes.delete('usd');}
+});

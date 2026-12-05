@@ -6,7 +6,7 @@ five-calendar-month forecasts, preserving every existing point estimate.
 
 `engine/forecast-intervals.cjs` selects one eligible historical origin per month
 for the active registered formula or refitted factor subset. Each sample is
-predicted with the monthly Ridge fit available at that historical origin; the
+predicted with the daily-origin Ridge fit available at that historical origin; the
 fit's latest training outcome must precede that origin. Calibration uses
 `100 * ln(actual / prediction)` and the existing five-calendar-month target /
 first observed close within seven days convention. Calendar display supplements

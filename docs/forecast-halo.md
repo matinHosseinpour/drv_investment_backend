@@ -9,7 +9,7 @@ confidence interval, quantile range, or trading-risk limit.
 
 The server aggregates the entire eligible model history, independently of chart
 start/end and zoom. Gold uses every eligible daily five-calendar-month forecast
-origin, with monthly refitting and only matured training outcomes before that
+origin, with daily refitting and only matured training outcomes before that
 origin; existing coverage and H/D causality restrictions remain. USD uses all
 native five-observation-session forecasts since its evaluation start, in whole
 IRR units. Each selected/custom formula has its own aggregate. Missing outcomes,

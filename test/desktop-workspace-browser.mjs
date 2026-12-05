@@ -35,30 +35,18 @@ try{
   const geometry={};
   for(const theme of ['light','dark'])for(const width of [320,390]){
    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await page.setViewportSize({width,height:844});
-   assert.equal(await page.locator('.desktop-sidebar').isVisible(),false);assert.equal(await page.locator('.mobile-nav').isVisible(),true);await fits();
-   const nav=await page.locator('.mobile-nav').screenshot({path:path.join(out,`after-nav-${engine}-${theme}-${width}.png`)});
-   const baseline=path.join(out,`before-nav-${theme}-${width}.png`);
-   if(engine==='chromium'&&existsSync(baseline)){
-    // Decode PNG pixels: compression bytes can differ for isolated subpixel/backdrop raster fluctuations.
-    const diff=await page.evaluate(async images=>{
-     const pixels=await Promise.all(images.map(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);resolve({width:img.width,height:img.height,data:ctx.getImageData(0,0,img.width,img.height).data});};img.src=src;})));
-     let changed=0,max=0;for(let i=0;i<pixels[0].data.length;i++){const d=Math.abs(pixels[0].data[i]-pixels[1].data[i]);if(d){changed++;max=Math.max(max,d);}}
-     return {sameSize:pixels[0].width===pixels[1].width&&pixels[0].height===pixels[1].height,changed,max,total:pixels[0].data.length};
-    },[await readFile(baseline),nav].map(buffer=>'data:image/png;base64,'+buffer.toString('base64')));
-    assert.ok(diff.sameSize&&diff.max<=8&&diff.changed/diff.total<0.0002,'mobile navigation must retain its pixels: '+JSON.stringify(diff));
-   }
-   geometry[theme+'-'+width]=await page.locator('.workspace,.app-masthead,.personal-board-header,.mobile-nav').evaluateAll(nodes=>nodes.map(n=>({class:n.className,x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})));
+   assert.equal(await page.locator('.desktop-sidebar').isVisible(),false);assert.equal(await page.locator('.mobile-nav').count(),0);assert.equal(await page.locator('.mobile-menu-trigger').isVisible(),true);await fits();
+   await page.getByRole('button',{name:'بازکردن منوی اصلی',exact:true}).click();await page.locator('.mobile-menu-dialog[open]').waitFor();await page.locator('.mobile-menu-dialog').screenshot({path:path.join(out,`after-nav-${engine}-${theme}-${width}.png`)});await page.keyboard.press('Escape');
+   geometry[theme+'-'+width]=await page.locator('.workspace,.app-masthead,.personal-board-header,.mobile-menu-trigger').evaluateAll(nodes=>nodes.map(n=>({class:n.className,x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})));
    await page.screenshot({path:path.join(out,`after-mobile-${engine}-${theme}-${width}.png`),mask:[page.locator('.financial-chart-module')],animations:'disabled'});
   }
-  const baselineGeometry=path.join(out,'before-geometry.json');
-  if(engine==='chromium'&&existsSync(baselineGeometry))assert.deepEqual(geometry,JSON.parse(await readFile(baselineGeometry,'utf8')),'mobile layout geometry must remain unchanged');
   await writeFile(path.join(out,`mobile-geometry-${engine}.json`),JSON.stringify(geometry,null,2));
   for(const theme of ['light','dark']){
    await page.evaluate(t=>localStorage.setItem('gpp-gold-theme',t),theme);await ready();
    for(const width of [1024,1280,1440,1920]){
     await page.setViewportSize({width,height:width===1024?720:1000});await fits();
     const side=await page.locator('.desktop-sidebar').boundingBox(),main=await page.locator('main.workspace').boundingBox();assert.ok(side&&main);assert.equal(Math.round(side.x+side.width),width);assert.ok(main.x+main.width<=side.x+1,'content must clear the right sidebar');
-    assert.equal(await page.locator('.mobile-nav').isVisible(),false);assert.equal(await page.locator('.sidebar').isVisible(),false);
+    assert.equal(await page.locator('.mobile-nav').count(),0);assert.equal(await page.locator('.mobile-menu-trigger').isVisible(),false);assert.equal(await page.locator('.sidebar').isVisible(),false);
     await page.screenshot({path:path.join(out,`desktop-${engine}-${theme}-${width}.png`),animations:'disabled'});
    }
   }
@@ -79,8 +67,8 @@ try{
   for(const name of ['کاربران و نقش‌ها','پایش سامانه','فرمول‌های مدل','تغییرات نرم‌افزار'])assert.equal(await nav.getByRole('link',{name,exact:true}).count(),0,'restricted navigation must not reveal '+name);
   assert.equal((await fetch(session.origin+'/api/admin/users',{headers:{Cookie:viewerCookie}})).status,403);
   assert.deepEqual(errors,[]);await viewer.close();await browser.close();browser=null;
-  results[engine]={mobilePreserved:true,desktopWidths:[1024,1280,1440,1920],themes:['light','dark'],keyboardCollapse:true,collapsePersists:true,sharedPages:true,restrictedNavigation:true,pageErrors:errors};
-  console.log('PASS '+engine+': desktop sidebar, responsive content, keyboard/persistent collapse, shared routes, scoped navigation, unchanged mobile.');
+  results[engine]={mobileHamburger:true,desktopWidths:[1024,1280,1440,1920],themes:['light','dark'],keyboardCollapse:true,collapsePersists:true,sharedPages:true,restrictedNavigation:true,pageErrors:errors};
+  console.log('PASS '+engine+': desktop sidebar, responsive content, keyboard/persistent collapse, shared routes, scoped navigation, compact mobile hamburger.');
  }
  await writeFile(path.join(out,'verification.json'),JSON.stringify(results,null,2)+'\n');
 }catch(error){await page?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw error;}finally{await browser?.close();await session?.stop();}

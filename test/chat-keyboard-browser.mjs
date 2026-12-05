@@ -9,10 +9,10 @@ const backend=path.resolve(import.meta.dirname,'..'),front=path.resolve(backend,
 let session,browser;const errors=[];
 async function request(route,cookie,body){const r=await fetch(session.origin+'/api'+route,{method:body?'POST':'GET',headers:{Cookie:cookie,Origin:session.origin,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});assert.ok(r.ok,'QA API '+route+' '+r.status);return {body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}
 async function viewport(page,value){await page.evaluate(value=>window.setChatViewport(value),value);await page.waitForTimeout(100);}
-async function bounds(page){return page.evaluate(()=>{const box=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r&&{top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};return {chat:box('.chat-layout'),composer:box('.chat-conversation .chat-compose-wrap'),input:box('.chat-composer textarea'),messages:box('.chat-messages'),camera:box('.bug-float'),locked:document.documentElement.dataset.chatKeyboard,nav:getComputedStyle(document.querySelector('.mobile-nav')).display,body:getComputedStyle(document.body).position};});}
+async function bounds(page){return page.evaluate(()=>{const box=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r&&{top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};return {chat:box('.chat-layout'),composer:box('.chat-conversation .chat-compose-wrap'),input:box('.chat-composer textarea'),messages:box('.chat-messages'),camera:box('.bug-float'),locked:document.documentElement.dataset.chatKeyboard,nav:document.querySelector('.mobile-nav')?'present':'absent',body:getComputedStyle(document.body).position};});}
 async function assertDocked(page,{top,height,width}){
  await page.waitForFunction(()=>{const a=document.querySelector('.bug-float')?.getBoundingClientRect(),b=document.querySelector('.chat-conversation .chat-compose-wrap')?.getBoundingClientRect();return a&&b&&a.bottom<=b.top-5;},null,{timeout:4000});
- const b=await bounds(page);assert.equal(b.locked,'true');assert.equal(b.nav,'none');assert.equal(b.body,'fixed');assert.ok(b.chat.top>=top&&b.chat.bottom<=top+height+1,JSON.stringify(b));assert.ok(Math.abs(b.composer.bottom-(top+height))<2,JSON.stringify(b));assert.ok(b.input.top>=b.chat.top&&b.input.bottom<=b.composer.bottom);assert.ok(b.messages.height>=30);assert.ok(b.chat.left>=0&&b.chat.right<=width+1);assert.ok(b.camera.bottom<=b.composer.top-5,JSON.stringify(b));
+ const b=await bounds(page);assert.equal(b.locked,'true');assert.equal(b.nav,'absent');assert.equal(b.body,'fixed');assert.ok(b.chat.top>=top&&b.chat.bottom<=top+height+1,JSON.stringify(b));assert.ok(Math.abs(b.composer.bottom-(top+height))<2,JSON.stringify(b));assert.ok(b.input.top>=b.chat.top&&b.input.bottom<=b.composer.bottom);assert.ok(b.messages.height>=30);assert.ok(b.chat.left>=0&&b.chat.right<=width+1);assert.ok(b.camera.bottom<=b.composer.top-5,JSON.stringify(b));
 }
 try{
  session=await preview({backend,front,build:process.env.CHAT_REUSE_BUILD!=='true'});
@@ -38,7 +38,7 @@ try{
     await page.evaluate(()=>document.documentElement.dataset.theme='dark');await page.screenshot({path:path.join(backend,`artifacts/chat-keyboard-${name}-${scope}-${width}.png`)});
     await input.fill('ارسال در حالت کیبورد '+width+' '+name);await page.getByRole('button',{name:'ارسال پیام',exact:true}).tap();await page.locator('.chat-messages').getByText('ارسال در حالت کیبورد '+width+' '+name,{exact:true}).waitFor();
     await input.fill('پیش‌نویس محفوظ');await input.evaluate(e=>e.blur());await viewport(page,{height:844,offsetTop:0});await page.waitForFunction(()=>!document.documentElement.dataset.chatKeyboard);
-    assert.equal(await input.inputValue(),'پیش‌نویس محفوظ');assert.notEqual((await bounds(page)).nav,'none');assert.notEqual((await bounds(page)).body,'fixed');assert.ok(Math.abs((await page.evaluate(()=>scrollY))-y)<3,JSON.stringify({before:y,after:await page.evaluate(()=>scrollY)}));
+    assert.equal(await input.inputValue(),'پیش‌نویس محفوظ');assert.equal((await bounds(page)).nav,'absent');assert.notEqual((await bounds(page)).body,'fixed');assert.ok(Math.abs((await page.evaluate(()=>scrollY))-y)<3,JSON.stringify({before:y,after:await page.evaluate(()=>scrollY)}));
     // Closing a software keyboard while focus remains (Android Back) restores navigation.
     await input.tap();await viewport(page,{height:390,offsetTop:0});await page.waitForTimeout(800);await viewport(page,{height:844,offsetTop:0});await page.waitForFunction(()=>!document.documentElement.dataset.chatKeyboard);
     // Zoom alone must not trigger the keyboard layout.
@@ -48,7 +48,7 @@ try{
    // Native sheets keep their focus protections and the camera remains available.
    await page.getByRole('button',{name:'منوی گفت‌وگو',exact:true}).tap();await page.getByRole('dialog',{name:'اطلاعات گفت‌وگو',exact:true}).waitFor();assert.ok(await page.locator('.bug-float').isVisible());await page.getByRole('button',{name:'بستن',exact:true}).tap();
    // Route/tab cleanup must release the document even with a reduced viewport.
-   await page.evaluate(()=>document.querySelector('.mobile-nav button').click());await page.waitForFunction(()=>!document.documentElement.dataset.chatKeyboard);assert.notEqual(await page.evaluate(()=>getComputedStyle(document.body).position),'fixed');await context.close();
+   await page.goto(session.origin);await page.waitForFunction(()=>!document.documentElement.dataset.chatKeyboard);assert.notEqual(await page.evaluate(()=>getComputedStyle(document.body).position),'fixed');await context.close();
   }
   await browser.close();browser=null;console.log('PASS '+name+': full/scoped chat, 320/390px, panned keyboard, multiline/send/drafts, close/reopen, zoom, landscape, camera, modal and navigation cleanup.');
  }
