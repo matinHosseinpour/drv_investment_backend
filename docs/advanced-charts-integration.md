@@ -38,3 +38,24 @@ Official references checked on 2026-12-04:
 - https://www.tradingview.com/charting-library-docs/latest/quick-start/
 - https://www.tradingview.com/charting-library-docs/latest/connecting_data/
 - https://www.tradingview.com/charting-library-docs/latest/custom_studies/Studies-Extending-The-Time-Scale/
+
+
+## Production incident: missing static runtime
+
+On 2026-12-05, the deployed application version 1.4.0 returned HTTP 404 for
+`/vendor/tradingview/charting_library/charting_library.standalone.js`. The running
+frontend container did not contain the installed file. The authenticated page
+reported TradingView loading failures for gold, USD, silver and copper. This
+blocks chart initialization before chart rendering; service health alone did not
+cover this dependency.
+
+The 1.5.0 deployment was cancelled during its backend build at the user's request,
+before activation. The running application remained 1.4.0. Automatic deployment
+flags remain false in both repositories; manual deployment is also suspended.
+
+Production builds now require the installed approved runtime package before
+packaging. Live verification additionally retrieves and checks the full pinned
+entrypoint over verified HTTPS. Missing files, HTML fallbacks and different
+runtime versions fail verification. These checks do not install the package or
+prove datafeed completeness by themselves. Actual chart rendering and plotted
+observations still require browser verification after any authorized deployment.

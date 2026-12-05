@@ -34,5 +34,5 @@
 
 ## User standing delivery instruction
 
-- Complete each Chart task with intended-file GitHub pushes and a verified Pole deployment.
-- Prefer Actions when enabled. If deployment is disabled in both repositories, use the existing authenticated Pole session in Termius; preserve SSH/TLS verification, trusted Iranian mirrors and production secrets. Do not enable backups.
+- Deployments are temporarily disabled by the user. Complete implementation, local validation and intended-file pushes, but do not start manual/automatic deployment or production builds until the user explicitly re-enables deployment.
+- Keep `CHART_DEPLOY_ENABLED=false` in both repositories. Preserve SSH/TLS verification, production secrets and the existing live services. Do not enable backups.

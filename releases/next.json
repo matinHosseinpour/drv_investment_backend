@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "title": "دعوت پیامکی و مدیریت نشست کاربران",
+  "version": "1.5.1",
+  "title": "مدیریت کاربران و کنترل بستهٔ نمودار",
   "base": {
     "front": "17d3e20517f3f6121ad3d1acf86b91946e7892ef",
     "backend": "afcf3b261387967276ca96aaaf59e5f12bad4169"
@@ -119,6 +119,27 @@
     ],
     "backend/releases/next.json": [
       "changes"
+    ],
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
+    ],
+    "front/tools/verify-tradingview-runtime.mjs": [
+      "changes"
+    ],
+    "front/test/production-runtime.test.mjs": [
+      "changes"
+    ],
+    "front/Dockerfile": [
+      "changes"
+    ],
+    "front/package.json": [
+      "changes"
+    ],
+    "backend/tools/verify-live-deployment.py": [
+      "changes"
+    ],
+    "backend/test/live_runtime_test.py": [
+      "changes"
     ]
   },
   "changes": [
@@ -148,7 +169,7 @@
     },
     {
       "target": "changes",
-      "summary": "این انتشار شامل مدیریت کارتی کاربران، موبایل، دعوت پیامکی و مدیریت نشست‌هاست. مجوزهای قبلی حساب‌ها و نقش‌ها حفظ شده‌اند."
+      "summary": "وجود بستهٔ اصلی TradingView پیش از ساخت production و فایل اصلی آن در بررسی HTTPS کنترل می‌شود؛ نبودن فایل، نسخهٔ ناقص را متوقف می‌کند. این کنترل جای نصب بستهٔ رسمی نمودار را نمی‌گیرد. مدیریت کاربران و دعوت پیامکی هم در این نسخه آماده شده‌اند."
     }
   ]
 }
