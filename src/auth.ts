@@ -9,17 +9,20 @@ import {Db} from './db';
 import {AccessService,Require,can,demand} from './access';
 import {bootstrapToken,cookieName,secureCookie} from './config';
 const {hash,passwordHash,verifyPassword}=require('../tools/store.cjs');
-export type Person={id:string;username:string;email:string|null;name:string;role:'admin'|'user';access?:{roles:{id:string;name:string}[];permissions:string[];allow:string[];deny:string[];revision:number}};
+const identity=require('../tools/user-identity.cjs');
+export type Person={id:string;username:string;email:string|null;mobile:string|null;name:string;role:'admin'|'user';access?:{roles:{id:string;name:string}[];permissions:string[];allow:string[];deny:string[];revision:number}};
 export type AuthRequest=Request&{user:Person};
 export const Public=()=>SetMetadata('public',true);
 export const Admin=()=>SetMetadata('admin',true);
 export function field(value:unknown,label:string,min=1,max=128){if(typeof value!=='string'||value.trim().length<min||value.length>max)throw new BadRequestException(label+' معتبر وارد کنید.');return value;}
 export function username(body:any){const value=field(body?.username,'نام کاربری',3,40).trim().toLowerCase();if(!/^[a-z0-9._-]{3,40}$/.test(value))throw new BadRequestException('نام کاربری باید ۳ تا ۴۰ حرف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.');return value;}
 export function email(body:any){if(body?.email==null||body.email==='')return null;const value=field(body.email,'ایمیل',3,254).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))throw new BadRequestException('ایمیل معتبر وارد کنید یا خالی بگذارید.');return value;}
+export function mobile(body:any){try{return identity.normalizeMobile(body?.mobile);}catch{throw new BadRequestException('شمارهٔ موبایل معتبر وارد کنید؛ مانند 09123456789 یا شماره با کد کشور.');}}
 export function password(body:any){return field(body?.password,'رمز عبور با حداقل ۱۲ نویسه',12,128);}
-export const safe=(u:any):Person=>({id:u.id,username:u.username,email:u.email,name:u.name,role:u.role});
+export const safe=(u:any):Person=>({id:u.id,username:u.username,email:u.email,mobile:u.mobile??null,name:u.name,role:u.role});
 export const sessionToken=(req:Request)=>req.cookies?.[cookieName];
-export function device(req:Request){const ua=String(req.headers['user-agent']||'');return (/Edg\//.test(ua)?'Edge':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Browser')+' · '+(/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'Unknown');}
+export const deviceInfo=(req:Request)=>identity.deviceInfo(req.headers['user-agent'],req.body?.clientDevice?.touchPoints);
+export function device(req:Request){const d=deviceInfo(req);return d.browser+' · '+(d.os||'Unknown');}
 @Injectable()
 export class AuthService implements OnModuleDestroy{
  private readonly dummy=passwordHash(randomBytes(32).toString('hex'));
@@ -30,16 +33,17 @@ export class AuthService implements OnModuleDestroy{
  limit(key:string,max=10){const now=Date.now(),k=hash(key),r=this.db.sql.prepare('SELECT * FROM attempts WHERE key=?').get(k);if(r&&r.until_at>now&&r.count>=max)throw new ForbiddenException('تلاش‌های زیادی انجام شده؛ چند دقیقه بعد دوباره امتحان کنید.');this.db.sql.prepare('INSERT INTO attempts(key,count,until_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN until_at<? THEN 1 ELSE count+1 END,until_at=CASE WHEN until_at<? THEN excluded.until_at ELSE until_at END').run(k,now+15*60*1000,now,now);}
  audit(actor:string|null,target:string|null,action:string,details:any={}){this.db.sql.prepare('INSERT INTO audit(actor_id,target_id,action,created_at,details) VALUES(?,?,?,?,?)').run(actor,target,action,new Date().toISOString(),JSON.stringify(details));}
  create(body:any,role:'admin'|'user'){
-  const name=field(body?.name,'نام',2,80).trim(),handle=username(body),mail=email(body),pw=password(body);
+  const name=field(body?.name,'نام',2,80).trim(),handle=username(body),mail=email(body),phone=mobile(body),pw=password(body);
   if(this.db.sql.prepare('SELECT id FROM users WHERE username=? OR (? IS NOT NULL AND email=?)').get(handle,mail,mail))throw new BadRequestException('نام کاربری یا ایمیل قبلاً ثبت شده است.');
-  const id=randomUUID();this.db.sql.prepare('INSERT INTO users(id,username,email,name,password,role,created_at) VALUES(?,?,?,?,?,?,?)').run(id,handle,mail,name,passwordHash(pw),role,new Date().toISOString());if(role==='user')this.db.sql.prepare("INSERT INTO user_roles VALUES(?,'viewer')").run(id);return this.present({id,username:handle,email:mail,name,role});
+  const id=randomUUID();this.db.sql.prepare('INSERT INTO users(id,username,email,mobile,name,password,role,created_at) VALUES(?,?,?,?,?,?,?,?)').run(id,handle,mail,phone,name,passwordHash(pw),role,new Date().toISOString());if(role==='user')this.db.sql.prepare("INSERT INTO user_roles VALUES(?,'viewer')").run(id);return this.present({id,username:handle,email:mail,mobile:phone,name,role});
  }
  setup(body:any,ip:string){this.limit('setup:'+ip,5);if(!this.status().needsSetup)throw new ForbiddenException('راه‌اندازی اولیه قبلاً انجام شده است.');if(!bootstrapToken)throw new ForbiddenException('حساب مدیر باید روی سرور ساخته شود.');const token=field(body?.bootstrapToken,'کد راه‌اندازی',10,256),a=Buffer.from(hash(token)),b=Buffer.from(hash(bootstrapToken));if(a.length!==b.length||!timingSafeEqual(a,b))throw new UnauthorizedException('کد راه‌اندازی معتبر نیست.');return this.db.sql.transaction(()=>{if(!this.status().needsSetup)throw new ForbiddenException('راه‌اندازی قبلاً انجام شده است.');const user=this.create(body,'admin');this.audit(user.id,user.id,'admin_bootstrap');return user;})();}
- login(body:any,ip:string,source='Browser'){const handle=username(body),pw=field(body?.password,'رمز عبور',1,128);this.limit('login-ip:'+ip,30);this.limit('login:'+ip+':'+handle,10);const u=this.db.sql.prepare('SELECT * FROM users WHERE username=?').get(handle),valid=verifyPassword(pw,u?.password||this.dummy);if(!valid||!u||u.disabled)throw new UnauthorizedException('نام کاربری یا رمز عبور درست نیست.');return this.session(safe(u),source);}
+ login(body:any,ip:string,source='Browser',details:any=null){const handle=username(body),pw=field(body?.password,'رمز عبور',1,128);this.limit('login-ip:'+ip,30);this.limit('login:'+ip+':'+handle,10);const u=this.db.sql.prepare('SELECT * FROM users WHERE username=?').get(handle),valid=verifyPassword(pw,u?.password||this.dummy);if(!valid||!u||u.disabled)throw new UnauthorizedException('نام کاربری یا رمز عبور درست نیست.');return this.session(safe(u),source,details);}
+ updateMobile(user:Person,value:string|null){this.db.sql.transaction(()=>{this.db.sql.prepare('UPDATE users SET mobile=? WHERE id=?').run(value,user.id);this.audit(user.id,user.id,'user_updated',{fields:['mobile']});})();}
  present(user:any):Person{return {...safe(user),access:this.access.describe(user)};}
- session(user:Person,source='Browser'){user=this.present(user);const token=randomBytes(32).toString('base64url'),expires=new Date(Date.now()+24*60*60*1000),now=new Date().toISOString();this.db.sql.prepare('INSERT INTO sessions(hash,user_id,expires_at,id,created_at,last_seen_at,device) VALUES(?,?,?,?,?,?,?)').run(hash(token),user.id,expires.toISOString(),randomUUID(),now,now,source);return {user,token,expires};}
+ session(user:Person,source='Browser',details:any=null){user=this.present(user);const token=randomBytes(32).toString('base64url'),expires=new Date(Date.now()+24*60*60*1000),now=new Date().toISOString();this.db.sql.prepare('INSERT INTO sessions(hash,user_id,expires_at,id,created_at,last_seen_at,device,device_info) VALUES(?,?,?,?,?,?,?,?)').run(hash(token),user.id,expires.toISOString(),randomUUID(),now,now,source,details?JSON.stringify(details):null);return {user,token,expires};}
  user(token:string|undefined):Person|null{if(!token||token.length>128)return null;const now=new Date().toISOString(),u=this.db.sql.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires_at>? AND u.disabled=0').get(hash(token),now);if(!u)return null;this.db.sql.prepare('UPDATE sessions SET last_seen_at=? WHERE hash=? AND (last_seen_at IS NULL OR last_seen_at<?)').run(now,hash(token),new Date(Date.now()-15000).toISOString());return this.present(u);}
- sessionInfo(token:string){return this.db.sql.prepare('SELECT id,expires_at AS expiresAt,television_until AS televisionUntil FROM sessions WHERE hash=?').get(hash(token));}
+ sessionInfo(token:string|undefined){if(!token)return null;return this.db.sql.prepare('SELECT id,expires_at AS expiresAt,television_until AS televisionUntil FROM sessions WHERE hash=?').get(hash(token));}
  notify(userId:string){this.changes.emit(userId);}
  revokeAll(userId:string){const result=this.db.sql.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);this.notify(userId);return result.changes;}
  logout(token:string|undefined){if(token){const row=this.db.sql.prepare('SELECT user_id FROM sessions WHERE hash=?').get(hash(token));this.db.sql.prepare('DELETE FROM sessions WHERE hash=?').run(hash(token));if(row)this.notify(row.user_id);}}
@@ -64,13 +68,14 @@ export class AuthController{
  constructor(@Inject(AuthService) private auth:AuthService){}
  @Public() @Get('status') status(){return this.auth.status();}
  private send(res:Response,result:{user:Person;token:string;expires:Date}){res.cookie(cookieName,result.token,{httpOnly:true,secure:secureCookie,sameSite:'lax',path:'/',expires:result.expires});return {user:result.user};}
- @Public() @Post('setup') setup(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.send(res,this.auth.session(this.auth.setup(req.body,req.ip||'unknown'),device(req)));}
- @Public() @Post('login') login(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.send(res,this.auth.login(req.body,req.ip||'unknown',device(req)));}
- @Public() @Post('register') register(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.send(res,this.auth.session(this.auth.register(req.body,req.ip||'unknown'),device(req)));}
+ @Public() @Post('setup') setup(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.send(res,this.auth.session(this.auth.setup(req.body,req.ip||'unknown'),device(req),deviceInfo(req)));}
+ @Public() @Post('login') login(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.send(res,this.auth.login(req.body,req.ip||'unknown',device(req),deviceInfo(req)));}
+ @Public() @Post('register') register(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.send(res,this.auth.session(this.auth.register(req.body,req.ip||'unknown'),device(req),deviceInfo(req)));}
  @Get('me') me(@Req() req:AuthRequest){return {user:req.user,session:this.auth.sessionInfo(sessionToken(req))};}
  @Post('television') television(@Req() req:AuthRequest,@Res({passthrough:true}) res:Response){const result=this.auth.television(sessionToken(req),req.body?.enabled);this.send(res,result);return {enabled:result.enabled,expiresAt:result.expires.toISOString()};}
  @Sse('events') events(@Req() req:Request,@Res({passthrough:true}) res:Response){res.setHeader('X-Accel-Buffering','no');return this.auth.events(sessionToken(req));}
  @Post('logout') logout(@Req() req:Request,@Res({passthrough:true}) res:Response){this.auth.logout(sessionToken(req));res.clearCookie(cookieName,{httpOnly:true,secure:secureCookie,sameSite:'lax',path:'/'});return {ok:true};}
+ @Post('mobile') contact(@Req() req:AuthRequest){const value=mobile(req.body);this.auth.updateMobile(req.user,value);return {mobile:value};}
  @Post('password') change(@Req() req:AuthRequest){return this.auth.change(req.user,req.body);}
  @Require('invites.create') @Post('invitation') invitation(@Req() req:AuthRequest){return this.auth.invite(req.user,req.body);}
 }

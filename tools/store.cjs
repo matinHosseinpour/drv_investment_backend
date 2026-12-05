@@ -28,8 +28,10 @@ if(!columns.some(c=>c.name==='username')||columns.find(c=>c.name==='email').notn
   if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('User migration integrity failed');
  })();}finally{db.pragma('foreign_keys = ON');}
 }
+// Additive migrations preserve existing accounts, password hashes and sessions.
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='mobile'))db.exec('ALTER TABLE users ADD COLUMN mobile TEXT');
 const sessionColumns=new Set(db.prepare('PRAGMA table_info(sessions)').all().map(c=>c.name));
-for(const column of ['id','created_at','last_seen_at','device','television_until'])if(!sessionColumns.has(column))db.exec('ALTER TABLE sessions ADD COLUMN '+column+' TEXT');
+for(const column of ['id','created_at','last_seen_at','device','television_until','device_info'])if(!sessionColumns.has(column))db.exec('ALTER TABLE sessions ADD COLUMN '+column+' TEXT');
 const updateId=db.prepare('UPDATE sessions SET id=? WHERE hash=?');
 for(const row of db.prepare('SELECT hash FROM sessions WHERE id IS NULL').all())updateId.run(crypto.randomUUID(),row.hash);
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS sessions_id ON sessions(id); CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id); PRAGMA user_version = 2');

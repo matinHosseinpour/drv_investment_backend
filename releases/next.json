@@ -1,62 +1,154 @@
 {
-  "version": "1.4.0",
-  "title": "فضای کار حرفه‌ای دسکتاپ",
+  "version": "1.5.0",
+  "title": "دعوت پیامکی و مدیریت نشست کاربران",
   "base": {
-    "front": "6ef07d4c2bac898d9b9997c93ea7d012e741f038",
-    "backend": "67335d49ab768c48cd2c79523d3256877631a49b"
+    "front": "17d3e20517f3f6121ad3d1acf86b91946e7892ef",
+    "backend": "afcf3b261387967276ca96aaaf59e5f12bad4169"
   },
   "coverageOverrides": {
-    "front/src/components/FactorHistory.tsx": [
-      "navigation"
+    "front/src/components/UsersPanel.tsx": [
+      "users",
+      "user-create",
+      "user-profile",
+      "user-sessions"
     ],
-    "front/src/components/ChangesWorkspace.tsx": [
-      "navigation"
+    "backend/src/users.ts": [
+      "users",
+      "user-create",
+      "user-profile",
+      "user-sessions"
+    ],
+    "front/src/components/AccountMobile.tsx": [
+      "account"
     ],
     "front/src/components/Dashboard.tsx": [
-      "navigation"
-    ],
-    "front/src/components/MonitoringWorkspace.tsx": [
-      "navigation"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "navigation"
-    ],
-    "front/src/components/CalendarWorkspace.tsx": [
-      "navigation"
-    ],
-    "front/src/components/DesktopWorkspace.tsx": [
-      "navigation"
+      "account"
     ],
     "front/src/components/AccessWorkspace.tsx": [
-      "navigation"
+      "account"
     ],
-    "front/src/components/AccessDenied.tsx": [
-      "navigation"
+    "front/src/components/UsdWorkspace.tsx": [
+      "account"
     ],
-    "front/src/components/Workspace.tsx": [
-      "navigation"
+    "front/src/components/CreateUserDialog.tsx": [
+      "user-create"
+    ],
+    "front/src/lib/sms-invitation.mjs": [
+      "user-create"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "user-create"
+    ],
+    "front/src/components/Login.tsx": [
+      "registration"
     ],
     "front/src/app/layout.tsx": [
-      "navigation"
+      "users",
+      "user-create",
+      "user-profile",
+      "user-sessions",
+      "account",
+      "registration"
     ],
-    "front/src/app/desktop-workspace.css": [
-      "navigation"
+    "front/src/app/user-management.css": [
+      "users",
+      "user-create",
+      "user-profile",
+      "user-sessions",
+      "account",
+      "registration"
     ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "navigation"
+    "backend/tools/store.cjs": [
+      "users",
+      "user-create",
+      "user-profile",
+      "user-sessions",
+      "account",
+      "registration"
+    ],
+    "backend/tools/user-identity.cjs": [
+      "users",
+      "user-create",
+      "user-profile",
+      "user-sessions",
+      "account",
+      "registration"
+    ],
+    "backend/src/auth.ts": [
+      "users",
+      "user-sessions",
+      "account",
+      "registration"
+    ],
+    "backend/engine/release-targets.json": [
+      "registration",
+      "user-create"
     ],
     "front/src/lib/app-version.json": [
-      "navigation"
+      "changes"
+    ],
+    "backend/test/chart-boards.test.mjs": [
+      "changes"
+    ],
+    "backend/test/chart-workspaces.test.mjs": [
+      "changes"
+    ],
+    "backend/test/paper-orders-service.test.mjs": [
+      "changes"
+    ],
+    "backend/test/paper-orders.test.mjs": [
+      "changes"
+    ],
+    "backend/test/simulator-advice.test.mjs": [
+      "changes"
+    ],
+    "backend/test/simulator-currency.test.mjs": [
+      "changes"
+    ],
+    "backend/test/simulator.test.mjs": [
+      "changes"
+    ],
+    "backend/test/users-browser.mjs": [
+      "changes"
+    ],
+    "backend/test/user-identity.test.mjs": [
+      "changes"
+    ],
+    "front/test/sms-invitation.test.mjs": [
+      "changes"
+    ],
+    "backend/releases/next.json": [
+      "changes"
     ]
   },
   "changes": [
     {
-      "target": "navigation",
-      "summary": "در رایانه، منوی پایین به سایدبار ثابت سمت راست با گروه‌بندی، امکان جمع‌کردن و حفظ انتخاب تبدیل شد. نوار بالایی و فضای محتوا برای نمایشگر بزرگ طراحی شدند؛ نمای موبایل تغییر نکرد."
+      "target": "users",
+      "summary": "فهرست کاربران در رایانه و موبایل به کارت تبدیل شد. روی هر کارت، آیکون دستگاه و تعداد واقعی نشست‌های فعال دیده می‌شود؛ جست‌وجو با موبایل هم ممکن است."
+    },
+    {
+      "target": "user-create",
+      "summary": "دکمهٔ «افزودن کاربر جدید» در بالای صفحه قرار دارد. نام فارسی، نام کاربری لاتین پیشنهادی و قابل ویرایش، رمز، موبایل و نقش تعیین می‌شوند. پس از ساخت، دعوت شامل معرفی، لینک و مشخصات ورود برای بازکردن در پیامک آماده است؛ ارسال با خود شماست."
+    },
+    {
+      "target": "user-profile",
+      "summary": "شمارهٔ موبایل به اطلاعات کاربر اضافه شد؛ مدیر می‌تواند آن را ببیند و ویرایش کند. شماره‌های فارسی و عربی و شمارهٔ همراه ایران با کد کشور یکسان ذخیره می‌شوند."
+    },
+    {
+      "target": "user-sessions",
+      "summary": "با بازکردن کارت، نشست‌های فعال و مشخصات قابل تشخیص دستگاه و مرورگر نمایش داده می‌شوند. می‌توانید یک نشست را خارج کنید یا همهٔ توکن‌های ورود کاربر را باطل کنید؛ ورود دوباره لازم خواهد شد."
+    },
+    {
+      "target": "account",
+      "summary": "هر کاربر می‌تواند شمارهٔ موبایل خود را در بخش حساب کاربری ثبت یا اصلاح کند. حساب‌های موجود بدون شماره همچنان قابل استفاده‌اند."
+    },
+    {
+      "target": "registration",
+      "summary": "فیلد اختیاری شمارهٔ موبایل به ثبت‌نام با دعوت اضافه شد. مشخصات قابل تشخیص دستگاه در نشست‌های تازه ثبت می‌شوند؛ مدل ناموجود به‌صورت نامشخص باقی می‌ماند."
     },
     {
       "target": "changes",
-      "summary": "پوستهٔ دسکتاپ در نمودارها، مدیریت، تقویم، پایش و تغییرات نرم‌افزار یکدست شد. مسیرهای منو بر اساس دسترسی فعلی هر حساب نمایش داده می‌شوند؛ مجوزها و داده‌ها تغییر نکردند."
+      "summary": "این انتشار شامل مدیریت کارتی کاربران، موبایل، دعوت پیامکی و مدیریت نشست‌هاست. مجوزهای قبلی حساب‌ها و نقش‌ها حفظ شده‌اند."
     }
   ]
 }

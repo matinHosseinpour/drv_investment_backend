@@ -12,7 +12,7 @@ const folder=mkdtempSync(path.join(os.tmpdir(),'chart-advice-')),db=openStore(fo
 const quote=(value=3000,at=now)=>({error:false,quote:{value,timePrecision:'second',sourceDate:today,observedAt:new Date(at).toISOString(),retrievedAt:new Date(at).toISOString()}});
 const prediction=(price=3300,lower=3200,upper=3400)=>({issueId:'issued',modelId:'V22',issuedAt:new Date(now-1000).toISOString(),originDate:today,sourceAsOfDate:day(-1),targetDate:day(1),price,lower,upper,calibrationSamples:100});
 const request=(more={})=>({productId:'fine',unit:'ounce',quantity:'1',targetDate:day(1),...more});
-function account(asset='gold',fee=10,spread=50){const user='advice-'+(++seq);db.prepare('INSERT INTO users VALUES(?,?,?,?,?,?,?,?)').run(user,user,null,user,'not-a-login','user',new Date(now).toISOString(),0);const engine=new core.Simulator(db,asset);engine.create(user,{initialCash:asset==='usd'?'1000000000':'10000',feeBps:fee,spreadBps:spread,clientId:randomUUID()});return {user,engine};}
+function account(asset='gold',fee=10,spread=50){const user='advice-'+(++seq);db.prepare('INSERT INTO users(id,username,email,name,password,role,created_at,disabled) VALUES(?,?,?,?,?,?,?,?)').run(user,user,null,user,'not-a-login','user',new Date(now).toISOString(),0);const engine=new core.Simulator(db,asset);engine.create(user,{initialCash:asset==='usd'?'1000000000':'10000',feeBps:fee,spreadBps:spread,clientId:randomUUID()});return {user,engine};}
 const count=()=>['sim_events','sim_lots','sim_quotes'].map(t=>db.prepare('SELECT count(*) n FROM '+t).get().n);
 after(()=>{db.close();rmSync(folder,{recursive:true,force:true});});
 test('advice includes both fees/spreads and exact ledger rounding, without creating any order or quote',()=>{

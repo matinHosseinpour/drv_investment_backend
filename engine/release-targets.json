@@ -595,5 +595,24 @@
     ],
     "selector": ".personal-dataset-chart",
     "action": "series-compare"
+  },
+  {
+    "id": "user-create",
+    "name": "افزودن کاربر و دعوت پیامکی",
+    "href": "/?view=users",
+    "permissions": [
+      "users.write",
+      "roles.read"
+    ],
+    "selector": ".create-user-form",
+    "action": "user-create"
+  },
+  {
+    "id": "registration",
+    "name": "موبایل در ثبت‌نام با دعوت",
+    "href": "/login?mode=register",
+    "permissions": [],
+    "selector": ".login-card",
+    "action": "anonymous"
   }
 ]

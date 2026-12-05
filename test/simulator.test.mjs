@@ -11,7 +11,7 @@ const directory=mkdtempSync(path.join(os.tmpdir(),'chart-paper-'));process.env.S
 const {SimulatorService}=await import('../dist/simulator.js');
 const db=openStore(directory),engine=new core.Simulator(db),now=Date.now();let next=0;
 const quote=(value=3000,at=now)=>({error:false,quote:{value,observedAt:new Date(at).toISOString(),retrievedAt:new Date(at).toISOString(),sourceDate:new Date(at+3.5*3600000).toISOString().slice(0,10),timePrecision:'second'}});
-function wallet(feeBps=0,spreadBps=0){const user='paper-'+(++next);db.prepare('INSERT INTO users VALUES(?,?,?,?,?,?,?,?)').run(user,user,null,user,'not-a-login-hash','user',new Date(now).toISOString(),0);engine.create(user,{initialCash:'10000',feeBps,spreadBps,clientId:randomUUID()});return user;}
+function wallet(feeBps=0,spreadBps=0){const user='paper-'+(++next);db.prepare('INSERT INTO users(id,username,email,name,password,role,created_at,disabled) VALUES(?,?,?,?,?,?,?,?)').run(user,user,null,user,'not-a-login-hash','user',new Date(now).toISOString(),0);engine.create(user,{initialCash:'10000',feeBps,spreadBps,clientId:randomUUID()});return user;}
 function trade(user,side,quantity,spot=3000,extra={},at=now){const cached=quote(spot,at),q=engine.preview(user,{side,productId:'fine',unit:'ounce',quantity,...extra},cached,null,at);return engine.fill(user,{quoteId:q.id,clientId:randomUUID()},cached,at);}
 const throws=(fn,code)=>assert.throws(fn,e=>e.code===code);
 after(()=>{db.close();rmSync(directory,{recursive:true,force:true});});

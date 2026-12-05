@@ -7,7 +7,7 @@ import path from 'node:path';
 const require=createRequire(import.meta.url),{openStore}=require('../tools/store.cjs'),{ChartWorkspaces,validateWorkspace}=require('../engine/chart-workspaces.cjs'),policy=require('../engine/access.cjs');
 const dir=mkdtempSync(path.join(tmpdir(),'chart-drawings-test-')),db=openStore(dir),store=new ChartWorkspaces(db),at=new Date().toISOString();
 const permissions=['gold.chart.read','gold.drawings.write'];
-for(const id of ['one','two','viewer'])db.prepare('INSERT INTO users VALUES(?,?,?,?,?,?,?,?)').run(id,id,null,id,'not-a-login-hash','user',at,0);
+for(const id of ['one','two','viewer'])db.prepare('INSERT INTO users(id,username,email,name,password,role,created_at,disabled) VALUES(?,?,?,?,?,?,?,?)').run(id,id,null,id,'not-a-login-hash','user',at,0);
 const user=id=>({id,role:'user',access:{permissions:id==='viewer'?['gold.chart.read']:permissions}}),fresh=()=>({schema:1,drawings:[{id:'d1',kind:'trend-line',points:[{time:'2026-01-01',price:3000},{time:'2026-02-01',price:3200}],style:{color:'#ff0000',width:2}}],studies:[],settings:{type:'line'},images:[],templates:[]});
 const rejects=(fn,code)=>assert.throws(fn,e=>e.code===code);
 after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
