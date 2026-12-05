@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "title": "تمام داده‌های جمع‌آوری‌شده در نمودارهای شخصی",
+  "version": "1.3.1",
+  "title": "کنترل یکپارچهٔ قیمت، پیش‌بینی و هاله",
   "base": {
     "front": "5f6fb056f0d32429cbb692407dd4613051007aa9",
     "backend": "6899615a5b3f45e01895ae350ae22c84fe200365"
@@ -45,7 +45,9 @@
       "usd-backtest",
       "simulator",
       "usd-simulator",
-      "changes"
+      "changes",
+      "gold-halo",
+      "usd-halo"
     ],
     "front/src/components/FactorControls.tsx": [
       "chart",
@@ -188,7 +190,9 @@
       "financial-silver",
       "financial-copper",
       "dataset-chart",
-      "series-compare"
+      "series-compare",
+      "gold-halo",
+      "usd-halo"
     ],
     "front/src/lib/pwa-update.mjs": [
       "pwa-update",
@@ -455,9 +459,100 @@
     ],
     "backend/test/chart-boards.test.mjs": [
       "changes"
+    ],
+    "front/src/app/chart-toolbar.css": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/ChartDisplayControls.tsx": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/ForecastBandSettings.tsx": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/lib/chart-workbench.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/lib/chart-visibility.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/lib/forecast-band.mjs": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/modules/financial-chart/native-storage.ts": [
+      "chart",
+      "usd",
+      "gold-halo",
+      "usd-halo",
+      "factor-history",
+      "backtest",
+      "usd-backtest",
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/test/chart-visibility.test.mjs": [
+      "changes"
+    ],
+    "backend/test/halo-controls-browser.mjs": [
+      "changes"
     ]
   },
   "changes": [
+    {
+      "target": "gold-halo",
+      "summary": "قیمت اصلی، پیش‌بینی و هاله با دکمه‌های بیضی هم‌شکل کنار هم قرار گرفتند. بخش اصلی هاله فقط نمایش را روشن یا خاموش می‌کند؛ فلش جدا حالت میانگین یا دستی و فاصلهٔ مستقل بالا و پایین را تنظیم می‌کند."
+    },
+    {
+      "target": "usd-halo",
+      "summary": "کنترل‌های هم‌شکل قیمت، پیش‌بینی و هاله برای دلار اضافه شد. خاموش‌کردن هاله، خط پیش‌بینی و محاسبات را تغییر نمی‌دهد؛ انتخاب‌ها در چیدمان شخصیِ قابل ذخیره حفظ می‌شوند."
+    },
     {
       "target": "personal-charts",
       "summary": "بازارها، عوامل فرمول و سری‌های آرشیوی از یک فهرست مجاز قابل ساخت، جایگزینی و ذخیره در صفحهٔ شخصی هستند؛ چیدمان و کارت‌های قبلی حفظ شده‌اند."
