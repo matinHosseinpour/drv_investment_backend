@@ -29,9 +29,16 @@ try{
    const card=page.locator('[data-board-chart][data-resource='+id+']'),host=card.locator('.native-chart-host');await card.scrollIntoViewIfNeeded();await host.locator(':scope[data-ready=true]').waitFor({timeout:120000});if(['gold','usd'].includes(id))await card.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});
    const state=()=>host.evaluate(e=>e.financialChart.getState());
    await page.waitForFunction(({id,year})=>new Date(document.querySelector('[data-resource="'+id+'"] .native-chart-host').financialChart.getState().visibleRange.from*1000).getUTCFullYear()===year,{id,year});let before=await state();assert.equal(new Date(before.visibleRange.from*1000).getUTCFullYear(),year,id+' full initial range');
-   await host.evaluate(e=>{const c=e.financialChart.nativeWidget.activeChart(),r=c.getVisibleRange();return c.setVisibleRange({from:r.to-180*86400,to:r.to});});
+   if(id==='gold'){
+    // Reproduce a real older saved candle layout over today's close-only
+    // archive. The native restore must become readable without deleting drawings.
+    await host.evaluate(async e=>{const w=e.financialChart.nativeWidget,c=w.activeChart();await c.createShape({time:Date.parse('2020-01-03T00:00:00Z')/1000,price:1500},{shape:'horizontal_line',text:'archive restore QA'});const saved=await w.save();function visit(v){if(!v||typeof v!=='object')return;if(v.type==='MainSeries')v.state.style=1;for(const child of Object.values(v))visit(child);}visit(saved);w.load(saved);});
+    await page.waitForFunction(()=>{const c=document.querySelector('[data-resource=gold] .native-chart-host').financialChart.nativeWidget.activeChart();return c.chartType()===2&&c.getAllShapes().length>0;},null,{timeout:30000});
+   }
+   await host.evaluate(e=>{const c=e.financialChart.nativeWidget.activeChart(),r=c.getVisibleRange();c.getPanes()[0].getMainSourcePriceScale()?.setAutoScale(false);return c.setVisibleRange({from:r.to-180*86400,to:r.to});});
    await card.getByRole('button',{name:'کل آرشیو',exact:true}).click();await page.waitForFunction(({id,year})=>new Date(document.querySelector('[data-resource="'+id+'"] .native-chart-host').financialChart.getState().visibleRange.from*1000).getUTCFullYear()===year,{id,year});
    before=await state();assert.ok(before.series.find(s=>s.semanticRole==='target').data.length>5000);assert.equal(before.library,'TradingView Advanced Charts');
+   assert.equal(await host.evaluate(e=>e.financialChart.nativeWidget.activeChart().getPanes()[0].getMainSourcePriceScale().isAutoScale()),true,'full archive restores readable price scale');
    if(id==='usd'){await card.getByRole('button',{name:'پوشش آرشیو',exact:true}).click();await page.locator('[data-archive-coverage]').getByText('پوشش پیش‌بینی تاریخی',{exact:true}).waitFor();await page.keyboard.press('Escape');}
   }
   for(const width of [320,1440]){await page.setViewportSize({width,height:844});const card=page.locator('[data-resource=usd]');await card.scrollIntoViewIfNeeded();await card.locator('.native-chart-host[data-ready=true]').waitFor({timeout:120000});const button=card.getByRole('button',{name:'کل آرشیو',exact:true});await button.scrollIntoViewIfNeeded();await button.click();assert.ok(await button.isEnabled());}
