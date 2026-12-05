@@ -39,6 +39,9 @@
     "backend/test/performance.test.mjs": [
       "changes"
     ],
+    "backend/test/core.test.mjs": [
+      "changes"
+    ],
     "backend/test/performance-browser.mjs": [
       "changes"
     ],

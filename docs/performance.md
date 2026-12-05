@@ -32,4 +32,9 @@ The browser regression holds the forecast response and verifies that more than
 verifies that the forecast appears. It runs in Chromium and WebKit. Cache tests
 cover source replacement, byte limits, snapshot changes and per-account filtering.
 
+The fixed-origin integration test allows up to two minutes for its real worker
+on a single-core release host. Its previous 30-second polling budget expired
+with the worker still running on Pole. It still requires a completed result and
+checks the same origin, ownership, export and no-future-reference contracts.
+
 Reference: [Node.js event-loop guidance](https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop).

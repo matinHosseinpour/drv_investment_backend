@@ -29,7 +29,8 @@ test('fixed-origin jobs validate dates, keep result/point/export ownership and o
  assert.deepEqual(models.options({originDate:'2024-02-01',mode:'reference',futureY2:999},'backtest'),{originDate:'2024-02-01',excludeFlagged:false});
  const created=models.create(owner.id,'backtest',{originDate:'2024-02-01'});
  let result;
- for(let i=0;i<300;i++){result=models.job(created.id,owner.id);if(result.status!=='running')break;await new Promise(r=>setTimeout(r,100));}
+ const deadline=Date.now()+120000;
+ do{result=models.job(created.id,owner.id);if(result.status!=='running')break;await new Promise(r=>setTimeout(r,100));}while(Date.now()<deadline);
  assert.equal(result.status,'complete');assert.equal(result.report.schemaVersion,'gold_fixed_origin_five_month_backtest_1');assert.equal(result.report.settings.trainingCutoff,'2024-02-01');assert.equal(result.report.records.length,151);
  assert.throws(()=>models.job(created.id,member.id));assert.throws(()=>models.point(created.id,member.id,'2024-07-01','V22'));assert.throws(()=>models.download(created.id,member.id,'json',{}));
  const p=models.point(created.id,owner.id,'2024-07-01','V22');assert.equal(p.model.fittedAt,'2024-02-01');assert.ok(p.model.maxTargetDate<='2024-02-01');assert.ok(p.row.predictions.V22.contributions.length===25);
