@@ -1,6 +1,6 @@
 {
-  "version": "1.5.1",
-  "title": "مدیریت کاربران و کنترل بستهٔ نمودار",
+  "version": "1.5.2",
+  "title": "مدیریت کاربران و ساده‌سازی هدر نمودار",
   "base": {
     "front": "17d3e20517f3f6121ad3d1acf86b91946e7892ef",
     "backend": "afcf3b261387967276ca96aaaf59e5f12bad4169"
@@ -140,6 +140,76 @@
     ],
     "backend/test/live_runtime_test.py": [
       "changes"
+    ],
+    "front/src/app/globals.css": [
+      "factors",
+      "usd-factors"
+    ],
+    "front/src/components/FactorControls.tsx": [
+      "factors",
+      "usd-factors"
+    ],
+    "front/src/app/chart-toolbar.css": [
+      "factors",
+      "usd-factors",
+      "simulator",
+      "factor-history",
+      "dataset-chart"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/FinancialChart.tsx": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/modules/financial-chart/financial-chart.css": [
+      "factors",
+      "usd-factors",
+      "dataset-chart",
+      "financial-silver",
+      "financial-copper"
+    ],
+    "front/src/components/ChartPopover.tsx": [
+      "factors",
+      "usd-factors",
+      "dataset-chart"
+    ],
+    "front/src/components/ChartCalendar.tsx": [
+      "factors",
+      "usd-factors",
+      "simulator",
+      "factor-history",
+      "dataset-chart"
+    ],
+    "front/src/components/Chart.tsx": [
+      "simulator",
+      "factor-history"
+    ],
+    "front/src/modules/financial-chart/native-runtime.json": [
+      "changes"
+    ],
+    "front/.dockerignore": [
+      "changes"
+    ],
+    "backend/tools/release-preview.mjs": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/TerminalChrome.tsx": [
+      "factors",
+      "usd-factors"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "factors",
+      "usd-factors",
+      "dataset-chart"
     ]
   },
   "changes": [
@@ -169,7 +239,35 @@
     },
     {
       "target": "changes",
-      "summary": "وجود بستهٔ اصلی TradingView پیش از ساخت production و فایل اصلی آن در بررسی HTTPS کنترل می‌شود؛ نبودن فایل، نسخهٔ ناقص را متوقف می‌کند. این کنترل جای نصب بستهٔ رسمی نمودار را نمی‌گیرد. مدیریت کاربران و دعوت پیامکی هم در این نسخه آماده شده‌اند."
+      "summary": "همان TradingView اصلی با فایل‌های لازم برای ابزارها و بارگذاری تدریجی همراه نسخهٔ سرور بسته‌بندی می‌شود. درستی فایل‌ها پیش از ساخت و بارگذاری نمودار در HTTPS کنترل می‌شود؛ مدیریت کاربران و دعوت پیامکی هم در این نسخه اضافه شده‌اند."
+    },
+    {
+      "target": "factors",
+      "summary": "رنگ کنترل‌های نمودار طلا بازطراحی شد: عوامل انتخاب‌شده زمینهٔ ملایم و تیک دارند، قیمت اصلی خاکستری و پیش‌بینی و هاله آبی روشن هستند. نوشته‌های دکمه‌ها هنگام بارگذاری هم خوانا می‌مانند. ردیف ابزارهای اضافه و نوار خلاصهٔ رویدادها حذف شدند؛ فقط نمایش تلویزیون و تقویم به هدر اصلی TradingView منتقل شدند."
+    },
+    {
+      "target": "usd-factors",
+      "summary": "همان رنگ‌بندی خوانا برای عوامل و کنترل‌های نمودار دلار اعمال شد. حالت روشن و تیره، انتخاب، عبور نشانگر و فوکوس صفحه‌کلید هماهنگ شده‌اند. ردیف ابزارهای اضافه و خلاصهٔ رویدادها حذف شدند و آیکون‌های نمایش تلویزیون و تقویم در هدر اصلی قرار دارند."
+    },
+    {
+      "target": "simulator",
+      "summary": "کنترل‌های نمایش نمودارهای شبیه‌ساز از زمینه‌های خنثی و رنگ آبی ملایم برای پیش‌بینی استفاده می‌کنند؛ حالت فعال و غیرفعال مشخص است."
+    },
+    {
+      "target": "factor-history",
+      "summary": "دکمه‌های نمایش در نمودار تاریخی عوامل، رنگ‌بندی خنثی و متن خوانا دارند؛ رنگ هر سری داده در نشانگر خودش حفظ شده است."
+    },
+    {
+      "target": "dataset-chart",
+      "summary": "کنترل‌های نمایش در نمودار داده‌های جمع‌آوری‌شده با رنگ‌بندی جدید و خوانا در تم روشن و تیره هماهنگ شدند."
+    },
+    {
+      "target": "financial-silver",
+      "summary": "هدر نمودار نقره ساده شد؛ نوار ابزار اضافه و خلاصهٔ رویدادها حذف شدند و آیکون‌های نمایش تلویزیون و تقویم داخل هدر TradingView قرار گرفتند."
+    },
+    {
+      "target": "financial-copper",
+      "summary": "هدر نمودار مس ساده شد؛ نمایش تلویزیون و تقویم در هدر اصلی هستند و نوارهای اضافه حذف شدند."
     }
   ]
 }

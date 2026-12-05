@@ -48,7 +48,7 @@ try{
   seedMetals();await page.reload();
   await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:30000});
   for(const id of ['gold','usd','silver','copper']){
-   const module=page.locator('[data-module=financial-chart]');if(await module.getAttribute('data-financial-market')!==id){await module.getByRole('button',{name:'انتخاب نماد نمودار',exact:true}).tap();await page.getByRole('dialog',{name:'انتخاب نماد نمودار',exact:true}).locator('[data-pick-resource='+id+']').tap();}
+   const module=page.locator('[data-module=financial-chart]');if(await module.getAttribute('data-financial-market')!==id){await module.locator('.native-chart-host').evaluate((e,id)=>{void e.financialChart.nativeWidget.activeChart().setSymbol('GPPDATA:'+id);},id);}
    const host=page.locator('[data-financial-market='+id+'] .native-chart-host');await host.waitFor({state:'visible',timeout:30000});await page.waitForFunction(()=>document.querySelector('[data-module=financial-chart] .native-chart-host')?.dataset.ready==='true',null,{timeout:120000});await host.evaluate(e=>e.financialChart.nativeWidget.activeChart().dataReady());
    await assertNativeColors(page,host);let state=await host.evaluate(e=>e.financialChart.getState());assert.equal(state.library,'TradingView Advanced Charts');assert.match(state.version,/CL v/);assert.ok(state.series.some(s=>s.semanticRole==='target'&&s.data.length));assert.equal(await module.locator('.wb-drawing-rail,.terminal-footer,.indicator-toggle').count(),0,'no replacement drawing/indicator UI');
    const frame=page.frameLocator('[data-module=financial-chart] .native-chart-host iframe');assert.equal(await frame.getByRole('button',{name:'Indicators & Strategies',exact:true}).count(),1);assert.ok(await host.evaluate(e=>e.financialChart.nativeWidget.getStudiesList().length)>100,'full native indicator catalogue');
@@ -65,7 +65,7 @@ try{
     // The just-written legacy layout is the newest owned layout for this card.
     assert.equal(previous.layouts[0].id,saved.id);await page.reload();await host.locator('iframe').waitFor();await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:60000});
     assert.equal((await assertNativeColors(page,host)).bands[0].width,3,'recoloring preserves non-color native settings');
-    for(const theme of ['dark','light']){if(await page.locator('html').getAttribute('data-theme')!==theme)await module.locator('.theme-toggle').click();await assertNativeColors(page,host);}
+    for(const theme of ['dark','light']){if(await page.locator('html').getAttribute('data-theme')!==theme)await page.evaluate(theme=>{localStorage.setItem('gpp-gold-theme',theme);window.dispatchEvent(new StorageEvent('storage',{key:'gpp-gold-theme',newValue:theme}));},theme);await assertNativeColors(page,host);}
    }
 
    if(id==='silver'){assert.equal(state.series[0].kind,'line');assert.ok(state.series[0].data.every(r=>!('open' in r)&&!('volume' in r)),'no invented candles or volume');}

@@ -34,5 +34,5 @@
 
 ## User standing delivery instruction
 
-- Deployments are temporarily disabled by the user. Complete implementation, local validation and intended-file pushes, but do not start manual/automatic deployment or production builds until the user explicitly re-enables deployment.
-- Keep `CHART_DEPLOY_ENABLED=false` in both repositories. Preserve SSH/TLS verification, production secrets and the existing live services. Do not enable backups.
+- The user re-enabled deployment on 2026-12-05 and explicitly requested the same native TradingView runtime used locally on Pole. Complete implementation, local validation, paired pushes and verified deployment. Package the pinned runtime and all lazy assets before building; verify actual plotted data after activation.
+- Keep `CHART_DEPLOY_ENABLED=false` in both repositories until the restricted Actions identity is verified. Use the existing authenticated Termius session for this authorized release. Preserve SSH/TLS verification, production secrets and persistent data. Do not enable backups.
