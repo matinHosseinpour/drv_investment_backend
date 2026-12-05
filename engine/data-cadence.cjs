@@ -6,7 +6,7 @@ const policies={
  industrial:{intervalMs:15*MINUTE,publication:'معاملات/اعلان بازار صنعتی',label:'مس، روی و میلگرد'},
  history:{intervalMs:HOUR,publication:'کندل روزانه',label:'آرشیو قیمت و OHLC'},
  model_cycle:{intervalMs:15*MINUTE,publication:'ورودی جدید معتبر',label:'بررسی ورودی و محاسبهٔ مدل'},
- calendar:{intervalMs:6*HOUR,publication:'برنامهٔ رسمی رویدادها',label:'تقویم اقتصادی'},
+ calendar:{intervalMs:HOUR,publication:'برنامهٔ رسمی رویدادها',label:'تقویم اقتصادی'},
  gold:{intervalMs:15*MINUTE,publication:'قیمت پایانی روزانه',label:'تاریخچهٔ طلای مدل'},
  gold_intraday:{intervalMs:15*MINUTE,publication:'نرخ موقت؛ مسیر پشتیبان',label:'پشتیبان نرخ طلای مدل'},
  gld:{intervalMs:6*HOUR,publication:'روزانه',label:'واحدهای GLD'},

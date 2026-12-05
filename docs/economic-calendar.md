@@ -29,11 +29,11 @@ FOMC/ECB/BoE meeting dates without published times remain date-only. Future FOMC
 
 ## Collection and monitoring
 
-The Nest scheduler checks a persistent six-hour deadline every minute, including at startup. A database lease prevents simultaneous collectors across instances. Two workers fetch the fixed approved HTTPS URLs, with TLS verification, a 20-second timeout, redirect refusal and a 3 MB body limit. Transient failures get one bounded retry; HTTP 4xx responses are not immediately retried. Failed attempts, recoveries and counts enter the existing sanitized ingestion monitor; responses, private paths and stacks are not logged or returned.
+The Nest scheduler checks a persistent one-hour deadline every minute, including at startup. A database lease prevents simultaneous collectors across instances. Two workers fetch the fixed approved HTTPS URLs, with TLS verification, a 20-second timeout, redirect refusal and a 3 MB body limit. Transient failures get one bounded retry; HTTP 4xx responses are not immediately retried. Failed attempts, recoveries and counts enter the existing sanitized ingestion monitor; responses, private paths and stacks are not logged or returned.
 
 Successful source import is atomic and idempotent. Failures preserve prior events. Future entries disappearing from a successfully fetched covered interval become `unlisted`, not falsely confirmed cancelled. The old archive remains available and stale/failed status stays visible. Unexpected recurrence rules are reported rather than silently projected into future events. `ECONOMIC_CALENDAR=false` disables automatic polling; manual sync requires write access. The UI refreshes every minute while visible and deduplicates shared chart requests.
 
-The calendar's coverage panel reports last successful attempt, per-source schedule end, failures and limitations. Monitoring includes scoped calendar checks and scheduler status. An HTTP success does not prove that the publisher has issued its next year's schedule. Iran does not currently have a verified machine-readable calendar in this integration; Iranian and unscheduled geopolitical/intervention events can be added manually. Wars, surprise sanctions and unscheduled central-bank actions cannot be exhaustively predicted by a calendar.
+The calendar's coverage panel reports last successful attempt, per-source schedule end, failures and limitations. Monitoring includes scoped calendar checks and scheduler status. An HTTP success does not prove that the publisher has issued its next year's schedule. Iranian automatic collection reads the public ICE announcements and news APIs, the CBI dated report index and the attributed IBENA RSS feed. Coverage is limited to published notices, not an exhaustive future calendar. Wars, surprise sanctions and unscheduled central-bank actions cannot be exhaustively predicted by a calendar.
 
 ## Access, shared edits and recovery
 
@@ -49,8 +49,38 @@ Endpoints under `/api/calendar`: `GET /events?from=&to=`, `POST /events`, `PATCH
 
 All shared charts use the same pane primitive, including forecast horizons, price history, factor detail, revision and backtest views. Today keeps its gold marker. Event categories use purple, magenta, cyan/indigo and slate colors, separately from gold, target blue and prediction red. No event name is drawn below the plot.
 
-Nearby markers are grouped with at least 24 pixels between the real event anchors and a small count. Grouping is measured from the first event, avoiding a chain merging an entire dense year into one marker. Zooming separates them. Tapping the line/dot selects its events in the persistent strip **above** the plot; expanding that strip shows date, actual time/unknown hour, description and source. Price readout uses only exact-date observations, so a calendar date with no quote does not create a price. The toolbar's calendar control filters importance, hides/shows markers and lists events. High importance is the default. The separate calendar contains all collected priorities.
+Nearby markers are grouped with at least 24 pixels between the real event anchors and a small count. Grouping is measured from the first event, avoiding a chain merging an entire dense year into one marker. Zooming separates them. Tapping the line/dot selects its events in the persistent strip **above** the plot; expanding that strip shows date, actual time/unknown hour, description and source. Price readout uses only exact-date observations, so a calendar date with no quote does not create a price. The toolbar's calendar control filters importance and region (Iran, global, or both), hides/shows markers and lists events. Region, importance and enabled state belong to each chart's existing personal workspace; native autosave and shared-chart layouts retain them independently through reload and responsive remounts. Older layouts default to both regions. The calendar page provides the same region selector. High importance is the default. The separate calendar contains all collected priorities.
 
 Markers interpolate coordinates between existing trading observations, without adding fake candles, whitespace dates, forecast points or indicator inputs. Intraday markers use exact release instants when available; date-only entries are day annotations. Markers outside the chart domain are not extrapolated. Calendar changes never start a regression fit or modify frozen backtest inputs, historical training fences, coefficients or forecast history.
 
 Validation includes parser timezone/BOM tests, official/secondary deduplication, source import idempotence, persistent overrides and deletions, concurrent edit protection, malformed-response preservation, permission enforcement, pixel clustering and out-of-range coordinates. Browser QA exercises shared CRUD, Jalali dates, mobile dark/light layouts, chart controls and absence of additional model jobs in Chromium and WebKit.
+
+## Iranian publisher contracts
+
+- ICE announcements: https://api.ice.ir/api/v1/announcements/
+- ICE news: https://api.ice.ir/api/v1/news/
+- CBI public dated index: https://www.cbi.ir/
+- Attributed secondary notices: https://www.ibena.ir/rss
+
+Only fixed approved HTTPS URLs are fetched. Pagination URLs and attachments from
+the provider are not followed. Each current rolling page is retained across polls;
+disappearing from a news page does not mean an event was cancelled. A successful
+feed with no qualifying stories is a valid zero count. Block pages or malformed
+payloads fail visibly and retain the prior archive. New provider checks run on
+startup even if the previous calendar deadline has not expired.
+
+Persian and Arabic digits and explicitly published Jalali dates are normalized.
+Auction dates are separated from cited regulation dates and deposit/delivery
+deadlines. Explicit hours are converted in Asia/Tehran; missing hours remain null.
+If a notice gives no usable execution date, it is labeled a publication event
+(`dateBasis=publication`, `status=released`), using only its published date/time.
+A date-only CBI entry does not acquire an invented publication timestamp. Opinions,
+foreign stories and untrusted outbound source links are excluded. Event IDs stay
+stable when a publisher corrects a date, preserving administrator overrides.
+
+The separately versioned Iran starter archive contains 28 public source records
+(26 after duplicate resolution), with actual retrieval timestamps and raw-response
+SHA256 provenance. It is inserted idempotently on upgrades as well as new installs;
+its presence alone is marked archived, never as a successful live poll. The
+source pages expose different date ranges and cannot predict unscheduled sanctions,
+interventions or other surprise announcements.

@@ -1,61 +1,97 @@
 {
-  "version": "1.5.7",
-  "title": "بهینه‌سازی سرعت نمودارها و کاهش پردازش تکراری",
+  "version": "1.5.8",
+  "title": "رویدادهای خودکار ایران و جهانی با تنظیم مستقل هر نمودار",
   "base": {
-    "front": "2beb8933b972736589297094aa1da45dde8af34c",
-    "backend": "5a019d0619e22785d6f4182d6e7bd63c80dbea24"
+    "front": "9dbd6cbd9b3d7732eaa9c9e22ea23822cb506371",
+    "backend": "b8b4e28127a093f0b4bdaf1f5fa20453b74defd3"
   },
   "changes": [
     {
-      "target": "factors",
-      "summary": "قیمت واقعی اونس پیش از آماده‌شدن پیش‌بینی نمایش داده می‌شود؛ دریافت قیمت، اطلاعات مدل و پیش‌بینی هم‌زمان و گزارش ثابت بدون پردازش دوباره ارائه می‌شود."
+      "target": "chart",
+      "summary": "تنظیم منطقهٔ رویدادها برای هر نمودار: فقط ایران، فقط جهانی یا هر دو؛ انتخاب منطقه، اهمیت و نمایش در چیدمان همان نمودار ذخیره می‌شود."
     },
     {
-      "target": "usd-factors",
-      "summary": "گزارش آمادهٔ دلار برای همان نسخهٔ داده و همان روز دوباره استفاده می‌شود؛ تغییر نسخهٔ داده کش را باطل می‌کند و پیش‌بینی و آرشیو کامل حفظ می‌شوند."
+      "target": "usd",
+      "summary": "فیلتر مستقل رویدادهای ایرانی و جهانی روی نمودار دلار و سایر نمودارها؛ تغییر آن محاسبهٔ مدل را اجرا نمی‌کند."
+    },
+    {
+      "target": "calendar",
+      "summary": "دریافت خودکار اطلاعیه‌های تاریخ‌دار مرکز مبادله، گزارش‌های بانک مرکزی و اعلان‌های ایبنا؛ تاریخ انتشار از تاریخ برگزاری جدا و منطقه در تقویم قابل انتخاب است."
     },
     {
       "target": "monitoring",
-      "summary": "بررسی آرشیوهای روزانه از چرخهٔ 2 ثانیه‌ای نرخ بازار جدا شد؛ نرخ روز با همان تناوب و آرشیو با سیاست زمانی مستقل بررسی می‌شود."
+      "summary": "منابع ایران و جهانی هر ساعت به‌طور خودکار بررسی می‌شوند؛ خطاها و آخرین دریافت نمایش داده می‌شود و رویدادهای قبلی در خطای منبع حفظ می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "کاهش کار تکراری سرور، کش محدود و وابسته به نسخهٔ فایل، دریافت موازی داده و نمایش زودتر قیمت واقعی؛ دسترسی‌ها همچنان برای هر درخواست بررسی می‌شوند."
+      "summary": "تقویم مشترک ایران و جهانی با منابع مشخص، تاریخ شمسی، حفظ ویرایش‌های مدیر و تنظیم مستقل هر چارت."
     }
   ],
   "coverageOverrides": {
-    "backend/src/models.ts": [
-      "factors"
+    "front/src/components/CalendarWorkspace.tsx": [
+      "calendar"
     ],
-    "backend/src/usd-models.ts": [
-      "usd-factors"
+    "front/src/components/Chart.tsx": [
+      "chart",
+      "usd"
     ],
-    "backend/src/markets.ts": [
-      "monitoring"
+    "front/src/components/ChartCalendar.tsx": [
+      "chart",
+      "usd"
     ],
-    "backend/engine/versioned-cache.cjs": [
-      "changes"
+    "front/src/lib/calendar-view.mjs": [
+      "chart",
+      "calendar"
     ],
-    "backend/test/performance.test.mjs": [
-      "changes"
+    "front/src/lib/chart-workbench.mjs": [
+      "chart",
+      "usd"
     ],
-    "backend/test/core.test.mjs": [
-      "changes"
-    ],
-    "backend/test/performance-browser.mjs": [
-      "changes"
-    ],
-    "backend/docs/performance.md": [
-      "changes"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "factors",
-      "usd-factors"
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd"
     ],
     "front/src/lib/app-version.json": [
+      "changes"
+    ],
+    "front/docs/economic-calendar.md": [
+      "changes"
+    ],
+    "front/test/calendar.test.mjs": [
+      "changes"
+    ],
+    "backend/src/calendar.ts": [
+      "calendar"
+    ],
+    "backend/engine/calendar-sources.cjs": [
+      "calendar"
+    ],
+    "backend/engine/calendar-iran.cjs": [
+      "calendar"
+    ],
+    "backend/engine/data-cadence.cjs": [
+      "monitoring"
+    ],
+    "backend/seed/economic-calendar-iran.json": [
+      "calendar"
+    ],
+    "backend/docs/economic-calendar.md": [
+      "changes"
+    ],
+    "backend/test/calendar.test.mjs": [
+      "changes"
+    ],
+    "backend/test/calendar-region-browser.mjs": [
+      "chart",
+      "usd"
+    ],
+    "backend/tools/release-preview.mjs": [
+      "calendar"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "chart"
+    ],
+    "backend/releases/next.json": [
       "changes"
     ]
   }

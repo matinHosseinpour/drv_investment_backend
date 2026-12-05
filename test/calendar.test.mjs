@@ -45,3 +45,40 @@ test('ECB final-day parser excludes day-one and non-monetary meetings; BoE keeps
  const eu=e.parse(ecb,'<main>03/02/2027 Governing Council: monetary policy meeting (Day 1) 04/02/2027 Governing Council: monetary policy meeting (Day 2), followed by press conference 24/02/2027 Governing Council: non-monetary policy meeting</main>');assert.equal(eu.length,1);assert.equal(eu[0].date,'2027-02-04');assert.equal(eu[0].startsAt,null);assert.equal(eu[0].country,'EUR');
  const uk=e.parse(boe,'<table><tr><td>Thursday 4 February</td><td><a href="/monetary-policy-summary-and-minutes/2027/february-2027">MPC</a></td></tr></table>');assert.equal(uk[0].date,'2027-02-04');assert.equal(uk[0].startsAt,null);assert.equal(uk[0].country,'GBP');
 });
+
+const ice=e.sources.find(s=>s.id==='ice_announcements'),iceNews=e.sources.find(s=>s.id==='ice_news'),iran=require('../engine/calendar-iran.cjs');
+function announcement(pk=713,body='بر اساس شیوه نامه حراج شماره BA/05 مورخ نهم اردیبهشت ماه ۱۴۰۵، جلسه حراج شمش در روز سه شنبه مورخ ۱۰ آذرماه ۱۴۰۵ برگزار می شود؛ مهلت واریز وجه تا ساعت ۲۴ روز دوشنبه نهم آذرماه ۱۴۰۵ است.'){return JSON.stringify({count:1,results:[{pk,title:'آگهی جلسه حراج شمش طلای استاندارد',body,published_at:'2026-11-29T16:51:27+03:30'}]});}
+test('Iran auction dates exclude the cited policy date and deposit deadline and never invent a time',()=>{
+ const [row]=e.parse(ice,announcement());assert.equal(row.date,'2026-12-01');assert.equal(row.startsAt,null);assert.equal(row.country,'IR');assert.equal(row.dateBasis,'announced_event');assert.equal(row.publishedDate,'2026-11-29');assert.equal(e.parse(ice,announcement(713,'جلسه حراج شمش روز ۱۲ آذرماه ۱۴۰۵ برگزار می شود.'))[0].id,row.id,'date corrections preserve the event and manual overrides');
+ const [timed]=e.parse(ice,announcement(714,'جلسه حراج شمش روز ۱۰ آذرماه ۱۴۰۵ از ساعت ۱۴ تا ۱۷ برگزار می شود.'));assert.equal(timed.startsAt,'2026-12-01T10:30:00.000Z');
+ assert.equal(iran.jalaliISO(1405,12,30),null);assert.equal(iran.jalaliISO(1403,12,30),'2025-03-20');
+});
+test('unannounced event dates remain explicitly dated publications and feeds reject foreign and opinion stories',()=>{
+ const [row]=e.parse(ice,announcement(715,'حراج شمش به زودی برگزار می شود.'));assert.equal(row.date,'2026-11-29');assert.equal(row.dateBasis,'publication');assert.equal(row.status,'released');assert.match(row.title,/انتشار اطلاعیه/);
+ const source=e.sources.find(s=>s.id==='ibena_iran'),rss=(title,body)=>`<rss><channel><item><title>${title}</title><link>https://www.ibena.ir/news/1/test</link><guid>1</guid><pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate><description>${body}</description></item></channel></rss>`;
+ assert.equal(e.parse(source,rss('بانک مرکزی هند نرخ سود را افزایش داد','بانک مرکزی هند اعلام کرد')).length,0);assert.equal(e.parse(source,rss('ضرورت اصلاح نرخ سود','یک کارشناس بانک مرکزی معتقد است')).length,0);
+ assert.equal(e.parse(source,rss('نرخ تورم آبان اعلام شد','مرکز آمار ایران نرخ تورم را منتشر کرد'))[0].country,'IR');assert.equal(e.parse(source,rss('نرخ تورم آبان اعلام شد','مرکز آمار ایران نرخ تورم را منتشر کرد').replace('https://www.ibena.ir','https://untrusted.invalid')).length,0);
+ assert.throws(()=>e.parse(source,'<html>blocked</html>'),/FORMAT/);assert.throws(()=>e.parse(ice,'{"results":[]}'),/FORMAT/);
+});
+test('Iran feeds retain events after leaving a rolling page, respect edits and filter before response limits',()=>{
+ service.import(ice,announcement());let a=service.list({region:'iran'}).events.find(x=>x.sourceId===ice.id);assert.ok(a);assert.ok(service.list({region:'iran'}).events.every(x=>x.country==='IR'));assert.ok(service.list({region:'global'}).events.every(x=>x.country!=='IR'));assert.throws(()=>service.list({region:'other'}),x=>x.getStatus()===400);
+ a=service.edit(user,a.id,{version:a.version,title:'توضیح ایرانی مدیر'}).event;service.import(ice,announcement());assert.equal(service.list({region:'iran'}).events.find(x=>x.id===a.id).title,'توضیح ایرانی مدیر');service.import(ice,'{"count":0,"results":[]}');assert.equal(service.list({region:'iran'}).events.find(x=>x.id===a.id).status,'scheduled');
+ assert.equal(service.status().intervalMs,3600000);assert.equal(service.status().sources.find(x=>x.id===ice.id).region,'iran');
+});
+test('the same Iranian auction across official feeds has one marker and publication notices stay distinct',()=>{
+ const a=e.parse(ice,announcement())[0],b=e.parse(iceNews,announcement(7,'جلسه حراج شمش روز ۱۰ آذرماه ۱۴۰۵ از ساعت ۱۴ تا ۱۷ برگزار می شود.'))[0],publication={...b,id:'publication',dateBasis:'publication',startsAt:null};const rows=e.deduplicate([a,b,publication]);assert.equal(rows.length,2);const canonical=rows.find(x=>x.dateBasis==='announced_event');assert.equal(canonical.sourceId,ice.id);assert.equal(canonical.startsAt,'2026-12-01T10:30:00.000Z');assert.ok(canonical.timingSource);
+});
+
+test('automatic tick fetches approved Iran and global sources and failed polls preserve the last good Iranian events',async()=>{
+ const previousFetch=globalThis.fetch,env=process.env.NODE_ENV,calendarEnv=process.env.ECONOMIC_CALENDAR,calls=[];let fail=false;
+ try{process.env.NODE_ENV='development';process.env.ECONOMIC_CALENDAR='true';globalThis.fetch=async url=>{calls.push(String(url));const source=e.sources.find(s=>s.url===url);let body='<html>Unavailable provider fixture</html>';if(source?.format==='ics')body=ics();if(source?.format==='iran-ice')body=fail?'<html>blocked</html>':announcement();if(source?.format==='iran-rss')body='<rss><channel></channel></rss>';if(source?.format==='iran-cbi')body='<main>بانک مرکزی<a href="/showitem/1.aspx">رشد نقدینگی اعلام شد<div class="date">۱۴۰۵/۰۹/۱۴</div></a></main>';return new Response(body);};
+  db.set('calendar:lastAttempt','2000-01-01T00:00:00Z');await service.tick();for(const id of ['ice_announcements','ice_news','ibena_iran','cbi_iran','bls']){const source=e.sources.find(s=>s.id===id);assert.ok(calls.includes(source.url));assert.equal(service.status().sources.find(s=>s.id===id).status,'ready');}
+  const before=service.list({region:'iran'}).events.map(x=>x.id).sort();fail=true;await service.sync();assert.equal(service.status().sources.find(s=>s.id===ice.id).status,'failed');assert.deepEqual(service.list({region:'iran'}).events.map(x=>x.id).sort(),before);
+ }finally{globalThis.fetch=previousFetch;if(env===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=env;if(calendarEnv===undefined)delete process.env.ECONOMIC_CALENDAR;else process.env.ECONOMIC_CALENDAR=calendarEnv;}
+});
+
+test('new installations retain the global starter archive when Iranian seed records are installed, and repeated upgrades are idempotent',()=>{
+ const store=mkdtempSync(path.join(os.tmpdir(),'calendar-bootstrap-')),oldDir=process.env.STORAGE_DIR,oldMode=process.env.NODE_ENV,oldEnabled=process.env.ECONOMIC_CALENDAR;let isolated;
+ try{process.env.STORAGE_DIR=store;process.env.NODE_ENV='development';process.env.ECONOMIC_CALENDAR='false';isolated=Object.assign(Object.create(Db.prototype),{sql:require('../tools/store.cjs').openStore(store)});const calendar=new CalendarService(isolated);calendar.onApplicationBootstrap();const all=calendar.list(),global=calendar.list({region:'global'}),iran=calendar.list({region:'iran'});const expected=e.deduplicate(JSON.parse(require('node:fs').readFileSync(new URL('../seed/economic-calendar.json',import.meta.url),'utf8')).events.map(r=>r.event)).length;assert.equal(global.total,expected);assert.ok(expected>1000);assert.ok(iran.total>=20);assert.ok(iran.sources.filter(s=>s.region==='iran').every(s=>s.status==='archive'));calendar.onApplicationBootstrap();assert.equal(calendar.list().total,all.total);
+ }finally{isolated?.onApplicationShutdown();rmSync(store,{recursive:true,force:true});process.env.STORAGE_DIR=oldDir;if(oldMode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldMode;if(oldEnabled===undefined)delete process.env.ECONOMIC_CALENDAR;else process.env.ECONOMIC_CALENDAR=oldEnabled;}
+});
