@@ -1,38 +1,34 @@
 {
-  "version": "1.5.12",
-  "title": "نقطه‌های رنگی مناسبت‌ها روی نمودار",
+  "version": "1.5.13",
+  "title": "نقطه‌های کوچک کنار نمودار و ارتفاع مناسب کارت‌ها در دسکتاپ",
   "base": {
-    "front": "d29213756675911443e5be1104fae0ff7d7a6ddd",
-    "backend": "5bd2e2a73a00ac2ce701b47f3b96934cd0f69456"
+    "front": "9020caaa24ae48efe540e5c81d40fa4d5426adff",
+    "backend": "6d36b77ea110534b55c9e9120028b7798a30eb33"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "مناسبت‌ها به‌شکل نقطه روی نمودار نمایش داده می‌شوند؛ هاور یا لمس، عنوان، تاریخ شمسی و جزئیات موجود را باز می‌کند. اهمیت زیاد طلایی، متوسط آبی روشن و کم بنفش است. رویدادهای بدون قیمت روی محور زمان حفظ می‌شوند. نشانگر امروز روی محور زمان قرار دارد تا جزئیات مناسبتِ همان روز قابل دسترسی بماند."
+      "summary": "مناسبت‌ها به‌شکل نقطهٔ 6px با فاصلهٔ 7px از قیمت یا پیش‌بینی همان روز نمایش داده می‌شوند. حلقه‌های پایین نمودار حذف شدند؛ جزئیات با هاور، فوکوس و لمس در دسترس است و مناسبت‌های مهم طلایی‌اند."
     },
     {
       "target": "usd",
-      "summary": "همان نشانگرهای رنگی و جزئیات مناسبت‌ها در نمودار دلار، با حفظ فیلترهای مستقل منطقه، اهمیت و گذشته."
+      "summary": "نقطه‌های مناسبت با زوم، جابه‌جایی، مقیاس لگاریتمی و معکوس همراه نمودار حرکت می‌کنند؛ تکیه بر مقدار پیش‌بینی در جزئیات مشخص است. نمایش روزهای سری‌ها با تاریخ تهران هماهنگ شد."
+    },
+    {
+      "target": "chart-sections",
+      "summary": "در دسکتاپ، هر کارت نمودار به‌همراه کنترل‌هایش در ارتفاع قابل مشاهدهٔ صفحه جا می‌گیرد. اسکرول صفحه، همهٔ بخش‌ها و چیدمان تک‌ستونه یا دو ستونه حفظ شده‌اند."
     },
     {
       "target": "changes",
-      "summary": "نقطه‌های هر کندل جزئیات همهٔ رویدادهای آن را نگه می‌دارند؛ در بازه‌های هفتگی و ماهانه تاریخ دقیق هر رویداد نمایش داده می‌شود."
+      "summary": "نمایش نقطه‌ها، جزئیات و چیدمان کارت‌ها در Chrome و WebKit، موبایل و چند اندازهٔ دسکتاپ بررسی شد."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/ChartCalendar.tsx": [
-      "chart",
-      "usd"
-    ],
-    "front/src/lib/EconomicEventLines.ts": [
-      "chart",
-      "usd"
-    ],
-    "front/src/lib/calendar-view.mjs": [
-      "chart",
-      "usd"
-    ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd"
+    ],
+    "front/src/modules/financial-chart/financial-chart.css": [
       "chart",
       "usd"
     ],
@@ -43,6 +39,13 @@
     "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
       "usd"
+    ],
+    "front/src/modules/financial-chart/native-event-points.mjs": [
+      "chart",
+      "usd"
+    ],
+    "front/src/app/personal-charts.css": [
+      "chart-sections"
     ],
     "front/src/modules/financial-chart/README.md": [
       "changes"
@@ -56,16 +59,10 @@
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/calendar-region-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/financial-module-browser.mjs": [
-      "changes"
-    ],
     "backend/test/calendar-marks-browser.mjs": [
       "changes"
     ],
-    "backend/tools/capture-release.mjs": [
+    "backend/test/desktop-chart-fit-browser.mjs": [
       "changes"
     ]
   }
