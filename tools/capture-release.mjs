@@ -98,7 +98,16 @@ export async function capture({planFile,out,working=false,build=true}){
    if(captureExport){await area.getByRole('button',{name:'دانلود نمودار',exact:true}).first().click();const menu=page.getByRole('dialog',{name:'دانلود نمودار',exact:true});await menu.getByRole('button',{name:'تصویر PNG',exact:true}).click();await menu.getByRole('link',{name:'دانلود فایل',exact:true}).waitFor();}
    // Show the actual ready-to-drag camera when this global control changed.
    if(captureReportMove){const button=page.locator('.bug-float');const box=await button.boundingBox();if(!box)throw Error('REPORT_BUTTON_MISSING');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForFunction(()=>document.querySelector('.bug-float')?.dataset.moveReady==='true',null,{timeout:2000});}
-   if(['chart','usd'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/modules/financial-chart/native-calendar.mjs')){
+   if(['chart','usd'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/modules/financial-chart/native-comparisons.mjs')){
+    // Both examples stay within the destination's existing factor grants.
+    const resource=target.id==='usd'?'usd':'gold',id=resource==='usd'?'factor.usd.HeratUSD':'factor.gold.Y2',catalogue=await fetch(session.origin+'/api/series',{headers:{Cookie:session.cookie}}).then(r=>r.json()),entry=catalogue.items.find(e=>e.id===id);
+    if(!entry)throw Error('COMPARISON_CAPTURE_SOURCE_MISSING');
+    const card=page.locator('[data-board-chart][data-resource='+resource+']'),host=card.locator('.native-chart-host'),frame=host.frameLocator('iframe');await card.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+    await frame.getByRole('button',{name:'Compare symbols',exact:true}).click();await frame.getByPlaceholder('Search',{exact:true}).fill(entry.name);await frame.locator('#overlap-manager-root').getByText(entry.name,{exact:false}).first().click();await frame.getByText('Same % scale',{exact:true}).click();await page.keyboard.press('Escape');
+    await page.waitForFunction(({resource,id})=>{const h=document.querySelector('[data-board-chart][data-resource='+resource+'] .native-chart-host')?.financialChart,c=h?.nativeWidget.activeChart();return h?.datafeed.externalEntries().some(s=>s.id===id&&s.bars.length>1)&&c?.getAllStudies().some(s=>s.name==='Compare'&&c.getStudyById(s.id).getInputValues().some(i=>h.datafeed.resolve(i.value)?.id===id));},{resource,id},{timeout:30000});
+    await host.evaluate(async(e,id)=>{const h=e.financialChart;await h.sync();h.nativeWidget.closePopupsAndDialogs();const rows=h.datafeed.externalEntries().find(s=>s.id===id).bars,last=rows.at(-1)?.time/1000,first=rows[0]?.time/1000;if(!Number.isFinite(last)||first>=last)throw Error('COMPARISON_CAPTURE_HISTORY_MISSING');await h.nativeWidget.activeChart().setVisibleRange({from:Math.max(first,last-180*86400),to:last});},id);await page.waitForTimeout(500);
+   }
+   else if(['chart','usd'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/modules/financial-chart/native-calendar.mjs')){
     const card=page.locator('[data-board-chart][data-resource='+ (target.id==='usd'?'usd':'gold')+']'),host=card.locator('.native-chart-host');
     await card.frameLocator('iframe').getByRole('button',{name:'رویدادهای نمودار',exact:true}).click();
     const menu=page.getByRole('dialog',{name:'رویدادهای نمودار',exact:true});await menu.getByRole('checkbox',{name:'نمایش رویدادهای گذشته',exact:true}).check();await page.keyboard.press('Escape');

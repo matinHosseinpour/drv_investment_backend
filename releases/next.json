@@ -1,34 +1,62 @@
 {
-  "version": "1.5.16",
-  "title": "فاصلهٔ مناسب محتوای پنجرهٔ رویدادهای نمودار",
+  "version": "1.5.17",
+  "title": "رفع رسم نشدن سری‌های افزوده‌شده از + نمودار",
   "base": {
-    "front": "6cec861f02176810ab302c7b9c4811480b1b4dba",
-    "backend": "cac418c21095a4c3487b2b0490c885baf7e1a673"
+    "front": "752e4857bae9d19a8b7701713e244c8fcc6ec269",
+    "backend": "2f3697328fb0f351605550fa56da5917359a65b1"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "محتوای پنجرهٔ رویدادهای نمودار از هر چهار طرف 12px فاصله دارد. فیلترها، راهنما، فهرست رویدادها و پیوند تقویم دیگر به حاشیهٔ پنجره نمی‌چسبند."
+      "summary": "سری‌هایی که فقط قیمت پایانی دارند، پس از انتخاب از + با مسیر بومی Compare رسم می‌شوند. تنظیمات منبع، محور و پنل انتخاب‌شده حفظ می‌شود و کندل ساختگی تولید نمی‌شود."
+    },
+    {
+      "target": "usd",
+      "summary": "نمایش دلار هرات و دیگر سری‌های مقایسه، بازگردانی چیدمان‌های قدیمی و حفظ بازهٔ تاریخ هنگام بازخوانی اصلاح شد. مقادیر منبع و نوار خوانش بر اساس تاریخ‌های واقعی باقی می‌مانند."
     },
     {
       "target": "changes",
-      "summary": "فاصله‌های پنجرهٔ رویدادها، باز شدن آن و دسترسی به کنترل‌ها در مرورگرهای Chrome و WebKit بررسی شد."
+      "summary": "رسم واقعی خط روی بوم، افزودن و حذف، Undo/Redo، ذخیره و بازخوانی، محور و پنل جدا در Chrome و WebKit بررسی شد."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/ChartCalendar.tsx": [
-      "chart"
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd"
     ],
-    "front/src/app/chart-toolbar.css": [
-      "chart"
+    "front/src/modules/financial-chart/native-comparisons.mjs": [
+      "chart",
+      "usd"
+    ],
+    "front/src/modules/financial-chart/archive-range.mjs": [
+      "chart",
+      "usd"
+    ],
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
     ],
     "front/src/lib/app-version.json": [
+      "changes"
+    ],
+    "front/test/native-comparisons.test.mjs": [
+      "changes"
+    ],
+    "front/test/archive-range.test.mjs": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/halo-controls-browser.mjs": [
+    "backend/test/comparison-visible-browser.mjs": [
+      "changes"
+    ],
+    "backend/test/native-controls-browser.mjs": [
+      "changes"
+    ],
+    "backend/test/series-browser.mjs": [
+      "changes"
+    ],
+    "backend/tools/capture-release.mjs": [
       "changes"
     ]
   }
