@@ -1,140 +1,37 @@
 {
-  "version": "1.5.22",
-  "title": "فرمول یک‌سشن اونس و عوامل لندن–COMEX",
+  "version": "1.5.23",
+  "title": "اصلاح ارتفاع نمودار مستقل عوامل در دسکتاپ",
   "base": {
-    "front": "8290186cce590b07d06397e781ede0c3ca126a1b",
-    "backend": "c03b0315c5357bd38b84c0fb41c17dc9619dfa22"
+    "front": "3b13b44be9fcfa1b00e3a90bb536a6bbf6244a74",
+    "backend": "19699b9017bd7c7a5221f42072b8abee9b73df68"
   },
   "changes": [
     {
-      "target": "chart",
-      "summary": "نمودار اونس به‌طور پیش‌فرض فرمول یک‌سشن V23-D1 London–COMEX را نشان می‌دهد؛ در حالت آرشیو به افق پنج‌ماهه برنمی‌گردد. نسخهٔ London–COMEX همچنان آزمایشی است و نبود ورودی معتبر به V22-D1 برمی‌گردد."
-    },
-    {
-      "target": "gold-d1",
-      "summary": "25 عامل پایه با هدف یک‌سشن و ضرایب ماهانه بازآموزی می‌شوند. تصحیح London–COMEX دقیقاً از میانهٔ 20 روز مشترک و میانگین وقفه‌های 5 تا 7 ساخته می‌شود؛ ضرایب ثابت مثال سند به‌عنوان برازش روز استفاده نمی‌شوند."
-    },
-    {
-      "target": "factors",
-      "summary": "عامل تصحیح London–COMEX و مبناها، اختلاف‌ها، قیمت‌ها، حجم‌ها و نرخ ECB به چارت‌های عوامل افزوده شد. انتخاب فرمول و نمایش نمودار مستقل‌اند؛ ترکیب سفارشی روی سرور برای همان افق یک‌سشن بازآموزی می‌شود."
-    },
-    {
-      "target": "gold-d1-factor-history",
-      "summary": "صفحهٔ جزئیات و تاریخچهٔ عوامل یک‌سشن با تعریف، واحد اصلی و شکاف‌های واقعی در دسترس است؛ برای آیندهٔ این ورودی‌ها مشاهده ساخته نمی‌شود."
-    },
-    {
       "target": "gold-d1-factor-chart",
-      "summary": "عامل PHILC و دیگر ورودی‌های یک‌سشن به‌صورت نمودار مستقل قابل انتخاب‌اند و همان دسترسی مشاهدهٔ عوامل طلا را لازم دارند."
+      "summary": "نمودار مستقل PHILC در دسکتاپ داخل قاب با ارتفاع مشخص قرار می‌گیرد؛ دادهٔ موجود دیگر در قاب صفرارتفاع پنهان نمی‌شود. نمای موبایل و شکاف‌های واقعی داده حفظ می‌شوند."
     },
     {
-      "target": "gold-d1-picker",
-      "summary": "مبنای شانگهای، ناهم‌قیمتی IGLN لندن، مبنای آتی GC، اختلاف‌های بازارها و منابع قیمت، حجم و ارز در فهرست نمودارها جست‌وجو می‌شوند."
+      "target": "dataset-chart",
+      "summary": "قاب مشترک صفحهٔ مستقل داده‌ها با چیدمان نمودارهای برد هماهنگ شد تا نمودارهای این صفحه در دسکتاپ هم فضای قابل مشاهده داشته باشند."
     },
     {
       "target": "changes",
-      "summary": "تطبیق مثال عددی سند، وقفه‌ها و برازش بدون استفاده از هدف آینده، تفکیک دسترسی‌ها و کنترل نمای دسکتاپ و موبایل بررسی شد."
+      "summary": "نمای مستقل عامل با دادهٔ واقعی در عرض‌های 1440، 390 و 320 پیکسل در Chromium و WebKit بررسی شد."
     }
   ],
   "coverageOverrides": {
-    "backend/test/gold-d1-api.test.mjs": [
-      "changes"
-    ],
-    "backend/Dockerfile": [
-      "changes"
-    ],
-    "backend/engine/gold-d1-features.cjs": [
-      "chart",
-      "gold-d1",
-      "factors"
-    ],
-    "backend/src/series.ts": [
+    "front/src/components/DatasetDetail.tsx": [
       "gold-d1-factor-chart",
-      "gold-d1-picker"
-    ],
-    "backend/workers/gold-d1-selection.cjs": [
-      "chart",
-      "gold-d1",
-      "factors"
-    ],
-    "backend/tools/refresh-gold-d1.cjs": [
-      "changes"
-    ],
-    "backend/src/models.ts": [
-      "chart",
-      "gold-d1",
-      "factors"
-    ],
-    "backend/engine/chart-boards.cjs": [
-      "factors",
-      "gold-d1-picker"
-    ],
-    "backend/engine/gold-d1.cjs": [
-      "chart",
-      "gold-d1",
-      "factors"
-    ],
-    "backend/engine/release-targets.json": [
-      "changes"
-    ],
-    "backend/engine/gold-d1-factors.cjs": [
-      "factors",
-      "gold-d1-factor-chart",
-      "gold-d1-factor-history"
-    ],
-    "backend/engine/gold-d1-archive.cjs": [
-      "chart",
-      "gold-d1",
-      "factors"
-    ],
-    "backend/test/gold-d1-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/chart-boards.test.mjs": [
-      "changes"
-    ],
-    "backend/test/series.test.mjs": [
-      "changes"
-    ],
-    "backend/test/gold-d1.test.mjs": [
-      "changes"
-    ],
-    "backend/tools/capture-release.mjs": [
-      "changes"
-    ],
-    "backend/engine/series-catalogue.cjs": [
-      "gold-d1-factor-chart",
-      "gold-d1-picker"
-    ],
-    "backend/tools/release-preview.mjs": [
-      "changes"
-    ],
-    "front/src/components/useDailyGold.ts": [
-      "chart",
-      "gold-d1",
-      "factors"
-    ],
-    "front/src/components/FactorHistory.tsx": [
-      "gold-d1-factor-history"
-    ],
-    "front/src/app/factors/[id]/page.tsx": [
-      "gold-d1-factor-history"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "chart",
-      "gold-d1",
-      "factors"
+      "dataset-chart"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
+    "backend/test/gold-d1-browser.mjs": [
+      "changes"
+    ],
     "backend/releases/next.json": [
       "changes"
-    ],
-    "backend/test/releases-browser.mjs": [
-      "changes"
-    ],
-    "front/src/components/DatasetChart.tsx": [
-      "gold-d1-factor-chart"
     ]
   }
 }

@@ -47,9 +47,13 @@ try{
   await page.getByRole('button',{name:'استفاده از Y2 در فرمول',exact:true}).click();const custom=await(await customPromise).json();assert.ok(custom.selection.custom);assert.ok(!custom.selection.featureIds.includes('Y2'));
   assert.equal(await page.getByRole('button',{name:'نمایش نمودار PHILC',exact:true}).getAttribute('aria-pressed'),'true');
   for(const width of [390,320]){await page.setViewportSize({width,height:844});await page.locator('.native-chart-host[data-ready=true][data-mobile=true]').waitFor();assert.ok(await page.getByRole('button',{name:'نمایش نمودار PHILC',exact:true}).count());}
-  await page.goto(session.origin+'/data/factor.gold.d1.PHILC');await page.locator('[data-dataset-ready=true] .native-chart-host[data-ready=true]').waitFor();
-  await page.waitForFunction(()=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().main.bars.length>100);
-  await page.waitForFunction(()=>{const c=document.querySelector('.native-chart-host')?.financialChart?.nativeWidget.activeChart();return c?.dataReady(()=>{})&&c.getVisibleRange()?.from>0;});
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(session.origin+'/data/factor.gold.d1.PHILC');const factor=page.locator('[data-dataset-ready=true] .native-chart-host[data-ready=true]');await factor.waitFor();
+   assert.ok((await factor.boundingBox())?.height>200,'standalone factor must retain a visible plot at '+width+'px');
+   await page.waitForFunction(()=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().main.bars.length>100);
+   await page.waitForFunction(()=>{const c=document.querySelector('.native-chart-host')?.financialChart?.nativeWidget.activeChart();return c?.dataReady(()=>{})&&c.getVisibleRange()?.from>0;});
+  }
   const histories=[];page.on('request',r=>{if(r.url().includes('/factors'))histories.push(r.url());});
   await page.goto(session.origin+'/factors/PHILC?profile=daily');await page.locator('[data-screen-ready=true]').waitFor();assert.ok(await page.getByRole('heading',{name:'ناهم‌قیمتی لندن–COMEX با وقفه',exact:true}).count());assert.ok(histories.some(p=>p.includes('profile=daily')));assert.ok(!histories.some(p=>p.includes('/factors/forecast')));
   await page.screenshot({path:'artifacts/d1-formula-'+name+'-320.png'});await browser.close();browser=null;
