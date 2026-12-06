@@ -1,22 +1,22 @@
 {
-  "version": "1.5.14",
-  "title": "نمایش ظریف‌تر خطوط و ابزارهای نمودار",
+  "version": "1.5.15",
+  "title": "کنترل‌های سه‌گانه و فشردهٔ نمودار",
   "base": {
-    "front": "ac67e1a2297103ad3f2d595082f526df59fbef19",
-    "backend": "8d0197526627299c84d32276ca0faf92eb86f7e2"
+    "front": "f6a9b30bd3ec74a0d62ae2ce9245811301538ab5",
+    "backend": "aee9edce90a00dd2a38d7abd236fd2d7f008d9d1"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "خطوط قیمت و پیش‌بینی با ضخامت 1px رسم می‌شوند. شبکهٔ نقطه‌چین و نشانگر ماوس کم‌رنگ‌تر شدند و کنترل ذخیرهٔ خودکار با اندازهٔ ابزارهای بومی نمودار هماهنگ شد."
+      "summary": "ردیف کنترل نمایش فقط قیمت اصلی، پیش‌بینی و هاله را نشان می‌دهد. دکمه‌های کل آرشیو، پوشش داده و تنظیمات اضافی از این ردیف حذف شدند."
     },
     {
       "target": "usd",
-      "summary": "ظاهر ظریف در نمودارهای بازار و چیدمان‌های ذخیره‌شده نیز اعمال می‌شود. رنگ استاندارد کندل‌ها و پیش‌بینی، ترسیم‌های کاربر و تنظیمات اندیکاتورهای بومی حفظ شده‌اند."
+      "summary": "کنترل‌های نمایش با ارتفاع 26px، فاصلهٔ داخلی کمتر و فلش فشردهٔ تنظیمات هاله نمایش داده می‌شوند. نوار مقادیر زیر آن‌ها باقی می‌ماند."
     },
     {
       "target": "changes",
-      "summary": "بازگردانی چیدمان‌های قدیمی، تغییر تم و اندازهٔ صفحه برای خطوط باریک در Chrome و WebKit بررسی شد."
+      "summary": "ردیف فشرده، باز شدن تنظیمات هاله و نبود اسکرول افقی در موبایل و دسکتاپ بررسی شد."
     }
   ],
   "coverageOverrides": {
@@ -24,7 +24,7 @@
       "chart",
       "usd"
     ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
+    "front/src/modules/financial-chart/financial-chart.css": [
       "chart",
       "usd"
     ],
@@ -37,7 +37,7 @@
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/native-appearance-browser.mjs": [
+    "backend/test/archive-display-browser.mjs": [
       "changes"
     ]
   }
