@@ -1,6 +1,6 @@
 {
-  "version": "1.5.19",
-  "title": "گسترش آرشیو و فشرده‌سازی کنترل‌های عوامل",
+  "version": "1.5.20",
+  "title": "خریدوفروش روی چارت و تکمیل آرشیو تاریخی",
   "base": {
     "front": "e98b982ff2ba98d49bdb8fbd1a39cbc9dbfb334e",
     "backend": "6d0660bf006381ddf556184c73fbdfaa926d3345"
@@ -8,11 +8,11 @@
   "changes": [
     {
       "target": "chart",
-      "summary": "تمام قیمت‌های دریافت‌شدهٔ اونس از 1979 بارگذاری می‌شود. دریافت 3127 گزارش رسمی شانگهای شروع پیش‌بینی معتبر V22 را به 2014 رساند؛ دوره‌های فاقد ورودی واقعی پر نشده‌اند. حاشیهٔ داخلی دکمه‌های چارت‌ها و عوامل مؤثر و فاصلهٔ بین آن‌ها در دسکتاپ و موبایل کمتر شد."
+      "summary": "تمام قیمت‌های دریافت‌شدهٔ اونس از 1979 بارگذاری می‌شود. دریافت 3127 گزارش رسمی شانگهای شروع پیش‌بینی معتبر V22 را به 2014 رساند؛ دوره‌های فاقد ورودی واقعی پر نشده‌اند. حاشیهٔ داخلی دکمه‌های چارت‌ها و عوامل مؤثر و فاصلهٔ بین آن‌ها در دسکتاپ و موبایل کمتر شد. خرید و فروش آزمایشی مستقیماً از روی چارت با پنل سفارش کنار نمودار در دسترس است."
     },
     {
       "target": "usd",
-      "summary": "قیمت‌های آرشیوی دلار از 1981 و CPI ماهانهٔ رسمی از 1957 دریافت شد. برازش تاریخی همان فرمول با سیگنال‌های غایب اصلاح شد؛ خروجی پس از دورهٔ آموزش آغاز می‌شود و ضرایب منتشرشدهٔ فعلی ثابت‌اند. حاشیهٔ داخلی دکمه‌های چارت‌ها و عوامل مؤثر و فاصلهٔ بین آن‌ها در دسکتاپ و موبایل کمتر شد."
+      "summary": "قیمت‌های آرشیوی دلار از 1981 و CPI ماهانهٔ رسمی از 1957 دریافت شد. برازش تاریخی همان فرمول با سیگنال‌های غایب اصلاح شد؛ خروجی پس از دورهٔ آموزش آغاز می‌شود و ضرایب منتشرشدهٔ فعلی ثابت‌اند. حاشیهٔ داخلی دکمه‌های چارت‌ها و عوامل مؤثر و فاصلهٔ بین آن‌ها در دسکتاپ و موبایل کمتر شد. خرید و فروش آزمایشی مستقیماً از روی چارت با پنل سفارش کنار نمودار در دسترس است."
     },
     {
       "target": "iran-gold",
@@ -29,6 +29,34 @@
     {
       "target": "changes",
       "summary": "دریافت صفحه‌بندی‌شدهٔ آرشیو، تطبیق منابع مشترک و حفظ مقادیر موجود، واحدها و شکاف‌های واقعی کنترل شد."
+    },
+    {
+      "target": "navigation",
+      "summary": "صفحه و گزینهٔ جداگانهٔ شبیه‌ساز حذف شد؛ لینک‌های قدیمی به چارت همان بازار هدایت می‌شوند."
+    },
+    {
+      "target": "simulator",
+      "summary": "حساب آزمایشی طلا، موجودی و سابقهٔ قبلی روی خود چارت قرار گرفت. پنل سفارش فقط هنگام نیاز باز می‌شود."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "حساب مستقل ریالی دلار به چارت منتقل شد؛ ثبت بازار همچنان به پیش‌نمایش معتبر سرور نیاز دارد."
+    },
+    {
+      "target": "simulator-ticket",
+      "summary": "پنل هم‌ارتفاع کنار چارت با خرید و فروش، Market، Limit، Stop، حد سود و حد ضرر؛ در موبایل در محدودهٔ همان چارت باز می‌شود."
+    },
+    {
+      "target": "usd-simulator-ticket",
+      "summary": "فرم سفارش دلار روی چارت با همان کنترل‌های اعتبار، مقدار، قیمت، هزینه و خروج خودکار."
+    },
+    {
+      "target": "simulator-orders",
+      "summary": "سطوح سفارش طلا با ترسیم بومی TradingView نمایش داده می‌شوند؛ جابه‌جایی، فرم ویرایش را باز می‌کند و پیش از تأیید سفارشی تغییر نمی‌کند."
+    },
+    {
+      "target": "usd-simulator-orders",
+      "summary": "سفارش‌های باز دلار، ویرایش، لغو، حساب و تاریخچه در بخش جمع‌شوندهٔ پایین چارت قرار گرفتند."
     }
   ],
   "coverageOverrides": {
@@ -44,7 +72,8 @@
       "daily-model-settings"
     ],
     "front/src/components/UsdWorkspace.tsx": [
-      "usd"
+      "usd",
+      "navigation"
     ],
     "front/src/modules/financial-chart/archive-range.mjs": [
       "chart",
@@ -172,6 +201,79 @@
     "front/src/app/compact-workspace.css": [
       "chart",
       "usd"
+    ],
+    "front/src/app/chart-trading.css": [
+      "chart",
+      "usd",
+      "simulator-ticket",
+      "usd-simulator-ticket"
+    ],
+    "front/src/app/layout.tsx": [
+      "chart",
+      "usd"
+    ],
+    "front/src/app/page.tsx": [
+      "navigation"
+    ],
+    "front/src/app/charts/[id]/page.tsx": [
+      "navigation"
+    ],
+    "front/src/components/ChartTrading.tsx": [
+      "simulator",
+      "usd-simulator",
+      "simulator-orders",
+      "usd-simulator-orders"
+    ],
+    "front/src/components/Simulator.tsx": [
+      "simulator",
+      "usd-simulator"
+    ],
+    "front/src/components/SimulatorTradingDesk.tsx": [
+      "simulator-ticket",
+      "usd-simulator-ticket",
+      "simulator-orders",
+      "usd-simulator-orders"
+    ],
+    "front/src/components/PersonalAssetChart.tsx": [
+      "chart",
+      "usd"
+    ],
+    "front/src/components/ChartOrderLayer.tsx": [
+      "simulator-orders",
+      "usd-simulator-orders"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "navigation"
+    ],
+    "front/src/components/AccessWorkspace.tsx": [
+      "navigation"
+    ],
+    "front/src/components/DesktopWorkspace.tsx": [
+      "navigation"
+    ],
+    "front/src/components/Workspace.tsx": [
+      "navigation"
+    ],
+    "front/src/modules/financial-chart/NativeTradeQuotes.tsx": [
+      "chart",
+      "usd"
+    ],
+    "front/src/modules/financial-chart/native-order-lines.mjs": [
+      "simulator-orders",
+      "usd-simulator-orders"
+    ],
+    "front/test/native-order-lines.test.mjs": [
+      "simulator-orders",
+      "usd-simulator-orders"
+    ],
+    "backend/engine/release-targets.json": [
+      "changes"
+    ],
+    "backend/test/paper-orders-browser.mjs": [
+      "changes"
+    ],
+    "backend/docs/chart-trading.md": [
+      "changes"
     ]
   }
 }
