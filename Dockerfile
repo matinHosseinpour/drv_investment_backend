@@ -21,17 +21,17 @@ ARG DEBIAN_MIRROR=https://deb.debian.org/debian
 ARG DEBIAN_SECURITY_MIRROR=https://deb.debian.org/debian-security
 # Chromium comes from Debian's signed archive instead of a separate browser CDN.
 RUN node /configure-apt.cjs && apt-get update && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates curl tzdata chromium && rm -rf /var/lib/apt/lists/*
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/engine ./engine
-COPY --from=build /app/workers ./workers
-COPY --from=build /app/collector ./collector
-COPY --from=build /app/tools ./tools
-COPY --from=build /app/seed ./seed
-COPY --from=build /app/docs ./docs
-COPY --from=build /app/releases ./releases
-COPY --from=build /app/requirements.txt ./requirements.txt
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/package.json ./package.json
+COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/engine ./engine
+COPY --from=build --chown=node:node /app/workers ./workers
+COPY --from=build --chown=node:node /app/collector ./collector
+COPY --from=build --chown=node:node /app/tools ./tools
+COPY --from=build --chown=node:node /app/seed ./seed
+COPY --from=build --chown=node:node /app/docs ./docs
+COPY --from=build --chown=node:node /app/releases ./releases
+COPY --from=build --chown=node:node /app/requirements.txt ./requirements.txt
 ARG PYPI_INDEX_URL=https://pypi.org/simple
 RUN node -e 'const u=new URL(process.argv[1]);if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash||u.port||!["pypi.org","mirror-pypi.runflare.com"].includes(u.hostname))throw Error("Unapproved HTTPS Python index")' "$PYPI_INDEX_URL" \
  && python3 -m venv /app/.venv \

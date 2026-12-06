@@ -717,5 +717,34 @@
     ],
     "selector": "[data-board-chart][data-resource=gold]",
     "action": "gold-d1"
+  },
+  {
+    "id": "gold-d1-factor-history",
+    "name": "جزئیات عامل لندن–COMEX",
+    "href": "/factors/PHILC?profile=daily",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".factor-history-page"
+  },
+  {
+    "id": "gold-d1-factor-chart",
+    "name": "نمودار مستقل عامل یک‌سشن",
+    "href": "/data/factor.gold.d1.PHILC",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".personal-dataset-chart",
+    "action": "dataset-detail"
+  },
+  {
+    "id": "gold-d1-picker",
+    "name": "منابع یک‌سشن در فهرست نمودارها",
+    "href": "/?section=chart-picker",
+    "permissions": [
+      "gold.factors.read"
+    ],
+    "selector": ".personal-picker[open]",
+    "action": "daily-picker"
   }
 ]

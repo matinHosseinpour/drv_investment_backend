@@ -1,6 +1,6 @@
 // Isolated preview only: temporary DB, random credentials in memory, no production data.
 import {spawn} from 'node:child_process';
-import {mkdtemp,rm,readFile,mkdir,writeFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,mkdir,writeFile,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -26,6 +26,7 @@ export async function preview({backend,front,build=true}){
    const status=JSON.parse(await readFile(path.join(source,'gold-d1-online','status.json'),'utf8'));
    await mkdir(path.join(directory,'gold-d1-online'));
    await writeFile(path.join(directory,'gold-d1-online','status.json'),JSON.stringify(status));
+   if(archive.sourceId){const name='input-'+archive.sourceId+'.json';await copyFile(path.join(source,'gold-d1-online',name),path.join(directory,'gold-d1-online',name));}
   }
   start(process.execPath,['dist/main.js'],backend);await wait(api+'/api/health');
   const r=await fetch(api+'/api/auth/setup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'نمایش آزمایشی انتشار',username:'release_preview',password,bootstrapToken:token})});if(!r.ok)throw Error('PREVIEW_AUTH_FAILED');

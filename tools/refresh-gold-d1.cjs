@@ -2,10 +2,10 @@
 
 const {createHash, randomUUID} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
-const {mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} = require('node:fs');
+const {existsSync, mkdirSync, readFileSync, readdirSync,statSync,renameSync, rmSync, writeFileSync} = require('node:fs');
 const path = require('node:path');
 const {build, FILE} = require('../engine/gold-d1-archive.cjs');
-const {CANDIDATE, FEATURES} = require('../engine/gold-d1.cjs');
+const {CANDIDATE, FEATURES,REVISION} = require('../engine/gold-d1.cjs');
 const {reconstruct} = require('../engine/gold-d1-features.cjs');
 
 function read(file, fallback) {
@@ -50,8 +50,8 @@ function main(snapshot, output, python) {
   return status;
  }
  const featureRows = reconstruct(dataset, {asOfDate, dailyOhlc, cpi});
- const identity = createHash('sha256').update(JSON.stringify(['online-1',featureRows, spotCloses, eligibleDates, venues, nextSessionDate])).digest('hex');
- if (identity === previous.identity && archive) {
+ const identity = createHash('sha256').update(JSON.stringify([REVISION,featureRows, spotCloses, eligibleDates, venues, nextSessionDate])).digest('hex');
+ if (identity === previous.identity && archive?.specificationRevision===REVISION && archive.factorSeries && existsSync(path.join(directory,'input-'+identity+'.json'))) {
   const unchanged = {...status, identity, condition: previous.condition, adjusted: previous.adjusted, predictions: previous.predictions};
   write(statusFile, unchanged);
   return unchanged;
@@ -60,6 +60,9 @@ function main(snapshot, output, python) {
   featureIds: FEATURES, featureRows, spotCloses, eligibleDates, venues, asOfDate, nextSessionDate, forecastAll:true,
   issued: archive?.profile === 'online_reconstruction' ? archive.records.filter(row => row.issuedAt) : [],
  };
+ // Immutable, identity-bound calculation inputs for isolated custom-subset workers.
+ // Issued default forecasts are not reused for a different factor selection.
+ write(path.join(directory,'input-'+identity+'.json'),{...forecast,issued:[],sourceId:identity});
  let outputArchive;
  try { outputArchive = build(forecast); }
  catch (error) {
@@ -69,11 +72,16 @@ function main(snapshot, output, python) {
   return incomplete;
  }
  outputArchive.profile = 'online_reconstruction';
+ outputArchive.sourceId=identity;
  for (const row of outputArchive.records) {
   if (row.actual === null && !row.issuedAt) row.issuedAt = status.checkedAt;
  }
  const adjusted = outputArchive.records.filter(row => row.appliedModel === CANDIDATE).length;
  write(path.join(output, FILE), outputArchive);
+ // Bounded calculation cache, not a backup service. Keep recent pinned factor
+ // links and allow in-flight workers to finish reading their immutable input.
+ const cachedInputs=readdirSync(directory).filter(name=>/^input-[a-f0-9]{64}\.json$/.test(name)).map(name=>({name,time:statSync(path.join(directory,name)).mtimeMs})).sort((a,b)=>b.time-a.time);
+ for(const item of cachedInputs.slice(4))if(Date.now()-item.time>7*86400000)rmSync(path.join(directory,item.name));
  const complete = {...status, identity, condition: 'ready', adjusted, predictions: outputArchive.records.length};
  write(statusFile, complete);
  return complete;

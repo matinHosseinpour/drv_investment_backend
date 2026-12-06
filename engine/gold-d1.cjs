@@ -5,6 +5,8 @@ const {addDays, validDate} = require('./gold-ridge-engine.js');
 const BASELINE = 'V22-D1';
 const CANDIDATE = 'V23-D1-LC';
 const FEATURES = Object.freeze('Y2 S U V Q Q3 Q6 E H C D F T J I Z M O SP2 SP11 X BD9 A IK IM'.split(' '));
+const DEFAULT_FEATURES = Object.freeze([...FEATURES, 'PHILC']);
+const REVISION = 'gpp-v23-d1-2026-12-06-1';
 const GRAMS_PER_OUNCE = 31.1034768;
 const isPrice = value => Number.isFinite(value) && value > 0;
 const monthStart = date => date.slice(0, 7) + '-01';
@@ -17,36 +19,51 @@ function median(values) {
 }
 
 // Each market input is already aligned to its session close and local trading date.
-function crossMarket(venues, spotPrices) {
- const ratios = new Map(), joint = [];
+function crossMarketSeries(venues, spotPrices) {
+ const ratios = new Map(), joint = [], series = {};
+ const append = (id,date,value) => (series[id] ??= []).push([date,Number.isFinite(value)?value:null]);
  for (const v of venues) {
   if (!weekday(v.date)) continue;
   const spot = spotPrices.get(v.date);
   const ratio = isPrice(v.iglnClose) && isPrice(v.iglnVolume) && isPrice(v.londonSpot)
    ? v.iglnClose / v.londonSpot : null;
-  if (!isPrice(ratio)) continue;
-  ratios.set(v.date, ratio);
-  if (![v.shanghaiClose, v.shanghaiSpot, v.cnyPerUsd, v.gcClose, v.gcVolume, spot].every(isPrice)) continue;
+  if (isPrice(ratio)) ratios.set(v.date, ratio);
   const prior = [];
   for (let d = addDays(v.date, -1), n = 0; n < 60; d = addDays(d, -1)) {
    if (!weekday(d)) continue;
    n++;
    if (ratios.has(d)) prior.push(ratios.get(d));
   }
-  if (prior.length < 45) continue;
-  const shanghai = 100 * (Math.log(GRAMS_PER_OUNCE) + Math.log(v.shanghaiClose) - Math.log(v.cnyPerUsd) - Math.log(v.shanghaiSpot));
-  const london = 100 * (Math.log(ratio) - Math.log(median(prior)));
-  const comex = 100 * (Math.log(v.gcClose) - Math.log(spot));
-  joint.push({date: v.date, spread: london - comex, shanghai, london, comex});
+  const shanghai = [v.shanghaiClose,v.cnyPerUsd,v.shanghaiSpot].every(isPrice)
+   ? 100 * (Math.log(GRAMS_PER_OUNCE) + Math.log(v.shanghaiClose) - Math.log(v.cnyPerUsd) - Math.log(v.shanghaiSpot)) : null;
+  const london = isPrice(ratio)&&prior.length>=45 ? 100*(Math.log(ratio)-Math.log(median(prior))) : null;
+  const comex = [v.gcClose,v.gcVolume,spot].every(isPrice) ? 100*(Math.log(v.gcClose)-Math.log(spot)) : null;
+  for(const [id,key] of Object.entries({SGED1:'shanghaiClose',FXECB:'cnyPerUsd',IGLN:'iglnClose',IGLNVOL:'iglnVolume',GCNY:'gcClose',GCVOL:'gcVolume',SPOTS:'shanghaiSpot',SPOTL:'londonSpot'}))append(id,v.date,isPrice(v[key])?v[key]:null);
+  append('SPOTNY',v.date,isPrice(spot)?spot:null);
+  for(const [id,value] of [['BS',shanghai],['BL',london],['BC',comex]])append(id,v.date,value);
+  const complete=[shanghai,london,comex].every(Number.isFinite);
+  for(const [id,value] of [['DSL',complete?shanghai-london:null],['DSC',complete?shanghai-comex:null],['DLC',complete?london-comex:null]])append(id,v.date,value);
+  if(complete)joint.push({date:v.date,spread:london-comex});
  }
  const spread = joint.map(row => row.spread);
  const deviations = spread.map((value, i) => i >= 20 ? value - median(spread.slice(i - 20, i)) : null);
- return new Map(joint.flatMap((row, i) => {
+ const signals = new Map(joint.flatMap((row, i) => {
   if (i < 27) return [];
   // The longest warm-up is Dev60 (at least 50 observations), followed by
   // a complete 20-observation mean ending five joint dates before issuance.
   return [[row.date, {value: average(deviations.slice(i - 7, i - 4)), gridComplete: i >= 74}]];
  }));
+ series.PHILC=venues.filter(v=>weekday(v.date)).map(v=>[v.date,signals.get(v.date)?.value??null]);
+ return {signals,series};
+}
+function crossMarket(venues,spotPrices){return crossMarketSeries(venues,spotPrices).signals;}
+
+function selection(ids=DEFAULT_FEATURES){
+ if(!Array.isArray(ids)||ids.length>DEFAULT_FEATURES.length||new Set(ids).size!==ids.length||ids.some(id=>!DEFAULT_FEATURES.includes(id)))throw Error('INVALID_D1_FACTORS');
+ const featureIds=DEFAULT_FEATURES.filter(id=>ids.includes(id)),baselineIds=FEATURES.filter(id=>ids.includes(id));
+ const custom=baselineIds.length!==FEATURES.length;
+ const suffix=custom?require('node:crypto').createHash('sha256').update(baselineIds.join('|')).digest('hex').slice(0,12):null;
+ return {featureIds,baselineIds,correction:featureIds.includes('PHILC'),custom,baseline:custom?'CUSTOM-D1-'+suffix:BASELINE,model:custom?'CUSTOM-D1-'+suffix+(featureIds.includes('PHILC')?'-LC':''):featureIds.includes('PHILC')?CANDIDATE:BASELINE};
 }
 
 function ridge(rows, penalty) {
@@ -115,7 +132,9 @@ function ordered(rows) {
 function calculate({
  featureRows, spotCloses, venues = [], eligibleDates, asOfDate,
  nextSessionDate = null, issued = [], forecastAll = false,
+ selectedFeatureIds,
 }) {
+ const selected=selection(selectedFeatureIds),indices=selected.baselineIds.map(id=>FEATURES.indexOf(id));
  if (!validDate(asOfDate)) throw Error('INVALID_D1_AS_OF');
  if (!Array.isArray(eligibleDates) || eligibleDates.some(date => !validDate(date))) throw Error('INVALID_D1_ELIGIBILITY');
  if (nextSessionDate !== null && (!validDate(nextSessionDate) || !weekday(nextSessionDate) ||
@@ -124,7 +143,7 @@ function calculate({
   row.values.length === FEATURES.length && row.values.every(Number.isFinite));
  const spots = ordered(spotCloses).filter(row => row.date <= asOfDate && weekday(row.date) && isPrice(row.price));
  const eligible = new Set(eligibleDates);
- const previous = new Map(issued.map(row => [row.originDate + ':' + row.targetDate, row]));
+ const previous = new Map(issued.filter(row=>(row.selectionKey||DEFAULT_FEATURES.join(','))===selected.featureIds.join(',')).map(row => [row.originDate + ':' + row.targetDate, row]));
  // Live eligibility is supplied only once the final anchor bar has been published.
  if (nextSessionDate && spots.at(-1)?.date !== asOfDate) throw Error('MISSING_D1_ANCHOR');
  const market = crossMarket(ordered(venues).filter(row => row.date <= asOfDate), new Map(spots.map(row => [row.date, row.price])));
@@ -149,11 +168,12 @@ function calculate({
   }
   const actual = next?.price ?? null;
   const y = actual === null ? null : 100 * (Math.log(actual) - Math.log(origin.price));
-  if (y !== null && trainingEligible) training.push({targetDate, x: row.values, y});
+  if (y !== null && trainingEligible) training.push({targetDate, x: indices.map(index=>row.values[index]), y});
   if (!fit) continue;
   const signal = market.get(origin.date);
   const published = previous.get(origin.date + ':' + targetDate);
-  const output = published || forecastPrice(origin.price, row.values, fit, signal?.value, correction);
+  const output = published || forecastPrice(origin.price, indices.map(index=>row.values[index]), fit, selected.correction?signal?.value:null, correction);
+  if(!published)output.appliedModel=output.appliedModel===CANDIDATE?selected.model:selected.baseline;
   if (!isPrice(output.price) || !isPrice(output.baselinePrice)) throw Error('INVALID_D1_PRICE');
   if (y !== null && trainingEligible && signal?.gridComplete) {
    residuals.push({targetDate, x: [signal.value], y: y - output.baselineReturn});
@@ -161,6 +181,7 @@ function calculate({
   records.push(published ? {...published, actual} : {
    originDate: origin.date, targetDate, featureDate: row.date, originGold: origin.price, actual,
    ...output, trainingCutoff: month, trainingCount: baselineCount, residualCount,
+   selectionKey:selected.featureIds.join(','),
    maxTrainingTarget: training[baselineCount - 1].targetDate,
    maxResidualTarget: residualCount ? residuals[residualCount - 1].targetDate : null,
   });
@@ -168,4 +189,4 @@ function calculate({
  return records;
 }
 
-module.exports = {BASELINE, CANDIDATE, FEATURES, crossMarket, calculate, forecastPrice};
+module.exports = {BASELINE, CANDIDATE, FEATURES, DEFAULT_FEATURES, REVISION, selection, crossMarket, crossMarketSeries, calculate, forecastPrice};

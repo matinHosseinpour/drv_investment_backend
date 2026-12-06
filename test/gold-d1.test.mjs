@@ -105,3 +105,62 @@ test('online forecast coverage can extend beyond the historical training mask', 
  assert.equal(extended.at(-1).trainingCount, matched.at(-1).trainingCount);
  assert.equal(extended.at(-1).residualCount, matched.at(-1).residualCount);
 });
+
+test('London–COMEX follows the exact joint-day median, smoothing and lag, including missing Shanghai days',()=>{
+ const input=sample();input.venues=input.venues.slice(0,160).map((v,i)=>({...v,iglnClose:v.iglnClose*(1+0.002*Math.sin(i/9)),...(i===105?{shanghaiClose:null}:{})}));
+ const spots=new Map(input.spotCloses.map(r=>[r.date,r.price]));
+ const {signals,series}=model.crossMarketSeries(input.venues,spots),joint=[];
+ const median=values=>{const a=[...values].sort((a,b)=>a-b);return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;};
+ for(let i=45;i<input.venues.length;i++){
+  const v=input.venues[i];if(v.shanghaiClose===null)continue;
+  const prior=input.venues.slice(Math.max(0,i-60),i).map(r=>r.iglnClose/r.londonSpot);
+  const london=100*Math.log((v.iglnClose/v.londonSpot)/median(prior));
+  joint.push({date:v.date,spread:london-100*Math.log(v.gcClose/spots.get(v.date))});
+ }
+ for(let k=27;k<joint.length;k++){
+  const expected=[5,6,7].reduce((sum,lag)=>{const j=k-lag;return sum+joint[j].spread-median(joint.slice(j-20,j).map(r=>r.spread));},0)/3;
+  close(signals.get(joint[k].date).value,expected,1e-10);
+  assert.equal(signals.get(joint[k].date).gridComplete,k>=74);
+ }
+ assert.ok(!signals.has(input.venues[105].date));
+ assert.equal(series.PHILC.find(r=>r[0]===input.venues[105].date)[1],null);
+ const cutoff=input.venues[130].date,earlier=model.crossMarket(input.venues.filter(v=>v.date<=cutoff),spots);
+ assert.deepEqual([...signals].filter(([date])=>date<=cutoff),[...earlier]);
+});
+
+test('custom daily subsets are actually refitted, keep the same training cohort and do not reuse the five-month coefficients',()=>{
+ const input=sample(),all=calculate(input),only=calculate({...input,selectedFeatureIds:['Y2']}),row=only.at(-1);
+ const training=[];
+ for(let i=1;i<input.spotCloses.length-1;i++){
+  const origin=input.spotCloses[i],target=input.spotCloses[i+1];
+  if(target.date>=row.trainingCutoff)break;
+  training.push({x:input.featureRows[i-1].values[0],y:100*Math.log(target.price/origin.price)});
+ }
+ const mean=key=>training.reduce((s,r)=>s+r[key],0)/training.length,mx=mean('x'),my=mean('y');
+ const variance=training.reduce((s,r)=>s+(r.x-mx)**2,0)/training.length;
+ const covariance=training.reduce((s,r)=>s+(r.x-mx)*(r.y-my),0)/training.length;
+ const x=input.featureRows.find(r=>r.date===row.featureDate).values[0];
+ close(row.price,row.originGold*Math.exp((my+covariance/(variance*5)*(x-mx))/100),1e-8);
+ assert.equal(row.trainingCount,all.at(-1).trainingCount);
+ assert.match(row.appliedModel,/^CUSTOM-D1-/);
+ const baseline=calculate({...input,selectedFeatureIds:FEATURES}).at(-1);
+ close(baseline.price,all.at(-1).baselinePrice);
+ assert.equal(baseline.appliedModel,BASELINE);
+ assert.throws(()=>calculate({...input,selectedFeatureIds:['DXY']}),/INVALID_D1_FACTORS/);
+});
+
+test('all daily factors and raw sources are available as permission-scoped chart data with honest gaps',()=>{
+ const input=sample(),stored=archive.build(input);stored.sourceId='a'.repeat(64);
+ const context=archive.factorContext(stored,['PHILC','BS','BL','BC','SGED1','IGLN','GCNY','FXECB','A'],input.spotCloses[0].date,input.asOfDate,new Date('2030-01-01T00:00:00Z'));
+ assert.equal(context.snapshotId,stored.sourceId);
+ assert.equal(context.series.length,9);
+ assert.ok(context.series.find(s=>s.id==='PHILC').points.some(p=>p[1]===null));
+ assert.ok(context.series.every(s=>s.points.every(p=>p[0]<=input.asOfDate)));
+ assert.ok(context.series.find(s=>s.id==='PHILC').inFormula);
+ assert.equal(context.series.find(s=>s.id==='IGLN').inFormula,false);
+ assert.match(context.series.find(s=>s.id==='A').description,/CPIAUCSL/);
+ assert.doesNotMatch(context.series.find(s=>s.id==='A').description,/CPIAUCNS/);
+ const publicData=archive.chart(stored,new Date('2030-01-01T00:00:00Z'));
+ assert.ok(!('factorSeries' in publicData)&&!('selection' in publicData));
+ assert.throws(()=>archive.factorContext(stored,['notreal'],'2000-01-01','2030-01-01'),/INVALID_D1_FACTORS/);
+});

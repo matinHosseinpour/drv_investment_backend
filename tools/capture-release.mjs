@@ -37,6 +37,7 @@ export async function capture({planFile,out,working=false,build=true}){
    const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];
    if(target.action==='gold-d1')boardResources[target.id]=['gold'];
+   if(target.action==='daily-picker')boardResources[target.id]=[];
    if(Object.hasOwn(boardResources,target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
     let board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());
@@ -89,8 +90,15 @@ export async function capture({planFile,out,working=false,build=true}){
     },null,{timeout:60000});
     if(!await control.isVisible())await trigger.click();
    }
+   if(target.action==='daily-picker'){if(!await page.locator('.personal-picker[open]').count())await page.getByRole('button',{name:'افزودن اولین نمودار',exact:true}).click();await page.getByRole('textbox',{name:'جست‌وجوی داده و عامل',exact:true}).fill('یک‌سشن');await page.locator('.series-picker').waitFor();}
    if(target.action==='daily-model-settings')await page.frameLocator('.native-chart-host iframe').getByRole('button',{name:'تنظیمات پیش‌بینی',exact:true}).click();
-   if(target.action==='factors')await page.locator('.chart-factor-switches').waitFor();
+   if(target.action==='factors'){
+    await page.locator('.chart-factor-switches').waitFor();
+    if(changed.some(f=>f.path==='engine/gold-d1-factors.cjs')){
+     await page.getByRole('button',{name:'نمایش نمودار PHILC',exact:true}).scrollIntoViewIfNeeded();
+     await page.getByRole('button',{name:'استفاده از PHILC در فرمول',exact:true}).scrollIntoViewIfNeeded();
+    }
+   }
    if(target.action==='forecast-halo'){if(!await page.locator('.chart-popover.halo-settings').count())await page.getByRole('button',{name:'هالهٔ پیش‌بینی',exact:true}).click();const menu=page.getByRole('dialog',{name:'هالهٔ پیش‌بینی',exact:true});await menu.getByLabel('روش هاله',{exact:true}).selectOption('manual');await menu.getByLabel('فاصلهٔ پایین هاله',{exact:true}).fill(target.id==='usd-halo'?'30000':'30');await menu.getByLabel('فاصلهٔ بالای هاله',{exact:true}).fill(target.id==='usd-halo'?'70000':'70');}
    if(target.action==='usd-backtest')await page.getByRole('button',{name:'اجرای بک‌تست',exact:true}).click();
    if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
@@ -140,6 +148,12 @@ export async function capture({planFile,out,working=false,build=true}){
     await page.waitForTimeout(500);
    }
    else if(target.id==='chart'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartCalendar.tsx')){await page.locator('[data-board-chart][data-resource=gold]').frameLocator('iframe').getByRole('button',{name:'رویدادهای نمودار',exact:true}).click();await page.getByRole('dialog',{name:'رویدادهای نمودار',exact:true}).waitFor();}
+   if(target.id==='gold-d1-factor-chart')await area.locator('.native-chart-host').evaluate(async el=>{
+    const h=el.financialChart,chart=h.nativeWidget.activeChart(),bars=h.datafeed.describe().main.bars;
+    if(bars.length<2)throw Error('D1_FACTOR_CAPTURE_HISTORY_MISSING');
+    await Promise.race([chart.setVisibleRange({from:bars[0].time/1000,to:bars.at(-1).time/1000},{percentRightMargin:5}),new Promise((_,reject)=>setTimeout(()=>reject(Error('D1_FACTOR_CAPTURE_RANGE_TIMEOUT')),10000))]);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   });
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
    if(captureReportMove)await page.mouse.up();
    images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();if(captureContext!==context)await captureContext.close();console.log('Captured mobile area:',target.id);

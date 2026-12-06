@@ -20,7 +20,7 @@ function reconstruct(dataset, {asOfDate, dailyOhlc, cpi}) {
  if (data.featureIds.join(' ') !== FEATURES.join(' ')) throw Error('INVALID_D1_FEATURE_ORDER');
  const engine = new Engine(data, {excludeFlagged: true});
  const histories = new Map(engine.history.map(row => [row.date, row]));
- const two = new Map(data.series.DGS2), ten = new Map(data.series.DGS10);
+ const two = new Map(data.series.DGS2),slopes=engine.joint.map(r=>[r.date,r.y10-r.y2]);
  const rho = 2 ** (-1 / 63);
  let memory = 0;
  const rows = [];
@@ -33,13 +33,12 @@ function reconstruct(dataset, {asOfDate, dailyOhlc, cpi}) {
   if (!row) continue;
   const prior = addMonths(date, -3);
   const previousTwo = asof(data.series.DGS2, prior, 7);
-  const pastYieldDate = previousTwo?.date;
-  const previousTen = ten.get(pastYieldDate);
+  const previousSlope = asof(slopes,prior,7);
   const twelve = asof(engine.gold, addMonths(date, -12), 7);
   const real = asof(data.series.DFII10, addDays(date, -2), 10);
   const values = [...row.values];
   values[2] = previousTwo ? two.get(date) - previousTwo.value : null;
-  values[3] = Number.isFinite(previousTen) ? values[1] - (previousTen - previousTwo.value) : null;
+  values[3] = previousSlope ? values[1] - previousSlope.value : null;
   values[8] = h;
   values[10] = h === null ? null : memory - h;
   values[16] = twelve && real ? Math.max(0, 100 * Math.log(price / twelve.value)) * Math.max(0, real.value) : null;

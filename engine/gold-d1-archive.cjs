@@ -1,6 +1,7 @@
 'use strict';
 
-const {BASELINE, CANDIDATE, FEATURES, calculate} = require('./gold-d1.cjs');
+const {BASELINE, CANDIDATE, FEATURES, REVISION, selection, calculate} = require('./gold-d1.cjs');
+const factors = require('./gold-d1-factors.cjs');
 const {validDate} = require('./gold-ridge-engine.js');
 
 const FILE = 'gold-d1.json';
@@ -10,7 +11,7 @@ const nyClose = new Intl.DateTimeFormat('sv-SE', {
  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
 
-function build(input) {
+function build(input,{includeFactors=true}={}) {
  if (!Array.isArray(input.featureIds) || input.featureIds.join(' ') !== FEATURES.join(' ')) {
   throw Error('INVALID_D1_FEATURE_ORDER');
  }
@@ -21,7 +22,9 @@ function build(input) {
   ![0, 6].includes(new Date(row.date + 'T12:00:00Z').getUTCDay()))
   .sort((a, b) => a.date.localeCompare(b.date))
   .map(({date, price}) => ({date, value: price}));
- return {schemaVersion: SCHEMA, asOfDate: input.asOfDate, prices, records};
+ const selected=selection(input.selectedFeatureIds);
+ return {schemaVersion: SCHEMA, specificationRevision:REVISION, asOfDate: input.asOfDate, prices, records,
+  selection:selected,...(includeFactors?{factorSeries:factors.buildSeries(input)}:{})};
 }
 
 function chart(archive, now = new Date()) {
@@ -37,22 +40,29 @@ function chart(archive, now = new Date()) {
  const stats = {count: 0, mae: null};
  let absoluteError = 0;
  for (const row of rows) {
-  if (row.actual === null || row.appliedModel !== CANDIDATE) continue;
+  if (row.actual === null) continue;
   absoluteError += Math.abs(row.actual - row.price);
   stats.count++;
  }
  if (stats.count) stats.mae = absoluteError / stats.count;
  return {
   status: current ? 'current' : rows.length ? 'archive' : 'unavailable',
-  model: CANDIDATE,
-  activeModel: current?.appliedModel ?? null,
+  model: archive.selection?.model||CANDIDATE,
+  activeModel: current?.appliedModel ?? rows.at(-1)?.appliedModel ?? null,
   asOfDate: prices.at(-1)?.date ?? null,
   prices,
   errorSummary: stats,
+  specificationRevision:archive.specificationRevision||null,
+  sourceId:archive.sourceId||null,
+  researchStatus:'experimental_not_validated_for_production',
   records: rows.map(({originDate, targetDate, actual, price, appliedModel}) => ({
-   originDate, targetDate, actual, price, appliedModel: appliedModel === CANDIDATE ? CANDIDATE : BASELINE,
+   originDate, targetDate, actual, price, appliedModel: appliedModel||BASELINE,
   })),
  };
 }
 
-module.exports = {FILE, build, chart};
+function factorContext(archive,ids,start,end,now=new Date()){
+ const local=nyClose.format(now);
+ return factors.context(archive,ids,start,end,date=>local>=date+' 16:00');
+}
+module.exports = {FILE, build, chart,factorContext};

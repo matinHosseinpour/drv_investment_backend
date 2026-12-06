@@ -90,3 +90,44 @@ prediction expires at the target close. The gold chart opens the one-session
 view when a current forecast is available. The archive remains accessible
 through the horizon control. Measured halo distances use corrected rows with
 settled targets in this archive.
+
+
+## Specification audit: 6 December 2026
+
+The gold chart now defaults to this one-session formula even when only settled
+archive predictions are available. An unavailable daily model remains explicitly
+unavailable; it does not silently select the five-month equation. The five-month
+horizon remains an explicit separate choice. The London–COMEX candidate keeps its
+experimental status. The rejected three-market correction is not added.
+
+The implementation uses the document's exact percentage-log-return inverse,
+25-column feature order, one-calendar-day feature fence, seven-day tolerance,
+750-row monthly baseline, population standardization and ridge penalty 4. The
+London–COMEX term uses the joint three-market observation sequence, previous-20
+median, mean of lags 5–7, full-grid residual warm-up, 200 matured residuals, penalty
+1 and a centered correction with no residual-mean intercept. Removing the
+correction retains the daily baseline. A custom baseline subset is fitted again
+with the same complete-case training mask and target-date fences; it has a
+separate custom model ID. It never uses the five-month coefficients.
+
+The new factor catalogue exposes PHILC, the three bases, their differentials,
+SGE/IGLN/GC prices, volumes, ECB FX and the three comparison spot closes. Raw
+sources and rejected-family differentials are plot-only inputs, not additional
+regression terms. The 25 aligned baseline inputs are also available. PHILC is
+an effective formula switch. Plot switches never trigger fitting. Daily formula
+and plot preferences are separate from monthly preferences. All input routes
+require gold factor reading; refits require factor editing and forecast-running
+grants. Forecast-only responses omit inputs, coefficients and fit audits.
+
+The inherited slope-change input now looks up the previous observed 10Y–2Y
+spread independently from the previous 2Y yield. This preserves the document's
+as-of definitions when the two source calendars differ.
+
+The June 26 numerical example is reproduced to the precision of its printed
+coefficients. The retained original reconstructed feature CSV, eligibility mask
+and complete reference experiment were not supplied with this change. Therefore
+this audit does not claim to reproduce the reported 3,873/1,352 cohorts, MAPE,
+bootstrap intervals or December weights from those numerical snapshots. Online
+reconstruction and its source timing/vintage limitations remain identified as
+such. The newer coefficients come from actual available inputs and matured
+outcomes. No missing historical value is replaced with a forecast or zero.
