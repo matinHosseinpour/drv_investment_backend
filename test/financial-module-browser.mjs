@@ -56,8 +56,8 @@ try{
    else assert.equal(await module.locator('.chart-factor-switches').count(),0);
    if(id==='gold'){
     const auditText=await frame.locator('body').innerText();assert.doesNotMatch(auditText,/[\u0660-\u0669\u06f0-\u06f9]/);assert.doesNotMatch(auditText,/\d+\.\d+/,'native price, study and change-percent readouts have no fraction');assert.doesNotMatch(await page.locator('body').innerText(),/[\u0660-\u0669\u06f0-\u06f9]/);
-    const marks=await host.evaluate(e=>new Promise(resolve=>e.financialChart.datafeed.feed.getTimescaleMarks({},Date.parse('2026-09-10T00:00:00Z')/1000,Date.parse('2026-09-10T00:00:00Z')/1000,resolve,'1D')));
-    assert.equal(marks.length,1,'one calendar circle for a day with multiple events');assert.ok(marks[0].tooltip.includes('QA calendar first'));assert.ok(marks[0].tooltip.includes('QA calendar second'));
+    const marks=await host.evaluate(e=>new Promise(resolve=>e.financialChart.datafeed.feed.getMarks({},Date.parse('2026-09-10T00:00:00Z')/1000,Date.parse('2026-09-10T00:00:00Z')/1000,resolve,'1D')));
+    assert.equal(marks.length,1,'one calendar circle for a day with multiple events');assert.ok(marks[0].text.includes('QA calendar first'));assert.ok(marks[0].text.includes('QA calendar second'));
     const layout=await host.evaluate(e=>new Promise(resolve=>e.financialChart.nativeWidget.save(resolve)));
     function oldColors(v){if(!v||typeof v!=='object')return;if(v.type==='MainSeries'){v.state.candleStyle.upColor=v.state.candleStyle.downColor='#2563eb';v.state.lineStyle.color='#2563eb';}if(v.type==='Study'&&v.metaInfo.id.startsWith('GPPForecastBand@')){v.state.styles.lower.color=v.state.styles.upper.color=v.state.filledAreasStyle.halo.color='#dc2626';v.state.styles.lower.linewidth=3;}for(const child of Object.values(v))oldColors(child);}oldColors(layout);
     const surface=await host.evaluate(e=>e.financialChart.getState().surface),saved=await api('/chart-workspaces/gold/new?surface='+encodeURIComponent(surface),{name:'Legacy color QA',expectedRevision:0,payload:{...emptyWorkspace(),nativeTradingView:JSON.stringify(layout)}});

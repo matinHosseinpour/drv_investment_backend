@@ -98,7 +98,17 @@ export async function capture({planFile,out,working=false,build=true}){
    if(captureExport){await area.getByRole('button',{name:'دانلود نمودار',exact:true}).first().click();const menu=page.getByRole('dialog',{name:'دانلود نمودار',exact:true});await menu.getByRole('button',{name:'تصویر PNG',exact:true}).click();await menu.getByRole('link',{name:'دانلود فایل',exact:true}).waitFor();}
    // Show the actual ready-to-drag camera when this global control changed.
    if(captureReportMove){const button=page.locator('.bug-float');const box=await button.boundingBox();if(!box)throw Error('REPORT_BUTTON_MISSING');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForFunction(()=>document.querySelector('.bug-float')?.dataset.moveReady==='true',null,{timeout:2000});}
-   if(target.id==='chart'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartCalendar.tsx')){await page.locator('[data-board-chart][data-resource=gold]').frameLocator('iframe').getByRole('button',{name:'رویدادهای نمودار',exact:true}).click();await page.getByRole('dialog',{name:'رویدادهای نمودار',exact:true}).waitFor();}
+   if(['chart','usd'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/modules/financial-chart/native-calendar.mjs')){
+    const card=page.locator('[data-board-chart][data-resource='+ (target.id==='usd'?'usd':'gold')+']'),host=card.locator('.native-chart-host');
+    await card.frameLocator('iframe').getByRole('button',{name:'رویدادهای نمودار',exact:true}).click();
+    const menu=page.getByRole('dialog',{name:'رویدادهای نمودار',exact:true});await menu.getByRole('checkbox',{name:'نمایش رویدادهای گذشته',exact:true}).check();await page.keyboard.press('Escape');
+    const calendar=await fetch(session.origin+'/api/calendar/events',{headers:{Cookie:session.cookie}}).then(r=>r.json()),dates=await host.evaluate(e=>e.financialChart.getState().series.find(s=>s.semanticRole==='target'&&!s.colorKey).data.map(p=>new Date(p.time).toISOString().slice(0,10))),event=(calendar.events||[]).filter(e=>e.importance==='high'&&!e.hidden&&!['cancelled','unlisted'].includes(e.status)&&dates.includes(e.date)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+    if(!event)throw Error('CALENDAR_CAPTURE_PRICE_ANCHOR_MISSING');
+    await host.evaluate((e,date)=>{const time=Date.parse(date+'T00:00:00Z')/1000;return e.financialChart.nativeWidget.activeChart().setVisibleRange({from:time-12*86400,to:time+5*86400});},event.date);
+    await host.evaluate(e=>e.scrollIntoView({block:'end',behavior:'instant'}));
+    await page.waitForTimeout(500);
+   }
+   else if(target.id==='chart'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartCalendar.tsx')){await page.locator('[data-board-chart][data-resource=gold]').frameLocator('iframe').getByRole('button',{name:'رویدادهای نمودار',exact:true}).click();await page.getByRole('dialog',{name:'رویدادهای نمودار',exact:true}).waitFor();}
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
    if(captureReportMove)await page.mouse.up();
    images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();if(captureContext!==context)await captureContext.close();console.log('Captured mobile area:',target.id);
