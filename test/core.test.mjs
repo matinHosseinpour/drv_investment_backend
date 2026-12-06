@@ -53,11 +53,11 @@ test('precomputed horizon cache matches the default applied factor selection',as
  const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
 });
 
-test('authenticated factor history accepts the full archive from 2000 and rejects earlier dates',async()=>{
+test('authenticated factor history accepts observations before 2000 and rejects dates outside the supported calendar',async()=>{
  if(!models.current())await models.onModuleInit();
  const snapshot=models.current(),context=models.factorSeries(['Y2'],'2000-01-01','2026-11-27',snapshot.id,false,'v22');
  assert.ok(context.series[0].observations>5000);assert.ok(context.series[0].points[0][0]<'2015-01-01');
- assert.throws(()=>models.factorSeries(['Y2'],'1999-12-31','2026-11-27',snapshot.id));
+ assert.ok(models.factorSeries(['Y2'],'1979-12-26','2026-11-27',snapshot.id).series[0].observations>5000);assert.throws(()=>models.factorSeries(['Y2'],'1899-12-31','2026-11-27',snapshot.id));
  assert.throws(()=>models.factorSeries(['Y2'],'2000-01-01','2026-11-27',snapshot.id,false,'unknown'));
 });
 

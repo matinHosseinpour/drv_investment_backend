@@ -16,6 +16,6 @@ function extend(data,today=require('./live-origin.cjs').tehranDay()){
   if(data.v22Inputs){const candles=new Map((data.v22Inputs.goldOhlc||[]).map(r=>[r[0],r])),extraCandles=goldSource.rows.filter(r=>r.date<today&&r.ohlcValid&&!candles.has(r.date)&&Math.abs(prices.get(r.date)-r.close)<Math.max(1e-8,Math.abs(r.close)*1e-8));if(extraCandles.length){if(result===data)result={...data,series:{...data.series},sources:[...(data.sources||[])],collectedHistoryTail:tail.retrievedAt};for(const r of extraCandles)candles.set(r.date,[r.date,r.open,r.high,r.low,r.close]);result.v22Inputs={...data.v22Inputs,goldOhlc:[...candles.values()].sort((a,b)=>a[0].localeCompare(b[0]))};}}
  }
  if(result!==data){result.coverage={...data.coverage};for(const id of Object.keys(tail.series)){const rows=result.series[id];if(rows)result.coverage[id]={...data.coverage?.[id],rows:rows.length,first:rows[0]?.[0],last:rows.at(-1)?.[0]};}if(result.gold)result.coverage.gold={...data.coverage?.gold,rows:result.gold.length,first:result.gold[0]?.[0],last:result.gold.at(-1)?.[0]};}
- return result;
+ return require('./historical-inputs.cjs').extendShanghai(result,JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'../seed/sge-history.json.gz')))),today);
 }
 module.exports={extend};

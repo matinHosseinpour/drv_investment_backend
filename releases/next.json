@@ -1,63 +1,173 @@
 {
-  "version": "1.5.17",
-  "title": "رفع رسم نشدن سری‌های افزوده‌شده از + نمودار",
+  "version": "1.5.18",
+  "title": "گسترش آرشیو و پیش‌بینی‌های تاریخی سه نمودار اصلی",
   "base": {
-    "front": "752e4857bae9d19a8b7701713e244c8fcc6ec269",
-    "backend": "2f3697328fb0f351605550fa56da5917359a65b1"
+    "front": "e98b982ff2ba98d49bdb8fbd1a39cbc9dbfb334e",
+    "backend": "6d0660bf006381ddf556184c73fbdfaa926d3345"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "سری‌هایی که فقط قیمت پایانی دارند، پس از انتخاب از + با مسیر بومی Compare رسم می‌شوند. تنظیمات منبع، محور و پنل انتخاب‌شده حفظ می‌شود و کندل ساختگی تولید نمی‌شود."
+      "summary": "تمام قیمت‌های دریافت‌شدهٔ اونس از 1979 بارگذاری می‌شود. دریافت 3127 گزارش رسمی شانگهای شروع پیش‌بینی معتبر V22 را به 2014 رساند؛ دوره‌های فاقد ورودی واقعی پر نشده‌اند."
     },
     {
       "target": "usd",
-      "summary": "نمایش دلار هرات و دیگر سری‌های مقایسه، بازگردانی چیدمان‌های قدیمی و حفظ بازهٔ تاریخ هنگام بازخوانی اصلاح شد. مقادیر منبع و نوار خوانش بر اساس تاریخ‌های واقعی باقی می‌مانند."
+      "summary": "قیمت‌های آرشیوی دلار از 1981 و CPI ماهانهٔ رسمی از 1957 دریافت شد. برازش تاریخی همان فرمول با سیگنال‌های غایب اصلاح شد؛ خروجی پس از دورهٔ آموزش آغاز می‌شود و ضرایب منتشرشدهٔ فعلی ثابت‌اند."
+    },
+    {
+      "target": "iran-gold",
+      "summary": "تمام آرشیو موجود طلای ایران از 2008 همراه بازسازی روزانهٔ V1 بارگذاری می‌شود. فقط ورودی‌های واقعی قبل از تاریخ هدف استفاده می‌شوند؛ تاریخ‌های فاقد ورودی معتبر خالی می‌مانند."
+    },
+    {
+      "target": "archive-coverage",
+      "summary": "ابتدای واقعی آرشیو و پیش‌بینی و علت نبود خروجی در دوره‌های قدیمی‌تر نمایش داده می‌شود. نرخ‌های قدیمی افزوده‌شدهٔ دلار میانگین نقل‌قول‌های روزانه‌اند."
+    },
+    {
+      "target": "daily-model-settings",
+      "summary": "محدودیت نمایشی سال 2000 حذف شد؛ انتخاب بازهٔ قدیمی‌تر برای تمام داده‌های موجود ممکن است."
     },
     {
       "target": "changes",
-      "summary": "رسم واقعی خط روی بوم، افزودن و حذف، Undo/Redo، ذخیره و بازخوانی، محور و پنل جدا در Chrome و WebKit بررسی شد."
+      "summary": "دریافت صفحه‌بندی‌شدهٔ آرشیو، تطبیق منابع مشترک و حفظ مقادیر موجود، واحدها و شکاف‌های واقعی کنترل شد."
     }
   ],
   "coverageOverrides": {
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "chart",
-      "usd"
+    "front/src/components/ArchiveCoverage.tsx": [
+      "archive-coverage"
     ],
-    "front/src/modules/financial-chart/native-comparisons.mjs": [
+    "front/src/components/ModelChart.tsx": [
       "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "front/src/components/ModelSettings.tsx": [
+      "daily-model-settings"
+    ],
+    "front/src/components/UsdWorkspace.tsx": [
       "usd"
     ],
     "front/src/modules/financial-chart/archive-range.mjs": [
       "chart",
-      "usd"
-    ],
-    "front/src/modules/financial-chart/README.md": [
-      "changes"
-    ],
-    "front/src/lib/app-version.json": [
-      "changes"
-    ],
-    "front/test/native-comparisons.test.mjs": [
-      "changes"
+      "usd",
+      "iran-gold"
     ],
     "front/test/archive-range.test.mjs": [
+      "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "backend/engine/gold-models-engine.js": [
+      "chart"
+    ],
+    "backend/engine/market-archive.cjs": [
+      "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "backend/engine/model-history-tail.cjs": [
+      "chart"
+    ],
+    "backend/engine/usd-models.cjs": [
+      "usd",
+      "archive-coverage"
+    ],
+    "backend/seed/iran-market-history.json.gz": [
+      "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "backend/src/iran-gold.ts": [
+      "iran-gold"
+    ],
+    "backend/src/markets.ts": [
+      "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "backend/src/models.ts": [
+      "chart"
+    ],
+    "backend/src/refresh.ts": [
+      "chart"
+    ],
+    "backend/src/usd-models.ts": [
+      "usd",
+      "archive-coverage"
+    ],
+    "backend/test/archive-display-browser.mjs": [
+      "changes"
+    ],
+    "backend/tools/collect-iran-market-history.cjs": [
+      "changes"
+    ],
+    "backend/docs/historical-data.md": [
+      "changes"
+    ],
+    "backend/engine/historical-inputs.cjs": [
+      "chart",
+      "usd",
+      "archive-coverage"
+    ],
+    "backend/engine/market-history.cjs": [
+      "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "backend/engine/sge-history.cjs": [
+      "chart"
+    ],
+    "backend/seed/iran-cpi-history.json.gz": [
+      "usd",
+      "archive-coverage"
+    ],
+    "backend/seed/sge-history.json.gz": [
+      "chart"
+    ],
+    "backend/test/historical-inputs.test.mjs": [
+      "usd",
+      "archive-coverage"
+    ],
+    "backend/test/market-history.test.mjs": [
+      "changes"
+    ],
+    "backend/test/sge-history.test.mjs": [
+      "chart"
+    ],
+    "backend/tools/collect-sge-history.mjs": [
+      "chart"
+    ],
+    "backend/tools/import-historical-inputs.cjs": [
+      "usd",
+      "archive-coverage"
+    ],
+    "front/src/lib/app-version.json": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/comparison-visible-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/native-controls-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/series-browser.mjs": [
-      "changes"
+    "front/src/modules/financial-chart/FinancialChart.tsx": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "archive-coverage",
+      "daily-model-settings"
     ],
     "backend/tools/capture-release.mjs": [
       "changes"
+    ],
+    "front/src/components/IranGoldChart.tsx": [
+      "iran-gold"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "chart",
+      "usd",
+      "iran-gold"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd",
+      "iran-gold"
     ]
   }
 }

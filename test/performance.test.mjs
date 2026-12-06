@@ -15,8 +15,8 @@ test('default gold chart reuses its derived view but detects atomic source repla
  const dir=mkdtempSync(path.join(tmpdir(),'chart-derived-')),file=path.join(dir,'report.json'),dataset=path.join(dir,'dataset.json');
  const {ModelsService,ModelsController}=require('../dist/models.js'),{tehranDay}=require('../engine/live-origin.cjs'),{addMonths}=require('../engine/gold-ridge-engine.js');
  const snap={id:'one',dataset_path:dataset,default_path:file},db={sql:{prepare:()=>({get:()=>snap})}},service=new ModelsService(db);let reads=0;
- const report=price=>({schemaVersion:'gold_models_run_1',calculationRevision:'daily_origins_1',settings:{start:'2000-01-01',end:addMonths(tehranDay(),5)},modelSpecifications:[{id:'V22'}],selection:{featureIds:['Y2']},fittedModels:{private:true},records:[{date:'2026-01-01',predictions:{V22:{price}}}]});
- writeFileSync(dataset,'{}');writeFileSync(file,JSON.stringify(report(10)));service.current=()=>snap;service.reportFor=()=>{reads++;return JSON.parse(require('node:fs').readFileSync(file));};
+ const report=price=>({schemaVersion:'gold_models_run_1',calculationRevision:'full_history_1',settings:{start:'2000-01-01',end:addMonths(tehranDay(),5)},modelSpecifications:[{id:'V22'}],selection:{featureIds:['Y2']},fittedModels:{private:true},records:[{date:'2026-01-01',predictions:{V22:{price}}}]});
+ writeFileSync(dataset,JSON.stringify({gold:[['2000-01-01',10]]}));writeFileSync(file,JSON.stringify(report(10)));service.current=()=>snap;service.reportFor=()=>{reads++;return JSON.parse(require('node:fs').readFileSync(file));};
  try{
   const controller=new ModelsController(service),viewer={user:{role:'user',access:{permissions:['gold.chart.read','gold.forecast.read']}}},analyst={user:{role:'admin'}};
   const a=await controller.defaults(viewer),b=await controller.defaults(analyst);assert.equal(reads,1);assert.equal(a.report.fittedModels,undefined);assert.deepEqual(b.report.fittedModels,{private:true});assert.equal(b.report.records[0].predictions.V22.price,10);
@@ -25,7 +25,7 @@ test('default gold chart reuses its derived view but detects atomic source repla
 });
 
 test('USD default reuse follows the active immutable snapshot without duplicating issued history writes',async()=>{
- const {UsdModelsService}=require('../dist/usd-models.js');let id='one',calculations=0,issues=0,writes=0;const service=new UsdModelsService({set:()=>writes++});service.snapshot=()=>({id});service.calculate=async()=>{calculations++;return {result:{report:{snapshot:id},horizons:{}}};};service.recordIssue=()=>issues++;
+ const {UsdModelsService}=require('../dist/usd-models.js');let id='one',calculations=0,issues=0,writes=0;const service=new UsdModelsService({set:()=>writes++});service.snapshot=()=>({id});service.dataset=()=>({data:{usd:[{date:'1981-09-29',close:270}]}});service.calculate=async()=>{calculations++;return {result:{report:{snapshot:id},horizons:{}}};};service.recordIssue=()=>issues++;
  assert.equal((await service.defaults()).snapshotId,'one');await service.defaults();assert.equal(calculations,1);assert.equal(issues,1);assert.equal(writes,1);id='two';assert.equal((await service.defaults()).snapshotId,'two');assert.equal(calculations,2);assert.equal(issues,2);
 });
 
