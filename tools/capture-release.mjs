@@ -36,6 +36,7 @@ export async function capture({planFile,out,working=false,build=true}){
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
    const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];
+   if(target.action==='gold-d1')boardResources[target.id]=['gold'];
    if(Object.hasOwn(boardResources,target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
     let board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());
@@ -73,6 +74,21 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.id.includes('simulator'))await page.locator('.paper-ticket-scroll').evaluateAll(elements=>elements.forEach(el=>{el.scrollTop=0;}));
    if(['archive-coverage','daily-model-settings'].includes(target.action))await page.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});
    if(target.action==='archive-coverage')await page.frameLocator('.native-chart-host iframe').getByRole('button',{name:'پوشش آرشیو',exact:true}).click();
+   if(target.action==='gold-d1'){
+    const frame=page.frameLocator('.native-chart-host iframe');
+    const trigger=frame.getByRole('button',{name:'افق پیش‌بینی اونس',exact:true});
+    await trigger.click();
+    const control=page.getByRole('dialog',{name:'افق پیش‌بینی اونس',exact:true});
+    await control.getByRole('combobox',{name:'انتخاب افق پیش‌بینی',exact:true}).selectOption('daily');
+    await page.waitForFunction(()=>{
+     const handle=document.querySelector('.native-chart-host')?.financialChart;
+     const data=handle?.datafeed.describe(),range=handle?.nativeWidget.activeChart().getVisibleRange();
+     const first=data?.main?.bars[0]?.time;
+     return data?.overlays.some(series=>series.source?.displayName==='پیش‌بینی یک‌روزه'&&series.bars.length)&&
+      first&&range?.from>=first/1000-90*86400;
+    },null,{timeout:60000});
+    if(!await control.isVisible())await trigger.click();
+   }
    if(target.action==='daily-model-settings')await page.frameLocator('.native-chart-host iframe').getByRole('button',{name:'تنظیمات پیش‌بینی',exact:true}).click();
    if(target.action==='factors')await page.locator('.chart-factor-switches').waitFor();
    if(target.action==='forecast-halo'){if(!await page.locator('.chart-popover.halo-settings').count())await page.getByRole('button',{name:'هالهٔ پیش‌بینی',exact:true}).click();const menu=page.getByRole('dialog',{name:'هالهٔ پیش‌بینی',exact:true});await menu.getByLabel('روش هاله',{exact:true}).selectOption('manual');await menu.getByLabel('فاصلهٔ پایین هاله',{exact:true}).fill(target.id==='usd-halo'?'30000':'30');await menu.getByLabel('فاصلهٔ بالای هاله',{exact:true}).fill(target.id==='usd-halo'?'70000':'70');}

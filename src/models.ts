@@ -17,6 +17,7 @@ const finalModel=require('../engine/gold-v22.cjs');
 const {tehranDay}=require('../engine/live-origin.cjs');
 const {treasuryContext}=require('../engine/treasury-context.cjs');
 const intervals=require('../engine/forecast-intervals.cjs');
+const goldD1=require('../engine/gold-d1-archive.cjs');
 export const read=(file:string)=>JSON.parse(readFileSync(file,'utf8'));
 export function calculate(dataset:string,output:string,type:string,options:any,onProgress:(p:any)=>void=()=>{},signal?:AbortSignal){return new Promise<void>((resolve,reject)=>{if(signal?.aborted){reject(Error('CANCELLED'));return;}const worker=new Worker(path.join(backendRoot,'workers/calculate.cjs'),{workerData:{dataset,output,type,options},resourceLimits:{maxOldGenerationSizeMb:512}});let settled=false;const abort=()=>{settled=true;clearTimeout(timer);void worker.terminate();reject(Error('CANCELLED'));};signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(()=>{worker.terminate();reject(Error('COMPUTATION_TIMEOUT'));},180000);worker.on('message',m=>{if(m.type==='progress')onProgress(m.progress);else if(m.type==='done'){settled=true;clearTimeout(timer);resolve();}else if(m.type==='error'){settled=true;clearTimeout(timer);reject(Error(m.error));}});worker.on('error',e=>{settled=true;clearTimeout(timer);reject(e);});worker.on('exit',code=>{signal?.removeEventListener('abort',abort);clearTimeout(timer);if(!settled)reject(Error('COMPUTATION_EXIT_'+code));});});}
 const selectPrice=(p:any)=>p?{price:p.price,logReturn:p.logReturn,simpleReturnPct:p.simpleReturnPct,...(Object.hasOwn(p,'lower')?{lower:p.lower,upper:p.upper,calibrationSamples:p.calibrationSamples,intervalStatus:p.intervalStatus}:{})}:null;
@@ -63,6 +64,19 @@ export class ModelsController{
  constructor(@Inject(ModelsService) private models:ModelsService){}
  @Require('gold.chart.read') @Get('metadata') metadata(@Req() req:AuthRequest){const m=this.models.metadata();if(can(req.user,'gold.factors.read'))return m;return {snapshotId:m.snapshotId,asOfDate:m.asOfDate,lastGoldDate:m.lastGoldDate,lastPublishedAt:m.lastPublishedAt,liveForecastOriginDate:m.liveForecastOriginDate,latestGold:m.latestGold,activeModelId:m.activeModelId};}
  @Require('gold.chart.read') @Get('prices') prices(){return this.models.prices();}
+ @Require('gold.chart.read','gold.forecast.read') @Get('daily-close') dailyClose(){
+  const file=path.join(storage,goldD1.FILE);
+  const optional=(file:string)=>{try{return read(file);}catch(error){
+   if((error as NodeJS.ErrnoException).code==='ENOENT')return null;throw error;
+  }};
+  const archive=optional(file),sync=optional(path.join(storage,'gold-d1-online','status.json'));
+  return {
+   ...goldD1.chart(archive),
+   profile:archive?.profile||null,
+   sync:sync?{checkedAt:sync.checkedAt,condition:sync.condition,observations:sync.observations,
+    asOfDate:sync.asOfDate,eligible:sync.eligible,adjusted:sync.adjusted??null}:null,
+  };
+ }
  @Require('gold.forecast.read') @Get('horizons') async horizons(@Req() req:AuthRequest){const snap=this.models.current(),file=await this.models.prepareHorizons(snap.dataset_path,snap.id);return {snapshotId:snap.id,report:this.visible(req,read(file))};}
  private visible(req:AuthRequest,report:any){return can(req.user,'gold.factors.read')?report:forecastReport(report);}
  private options(req:AuthRequest){if(!can(req.user,'gold.factors.write')){const b=req.body||{},allowed=['start','end','targetDate','originDate','excludeFlagged','mode'];if(Object.keys(b).some(key=>!allowed.includes(key))||b.mode==='reference')throw new ForbiddenException('تغییر عوامل و سناریو برای این حساب مجاز نیست.');}}

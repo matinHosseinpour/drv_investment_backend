@@ -1,6 +1,6 @@
 {
-  "version": "1.5.20",
-  "title": "خریدوفروش روی چارت و تکمیل آرشیو تاریخی",
+  "version": "1.5.21",
+  "title": "پیش‌بینی یک‌روزهٔ اونس با منابع آنلاین",
   "base": {
     "front": "e98b982ff2ba98d49bdb8fbd1a39cbc9dbfb334e",
     "backend": "6d0660bf006381ddf556184c73fbdfaa926d3345"
@@ -8,7 +8,11 @@
   "changes": [
     {
       "target": "chart",
-      "summary": "تمام قیمت‌های دریافت‌شدهٔ اونس از 1979 بارگذاری می‌شود. دریافت 3127 گزارش رسمی شانگهای شروع پیش‌بینی معتبر V22 را به 2014 رساند؛ دوره‌های فاقد ورودی واقعی پر نشده‌اند. حاشیهٔ داخلی دکمه‌های چارت‌ها و عوامل مؤثر و فاصلهٔ بین آن‌ها در دسکتاپ و موبایل کمتر شد. خرید و فروش آزمایشی مستقیماً از روی چارت با پنل سفارش کنار نمودار در دسترس است."
+      "summary": "تمام قیمت‌های دریافت‌شدهٔ اونس از 1979 بارگذاری می‌شود. دریافت 3127 گزارش رسمی شانگهای شروع پیش‌بینی معتبر V22 را به 2014 رساند؛ دوره‌های فاقد ورودی واقعی پر نشده‌اند. حاشیهٔ داخلی دکمه‌های چارت‌ها و عوامل مؤثر و فاصلهٔ بین آن‌ها در دسکتاپ و موبایل کمتر شد. خرید و فروش آزمایشی مستقیماً از روی چارت با پنل سفارش کنار نمودار در دسترس است. افق آزمایشی یک‌روزهٔ London–COMEX با برازش روی داده‌های آنلاین به نمودار اونس اضافه شد."
+    },
+    {
+      "target": "gold-d1",
+      "summary": "کندل‌های اونس، COMEX و ورودی‌های شانگهای و لندن به‌صورت زمان‌بندی‌شده از منابع آنلاین بررسی می‌شوند. آرشیو بازآموزی‌شدهٔ فرمول London–COMEX با افق یک سشن در نمودار اونس قابل انتخاب است."
     },
     {
       "target": "usd",
@@ -20,7 +24,7 @@
     },
     {
       "target": "archive-coverage",
-      "summary": "ابتدای واقعی آرشیو و پیش‌بینی و علت نبود خروجی در دوره‌های قدیمی‌تر نمایش داده می‌شود. نرخ‌های قدیمی افزوده‌شدهٔ دلار میانگین نقل‌قول‌های روزانه‌اند."
+      "summary": "ابتدای واقعی آرشیو و پیش‌بینی و علت نبود خروجی در دوره‌های قدیمی‌تر نمایش داده می‌شود. نرخ‌های قدیمی افزوده‌شدهٔ دلار میانگین نقل‌قول‌های روزانه‌اند. زمان بررسی منابع و آخرین بسته‌شدن معتبر برای مدل یک‌روزه روی نمودار اونس نمایش داده می‌شود."
     },
     {
       "target": "daily-model-settings",
@@ -196,7 +200,8 @@
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
       "chart",
       "usd",
-      "iran-gold"
+      "iran-gold",
+      "gold-d1"
     ],
     "front/src/app/compact-workspace.css": [
       "chart",
@@ -273,6 +278,43 @@
       "changes"
     ],
     "backend/docs/chart-trading.md": [
+      "changes"
+    ],
+    "backend/src/gold-d1-refresh.ts": [
+      "chart",
+      "archive-coverage",
+      "gold-d1"
+    ],
+    "backend/engine/gold-d1.cjs": [
+      "chart",
+      "gold-d1"
+    ],
+    "backend/engine/gold-d1-archive.cjs": [
+      "chart",
+      "archive-coverage",
+      "gold-d1"
+    ],
+    "backend/engine/gold-d1-features.cjs": [
+      "chart",
+      "gold-d1"
+    ],
+    "backend/collector/gold_d1_online.py": [
+      "chart",
+      "archive-coverage",
+      "gold-d1"
+    ],
+    "backend/tools/refresh-gold-d1.cjs": [
+      "chart",
+      "archive-coverage",
+      "gold-d1"
+    ],
+    "front/src/lib/daily-close.mjs": [
+      "gold-d1"
+    ],
+    "backend/src/main.ts": [
+      "gold-d1"
+    ],
+    "backend/docs/gold-d1.md": [
       "changes"
     ]
   }

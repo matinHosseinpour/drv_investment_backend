@@ -706,5 +706,16 @@
     ],
     "selector": "[data-flow-id=gold_fund_flow_global]",
     "action": "fund-flow"
+  },
+  {
+    "id": "gold-d1",
+    "name": "پیش‌بینی یک‌روزهٔ اونس",
+    "href": "/?view=forecast&section=chart",
+    "permissions": [
+      "gold.chart.read",
+      "gold.forecast.read"
+    ],
+    "selector": "[data-board-chart][data-resource=gold]",
+    "action": "gold-d1"
   }
 ]

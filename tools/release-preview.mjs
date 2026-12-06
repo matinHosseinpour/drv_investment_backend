@@ -1,6 +1,6 @@
 // Isolated preview only: temporary DB, random credentials in memory, no production data.
 import {spawn} from 'node:child_process';
-import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -18,6 +18,15 @@ export async function preview({backend,front,build=true}){
   // Refuse to claim an existing unrelated process as this isolated preview.
   const {createServer}=await import('node:net');for(const port of [3315,3415])await new Promise((resolve,reject)=>{const s=createServer();s.once('error',()=>reject(Error('PREVIEW_PORT_BUSY')));s.listen(port,'127.0.0.1',()=>s.close(resolve));});
   await run('npm',['run','build'],backend);if(build)await run(process.execPath,[next,'build'],front);
+  if(process.env.CHART_RELEASE_GOLD_D1_DIR){
+   const source=process.env.CHART_RELEASE_GOLD_D1_DIR;
+   const archive=JSON.parse(await readFile(path.join(source,'gold-d1.json'),'utf8'));
+   if(archive.profile!=='online_reconstruction'||!archive.records.some(row=>row.actual>0&&row.appliedModel==='V23-D1-LC'))throw Error('GOLD_D1_PREVIEW_DATA_REQUIRED');
+   await writeFile(path.join(directory,'gold-d1.json'),JSON.stringify(archive));
+   const status=JSON.parse(await readFile(path.join(source,'gold-d1-online','status.json'),'utf8'));
+   await mkdir(path.join(directory,'gold-d1-online'));
+   await writeFile(path.join(directory,'gold-d1-online','status.json'),JSON.stringify(status));
+  }
   start(process.execPath,['dist/main.js'],backend);await wait(api+'/api/health');
   const r=await fetch(api+'/api/auth/setup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'نمایش آزمایشی انتشار',username:'release_preview',password,bootstrapToken:token})});if(!r.ok)throw Error('PREVIEW_AUTH_FAILED');
   // Reuse the repository's published historical USD archive in the isolated market chart.
