@@ -1,35 +1,26 @@
 {
-  "version": "1.5.15",
-  "title": "کنترل‌های سه‌گانه و فشردهٔ نمودار",
+  "version": "1.5.16",
+  "title": "فاصلهٔ مناسب محتوای پنجرهٔ رویدادهای نمودار",
   "base": {
-    "front": "f6a9b30bd3ec74a0d62ae2ce9245811301538ab5",
-    "backend": "aee9edce90a00dd2a38d7abd236fd2d7f008d9d1"
+    "front": "6cec861f02176810ab302c7b9c4811480b1b4dba",
+    "backend": "cac418c21095a4c3487b2b0490c885baf7e1a673"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "ردیف کنترل نمایش فقط قیمت اصلی، پیش‌بینی و هاله را نشان می‌دهد. دکمه‌های کل آرشیو، پوشش داده و تنظیمات اضافی از این ردیف حذف شدند."
-    },
-    {
-      "target": "usd",
-      "summary": "کنترل‌های نمایش با ارتفاع 26px، فاصلهٔ داخلی کمتر و فلش فشردهٔ تنظیمات هاله نمایش داده می‌شوند. نوار مقادیر زیر آن‌ها باقی می‌ماند."
+      "summary": "محتوای پنجرهٔ رویدادهای نمودار از هر چهار طرف 12px فاصله دارد. فیلترها، راهنما، فهرست رویدادها و پیوند تقویم دیگر به حاشیهٔ پنجره نمی‌چسبند."
     },
     {
       "target": "changes",
-      "summary": "ردیف فشرده، باز شدن تنظیمات هاله و نبود اسکرول افقی در موبایل و دسکتاپ بررسی شد."
+      "summary": "فاصله‌های پنجرهٔ رویدادها، باز شدن آن و دسترسی به کنترل‌ها در مرورگرهای Chrome و WebKit بررسی شد."
     }
   ],
   "coverageOverrides": {
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "chart",
-      "usd"
+    "front/src/components/ChartCalendar.tsx": [
+      "chart"
     ],
-    "front/src/modules/financial-chart/financial-chart.css": [
-      "chart",
-      "usd"
-    ],
-    "front/src/modules/financial-chart/README.md": [
-      "changes"
+    "front/src/app/chart-toolbar.css": [
+      "chart"
     ],
     "front/src/lib/app-version.json": [
       "changes"
@@ -37,7 +28,7 @@
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/archive-display-browser.mjs": [
+    "backend/test/halo-controls-browser.mjs": [
       "changes"
     ]
   }
