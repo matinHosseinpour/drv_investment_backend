@@ -35,6 +35,18 @@ observed session is confirmed and the required origin close and prior factor
 row exist. Closed markets can show the archive while awaiting the next
 session. An issued forecast is retained when its actual target price arrives.
 
+The chart's optional `candles` are observed H1 OHLC aggregated between consecutive
+recorded NY 16:00 closes, including daylight-saving transitions. Their final
+close must equal the corresponding forecast anchor. These are close-to-close
+NY 16:00 sessions, not UTC-midnight or conventional NY 17:00 daily candles.
+The collector allows the normal NY 17:00–18:00 maintenance pause and weekend
+closure; any other missing hour, incomplete final hour, invalid OHLC or anchor
+mismatch withholds that candle. Shortened holidays with unavailable hours
+therefore remain gaps. No volume or missing bar is invented. All published
+closes remain available independently of candle coverage. Older archives without
+OHLC honestly remain close-only until refreshed. The inherited UTC daily OHLC
+used by the model's technical factors and all forecast calculations are unchanged.
+
 The calibrated online series is a reconstruction. It uses the website's
 World Bank monthly silver input and multiple sourced spot histories. The
 original session-coverage mask is reconstructed from contiguous hourly bars
@@ -131,3 +143,20 @@ bootstrap intervals or December weights from those numerical snapshots. Online
 reconstruction and its source timing/vintage limitations remain identified as
 such. The newer coefficients come from actual available inputs and matured
 outcomes. No missing historical value is replaced with a forecast or zero.
+
+## Chart display policy: 7 December 2026
+
+The main gold chart now opens the five-calendar-month forecast, as requested.
+The experimental one-session model remains an explicit horizon choice; it is
+never stretched or recursively reused as a five-month equation. The five-month
+view retains historical native outcomes and joins the registered direct daily
+horizon forecasts from the current origin. Compact chart responses retain every
+dated horizon point and null gap without transmitting the raw fitting archive.
+Custom feature sets obtain their own refitted horizon job; a mismatched snapshot
+is rejected rather than mixing two formula runs. USD/IRR retains its registered
+path and Iranian 18-karat gold joins the two exact target-date input forecasts.
+
+Native point selection uses exact source dates on mouse click or phone tap.
+Panning preserves that selection; markers follow each source's native price
+scale. Missing actuals never acquire a marker at future forecast dates. Raw
+normalized factor values and published OHLC remain in the persistent point strip.

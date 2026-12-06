@@ -1,36 +1,194 @@
 {
-  "version": "1.5.23",
-  "title": "اصلاح ارتفاع نمودار مستقل عوامل در دسکتاپ",
+  "version": "1.5.24",
+  "title": "اصلاح کندل‌ها، نقاط و پیش‌بینی پنج‌ماههٔ اونس، دلار و طلای ایران",
   "base": {
-    "front": "3b13b44be9fcfa1b00e3a90bb536a6bbf6244a74",
-    "backend": "19699b9017bd7c7a5221f42072b8abee9b73df68"
+    "front": "5ffb7eb14dae0931880f39c022c9edfb332f4558",
+    "backend": "8b70be84678bd449c133c1545a770ca192e318a2"
   },
   "changes": [
     {
-      "target": "gold-d1-factor-chart",
-      "summary": "نمودار مستقل PHILC در دسکتاپ داخل قاب با ارتفاع مشخص قرار می‌گیرد؛ دادهٔ موجود دیگر در قاب صفرارتفاع پنهان نمی‌شود. نمای موبایل و شکاف‌های واقعی داده حفظ می‌شوند."
+      "target": "chart",
+      "summary": "نمای اصلی اونس دوباره پنج‌ماهه است و پیش‌بینی ثبت‌شدهٔ مدل افق‌ها را برای همهٔ روزها تا پنج ماه آینده نمایش می‌دهد. افق یک‌سشن به‌صورت انتخاب جداگانه حفظ شده است."
+    },
+    {
+      "target": "usd",
+      "summary": "تاریخچهٔ دلار به ریال، کندل‌های معتبر و مسیر پیش‌بینی تا پنج ماه آینده در نمودار بومی بررسی شد. انتخاب تاریخ و نوع نمایش در تغییر اندازه و تازه‌شدن داده حفظ می‌شود."
+    },
+    {
+      "target": "iran-gold",
+      "summary": "نمودار طلای 18 عیار تاریخچهٔ مستقل بازار و پیش‌بینی پنج‌ماههٔ فرمول خودش را نشان می‌دهد؛ قیمت‌ها در نمودار به تومان و در محاسبه به ریال باقی می‌مانند."
+    },
+    {
+      "target": "native-candle-styles",
+      "summary": "شکاف OHLC، حالت‌های بومی کندل، میله، خط، ناحیه و Heikin Ashi را برای کل تاریخ غیرفعال نمی‌کند. نوع نمایش، رسم‌ها و بازهٔ زمانی پس از رسیدن کندل‌های جدید حفظ می‌شوند؛ روز بدون OHLC کندل‌سازی نمی‌شود. دکمه‌های خریدوفروش آزمایشی دیگر روی منوی نوع نمودار قرار نمی‌گیرند."
+    },
+    {
+      "target": "gold-d1",
+      "summary": "OHLC واقعی بازه‌های ساعت 16 نیویورک به نمای یک‌سشن اضافه شد؛ روز ناقص حذف می‌شود، قیمت‌های پایانی حفظ می‌شوند و مقادیر پیش‌بینی تغییر نکرده‌اند."
     },
     {
       "target": "dataset-chart",
-      "summary": "قاب مشترک صفحهٔ مستقل داده‌ها با چیدمان نمودارهای برد هماهنگ شد تا نمودارهای این صفحه در دسکتاپ هم فضای قابل مشاهده داشته باشند."
+      "summary": "لمس یا کلیک، تاریخ دقیق را انتخاب می‌کند و نشانگر هم‌رنگ روی مقدار واقعی همان تاریخ می‌ماند. مقدار اصلی عوامل نرمال‌شده و OHLC در نوار نقاط دیده می‌شود؛ پاسخ دیررس، دادهٔ انتخاب جدید را بازنویسی نمی‌کند و رندر عنوان عوامل در Safari یکسان شده است."
     },
     {
       "target": "changes",
-      "summary": "نمای مستقل عامل با دادهٔ واقعی در عرض‌های 1440، 390 و 320 پیکسل در Chromium و WebKit بررسی شد."
+      "summary": "آزمون‌های عددی و مرورگر برای شکاف کندل، ورود دیرهنگام OHLC، حالت‌های بومی، حفظ انتخاب و رندر واقعی پیش‌بینی در انتهای پنج ماه اضافه شد."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/DatasetDetail.tsx": [
-      "gold-d1-factor-chart",
-      "dataset-chart"
+    "front/src/components/ModelChart.tsx": [
+      "chart",
+      "usd",
+      "gold-d1"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "backend/test/gold-d1-browser.mjs": [
+    "front/src/lib/forecast-display.mjs": [
+      "chart",
+      "usd"
+    ],
+    "front/src/lib/technical-option.mjs": [
+      "dataset-chart",
+      "native-candle-styles"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart",
+      "native-candle-styles"
+    ],
+    "front/src/modules/financial-chart/README.md": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/TerminalChrome.tsx": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart",
+      "native-candle-styles"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart",
+      "native-candle-styles"
+    ],
+    "front/test/forecast-display.test.mjs": [
+      "changes"
+    ],
+    "front/test/indicator-reference.test.mjs": [
+      "changes"
+    ],
+    "front/test/native-datafeed.test.mjs": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/native-selection-points.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart",
+      "native-candle-styles"
+    ],
+    "front/test/native-selection-points.test.mjs": [
+      "changes"
+    ],
+    "backend/collector/gold_d1_online.py": [
+      "gold-d1"
+    ],
+    "backend/docs/gold-d1.md": [
+      "changes"
+    ],
+    "backend/engine/gold-d1-archive.cjs": [
+      "gold-d1"
+    ],
+    "backend/engine/release-targets.json": [
       "changes"
     ],
     "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/src/models.ts": [
+      "chart",
+      "usd"
+    ],
+    "backend/test/gold-d1-browser.mjs": [
+      "changes"
+    ],
+    "backend/test/gold-d1.test.mjs": [
+      "changes"
+    ],
+    "backend/test/gold_d1_online_test.py": [
+      "changes"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "native-candle-styles"
+    ],
+    "backend/tools/refresh-gold-d1.cjs": [
+      "gold-d1"
+    ],
+    "backend/test/chart-integrity-browser.mjs": [
+      "changes"
+    ],
+    "backend/test/native-candles-browser.mjs": [
+      "changes"
+    ],
+    "front/src/components/DatasetChart.tsx": [
+      "dataset-chart"
+    ],
+    "front/src/components/DatasetDetail.tsx": [
+      "dataset-chart"
+    ],
+    "front/src/components/FactorOverlays.tsx": [
+      "dataset-chart"
+    ],
+    "front/src/lib/api.ts": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/src/modules/financial-chart/native-storage.ts": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/src/lib/api-response.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/src/modules/financial-chart/native-range.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/test/api-response.test.mjs": [
+      "changes"
+    ],
+    "front/test/native-range.test.mjs": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/native-studies.mjs": [
+      "native-candle-styles"
+    ],
+    "front/test/native-studies.test.mjs": [
+      "changes"
+    ],
+    "front/src/modules/financial-chart/NativeTradeQuotes.tsx": [
+      "chart",
+      "usd",
+      "native-candle-styles"
+    ],
+    "backend/test/paper-orders-browser.mjs": [
       "changes"
     ]
   }

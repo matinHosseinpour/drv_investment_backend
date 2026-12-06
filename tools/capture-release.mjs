@@ -37,6 +37,7 @@ export async function capture({planFile,out,working=false,build=true}){
    const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];
    if(target.action==='gold-d1')boardResources[target.id]=['gold'];
+   if(target.action==='native-candle-styles')boardResources[target.id]=['gold'];
    if(target.action==='daily-picker')boardResources[target.id]=[];
    if(Object.hasOwn(boardResources,target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
@@ -115,6 +116,22 @@ export async function capture({planFile,out,working=false,build=true}){
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
    if(target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست 5ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
+   if(['chart','usd','iran-gold'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/lib/forecast-display.mjs')){
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),{fiveMonthEnd}=await import('../../front/src/lib/forecast-display.mjs'),end=fiveMonthEnd(today);
+    await page.waitForFunction(end=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().overlays.some(s=>s.source.semanticRole==='prediction'&&!s.source.forecastBandBoundary&&s.bars.some(p=>new Date(p.time).toISOString().slice(0,10)===end)),end,{timeout:120000});
+    await page.locator('.native-chart-host').evaluate(async(el,{today,end})=>{const h=el.financialChart;await h.setVisibleRange({from:Date.parse(today)/1000-60*86400,to:Date.parse(end)/1000});h.selectDay(end);},{today,end});
+   }
+   if(target.action==='native-candle-styles'){
+    const host=page.locator('.native-chart-host[data-ready=true]');
+    await host.evaluate(async el=>{const h=el.financialChart,c=h.nativeWidget.activeChart(),bars=h.datafeed.describe().main.bars;if(!h.datafeed.describe().main.ohlc||bars.length<30)throw Error('GENUINE_CANDLES_REQUIRED');await c.setChartType(1);await h.setVisibleRange({from:bars.at(-30).time/1000,to:bars.at(-1).time/1000+86400});});
+    const frame=page.frameLocator('.native-chart-host iframe'),entry=name=>frame.getByText(name,{exact:true}).locator('xpath=ancestor::div[@role="row"][1]');
+    // Mobile uses a native bottom drawer, while desktop uses a treegrid. Wait
+    // for the previous drawer to close before another real pointer selection.
+    const close=async()=>{await host.evaluate(e=>e.financialChart.nativeWidget.closePopupsAndDialogs());await entry('Hollow candles').waitFor({state:'hidden'});await page.waitForTimeout(300);};
+    const open=async name=>{for(let n=0;n<3;n++){if(await entry('Hollow candles').isVisible())return;await close();await frame.getByRole('button',{name,exact:true}).click();try{await entry('Hollow candles').waitFor({timeout:2000});return;}catch{await frame.getByRole('button',{name,exact:true}).press('ArrowDown');try{await entry('Hollow candles').waitFor({timeout:1500});return;}catch{}}}throw Error('NATIVE_STYLE_MENU_REQUIRED');};
+    await open('Candles');await entry('Line').click();await frame.getByRole('button',{name:'Line',exact:true}).waitFor();await close();
+    await open('Line');await entry('Candles').click();await frame.getByRole('button',{name:'Candles',exact:true}).waitFor();await close();await open('Candles');
+   }
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    if(adviceAsset){await page.locator('.sim-ideas-dialog[open]').waitFor();await page.locator('[data-ideas-ready=true]').waitFor({timeout:30000});}
    if(!adviceAsset)await area.scrollIntoViewIfNeeded();if(target.action==='gold-options')await area.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -135,7 +152,7 @@ export async function capture({planFile,out,working=false,build=true}){
     const card=page.locator('[data-board-chart][data-resource='+resource+']'),host=card.locator('.native-chart-host'),frame=host.frameLocator('iframe');await card.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
     await frame.getByRole('button',{name:'Compare symbols',exact:true}).click();await frame.getByPlaceholder('Search',{exact:true}).fill(entry.name);await frame.locator('#overlap-manager-root').getByText(entry.name,{exact:false}).first().click();await frame.getByText('Same % scale',{exact:true}).click();await page.keyboard.press('Escape');
     await page.waitForFunction(({resource,id})=>{const h=document.querySelector('[data-board-chart][data-resource='+resource+'] .native-chart-host')?.financialChart,c=h?.nativeWidget.activeChart();return h?.datafeed.externalEntries().some(s=>s.id===id&&s.bars.length>1)&&c?.getAllStudies().some(s=>s.name==='Compare'&&c.getStudyById(s.id).getInputValues().some(i=>h.datafeed.resolve(i.value)?.id===id));},{resource,id},{timeout:30000});
-    await host.evaluate(async(e,id)=>{const h=e.financialChart;await h.sync();h.nativeWidget.closePopupsAndDialogs();const rows=h.datafeed.externalEntries().find(s=>s.id===id).bars,last=rows.at(-1)?.time/1000,first=rows[0]?.time/1000;if(!Number.isFinite(last)||first>=last)throw Error('COMPARISON_CAPTURE_HISTORY_MISSING');await h.nativeWidget.activeChart().setVisibleRange({from:Math.max(first,last-180*86400),to:last});},id);await page.waitForTimeout(500);
+    await host.evaluate(async(e,id)=>{const h=e.financialChart;await h.sync();h.nativeWidget.closePopupsAndDialogs();const rows=h.datafeed.externalEntries().find(s=>s.id===id).bars,last=rows.at(-1)?.time/1000,first=rows[0]?.time/1000;if(!Number.isFinite(last)||first>=last)throw Error('COMPARISON_CAPTURE_HISTORY_MISSING');await h.setVisibleRange({from:Math.max(first,last-180*86400),to:last});},id);await page.waitForTimeout(500);
    }
    else if(['chart','usd'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/modules/financial-chart/native-calendar.mjs')){
     const card=page.locator('[data-board-chart][data-resource='+ (target.id==='usd'?'usd':'gold')+']'),host=card.locator('.native-chart-host');

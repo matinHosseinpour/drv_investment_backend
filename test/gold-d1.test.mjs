@@ -106,6 +106,18 @@ test('online forecast coverage can extend beyond the historical training mask', 
  assert.equal(extended.at(-1).residualCount, matched.at(-1).residualCount);
 });
 
+test('NY candles are presentation observations, fence at their actual close, and never change issued model results',()=>{
+ const input=sample(),origin=input.spotCloses.at(-2),last=input.spotCloses.at(-1),price=origin.price;
+ const candle={date:origin.date,open:price-2,high:price+3,low:price-4,close:price,ohlcValid:true};
+ const plain=archive.build(input),withBars=archive.build({...input,spotCandles:[candle,{...candle,date:last.date,close:last.price,high:last.price+3},{...candle,date:input.spotCloses[20].date,close:0}]});
+ assert.deepEqual(withBars.records,plain.records);
+ assert.equal(withBars.candles.length,2);
+ const visible=archive.chart(withBars,new Date(origin.date+'T20:00:00Z'));
+ assert.deepEqual(visible.candles.map(r=>r.date),[origin.date]);
+ assert.equal(visible.candles[0].close,visible.prices.at(-1).value);
+ assert.deepEqual(archive.chart(plain).candles,[]);
+});
+
 test('London–COMEX follows the exact joint-day median, smoothing and lag, including missing Shanghai days',()=>{
  const input=sample();input.venues=input.venues.slice(0,160).map((v,i)=>({...v,iglnClose:v.iglnClose*(1+0.002*Math.sin(i/9)),...(i===105?{shanghaiClose:null}:{})}));
  const spots=new Map(input.spotCloses.map(r=>[r.date,r.price]));

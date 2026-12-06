@@ -33,6 +33,7 @@ try{
   await context.addCookies([{name:session.cookie.slice(0,i),value:session.cookie.slice(i+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
   page=await context.newPage();page.setDefaultTimeout(120000);const requests=[];page.on('request',r=>{if(r.method()==='POST')requests.push(new URL(r.url()).pathname);});
   await page.goto(session.origin+'/charts/gold');await page.locator('.native-chart-host[data-ready=true]').waitFor();await page.locator('.app-splash').waitFor({state:'hidden'});
+  await page.frameLocator('.native-chart-host iframe').getByRole('button',{name:'افق پیش‌بینی اونس',exact:true}).click();await page.getByRole('combobox',{name:'انتخاب افق پیش‌بینی'}).selectOption('daily');await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().overlays.some(s=>s.source?.displayName==='پیش‌بینی یک‌روزه'&&s.bars.length));
   assert.equal(await page.getByRole('button',{name:'استفاده از PHILC در فرمول',exact:true}).getAttribute('aria-pressed'),'true');
   const before=requests.length;await page.getByRole('button',{name:'نمایش نمودار PHILC',exact:true}).click();

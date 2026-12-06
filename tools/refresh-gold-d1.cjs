@@ -34,7 +34,7 @@ function main(snapshot, output, python) {
  execFileSync(python, [path.join(__dirname, '../collector/gold_d1_online.py'), '--directory', directory, '--shanghai', shanghai],
   {stdio: ['ignore', 'pipe', 'pipe'], timeout: 240_000});
  const input = read(path.join(directory, 'observations.json'));
- const {asOfDate, spotCloses, eligibleDates, sources, dailyOhlc, cpi, venues, nextSessionDate} = input;
+ const {asOfDate, spotCloses, spotCandles=[], eligibleDates, sources, dailyOhlc, cpi, venues, nextSessionDate} = input;
  const previous = read(statusFile, {});
  const archive = read(path.join(output, FILE), null);
  const status = {
@@ -50,14 +50,14 @@ function main(snapshot, output, python) {
   return status;
  }
  const featureRows = reconstruct(dataset, {asOfDate, dailyOhlc, cpi});
- const identity = createHash('sha256').update(JSON.stringify([REVISION,featureRows, spotCloses, eligibleDates, venues, nextSessionDate])).digest('hex');
+ const identity = createHash('sha256').update(JSON.stringify([REVISION,featureRows, spotCloses, eligibleDates, venues, nextSessionDate,spotCandles])).digest('hex');
  if (identity === previous.identity && archive?.specificationRevision===REVISION && archive.factorSeries && existsSync(path.join(directory,'input-'+identity+'.json'))) {
   const unchanged = {...status, identity, condition: previous.condition, adjusted: previous.adjusted, predictions: previous.predictions};
   write(statusFile, unchanged);
   return unchanged;
  }
  const forecast = {
-  featureIds: FEATURES, featureRows, spotCloses, eligibleDates, venues, asOfDate, nextSessionDate, forecastAll:true,
+  featureIds: FEATURES, featureRows, spotCloses, spotCandles, eligibleDates, venues, asOfDate, nextSessionDate, forecastAll:true,
   issued: archive?.profile === 'online_reconstruction' ? archive.records.filter(row => row.issuedAt) : [],
  };
  // Immutable, identity-bound calculation inputs for isolated custom-subset workers.

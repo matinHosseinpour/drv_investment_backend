@@ -23,12 +23,16 @@ function build(input,{includeFactors=true}={}) {
   .sort((a, b) => a.date.localeCompare(b.date))
   .map(({date, price}) => ({date, value: price}));
  const selected=selection(input.selectedFeatureIds);
- return {schemaVersion: SCHEMA, specificationRevision:REVISION, asOfDate: input.asOfDate, prices, records,
+ const observed=new Map(prices.map(r=>[r.date,r.value]));
+ const candles=(input.spotCandles||[]).filter(r=>r.ohlcValid===true&&observed.get(r.date)===r.close&&
+  [r.open,r.high,r.low,r.close].every(v=>Number.isFinite(v)&&v>0)&&r.high>=Math.max(r.open,r.close)&&r.low<=Math.min(r.open,r.close))
+  .map(({date,open,high,low,close,sessionStart,sessionEnd,observedHours})=>({date,open,high,low,close,ohlcValid:true,sessionStart,sessionEnd,observedHours}));
+ return {schemaVersion: SCHEMA, specificationRevision:REVISION, asOfDate: input.asOfDate, prices, candles, records,
   selection:selected,...(includeFactors?{factorSeries:factors.buildSeries(input)}:{})};
 }
 
 function chart(archive, now = new Date()) {
- if (!archive) return {status: 'unavailable', model: CANDIDATE, asOfDate: null, prices: [], records: []};
+ if (!archive) return {status: 'unavailable', model: CANDIDATE, asOfDate: null, prices: [], candles:[], records: []};
  if (archive.schemaVersion !== SCHEMA || !validDate(archive.asOfDate) ||
      !Array.isArray(archive.records) || !Array.isArray(archive.prices)) throw Error('INVALID_D1_ARCHIVE');
  const local = nyClose.format(now);
@@ -51,6 +55,7 @@ function chart(archive, now = new Date()) {
   activeModel: current?.appliedModel ?? rows.at(-1)?.appliedModel ?? null,
   asOfDate: prices.at(-1)?.date ?? null,
   prices,
+  candles:(archive.candles||[]).filter(row=>closed(row.date)),
   errorSummary: stats,
   specificationRevision:archive.specificationRevision||null,
   sourceId:archive.sourceId||null,

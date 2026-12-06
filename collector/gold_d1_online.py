@@ -310,6 +310,48 @@ def daily_ohlc(hours, now):
     return list(daily.values())
 
 
+def ny_close_ohlc(hours, spots, now):
+    """Observed OHLC between consecutive NY 16:00 anchors, with no filled bars.
+
+    Normal XAU market closures: 17:00-18:00 NY and the Friday-Sunday break.
+    Any other missing hour (including a shortened holiday session) withholds
+    that candle. All genuinely observed hours, including off-schedule ones,
+    contribute to the range. UTC-midnight macro OHLC remains separate.
+    """
+    result = []
+    days = sorted(spots)
+    for previous, day in zip(days, days[1:]):
+        if (day - previous).days > 4:
+            continue
+        start, end = clock(previous, 16, zone=NY), clock(day, 16, zone=NY)
+        if end > now:
+            continue
+        rows = []
+        complete = True
+        for stamp in range(start, end, HOUR):
+            local = datetime.fromtimestamp(stamp, NY)
+            closed = (local.hour == 17 or local.weekday() == 5
+                      or local.weekday() == 4 and local.hour >= 17
+                      or local.weekday() == 6 and local.hour < 18)
+            row = hours.get(stamp)
+            if row is not None:
+                values = row[1:5]
+                if (len(values) != 4 or not all(positive(v) for v in values)
+                        or row[2] < max(row[1], row[4]) or row[3] > min(row[1], row[4])):
+                    complete = False
+                    break
+                rows.append(row)
+            elif not closed:
+                complete = False
+                break
+        if not complete or not rows or rows[-1][0] != end - HOUR or rows[-1][4] != spots[day]:
+            continue
+        result.append(dict(date=day.isoformat(), open=rows[0][1], high=max(r[2] for r in rows),
+                           low=min(r[3] for r in rows), close=rows[-1][4], ohlcValid=True,
+                           sessionStart=start, sessionEnd=end, observedHours=len(rows)))
+    return result
+
+
 def next_observed_session(spots, observed, now):
     if not spots:
         return None
@@ -455,6 +497,7 @@ def refresh(directory, shanghai_path, now):
         "asOfDate": max(spots).isoformat() if spots else None,
         "nextSessionDate": next_observed_session(spots, observed & axis(live_hours, now)[1], now),
         "spotCloses": [{"date": day.isoformat(), "price": spots[day]} for day in sorted(spots)],
+        "spotCandles": ny_close_ohlc(hours, spots, now),
         "dailyOhlc": daily_ohlc(hours, now),
         "eligibleDates": eligibility(hours, spots),
         "venues": venues,

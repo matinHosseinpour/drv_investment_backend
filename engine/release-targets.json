@@ -746,5 +746,17 @@
     ],
     "selector": ".personal-picker[open]",
     "action": "daily-picker"
+  },
+  {
+    "id": "native-candle-styles",
+    "name": "حالت‌های نمایش کندل و خط",
+    "href": "/charts/gold",
+    "permissions": [
+      "gold.chart.read",
+      "gold.forecast.read",
+      "gold.factors.read"
+    ],
+    "selector": "[data-board-chart][data-resource=gold]",
+    "action": "native-candle-styles"
   }
 ]
