@@ -1,26 +1,22 @@
 {
-  "version": "1.5.13",
-  "title": "نقطه‌های کوچک کنار نمودار و ارتفاع مناسب کارت‌ها در دسکتاپ",
+  "version": "1.5.14",
+  "title": "نمایش ظریف‌تر خطوط و ابزارهای نمودار",
   "base": {
-    "front": "9020caaa24ae48efe540e5c81d40fa4d5426adff",
-    "backend": "6d36b77ea110534b55c9e9120028b7798a30eb33"
+    "front": "ac67e1a2297103ad3f2d595082f526df59fbef19",
+    "backend": "8d0197526627299c84d32276ca0faf92eb86f7e2"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "مناسبت‌ها به‌شکل نقطهٔ 6px با فاصلهٔ 7px از قیمت یا پیش‌بینی همان روز نمایش داده می‌شوند. حلقه‌های پایین نمودار حذف شدند؛ جزئیات با هاور، فوکوس و لمس در دسترس است و مناسبت‌های مهم طلایی‌اند."
+      "summary": "خطوط قیمت و پیش‌بینی با ضخامت 1px رسم می‌شوند. شبکهٔ نقطه‌چین و نشانگر ماوس کم‌رنگ‌تر شدند و کنترل ذخیرهٔ خودکار با اندازهٔ ابزارهای بومی نمودار هماهنگ شد."
     },
     {
       "target": "usd",
-      "summary": "نقطه‌های مناسبت با زوم، جابه‌جایی، مقیاس لگاریتمی و معکوس همراه نمودار حرکت می‌کنند؛ تکیه بر مقدار پیش‌بینی در جزئیات مشخص است. نمایش روزهای سری‌ها با تاریخ تهران هماهنگ شد."
-    },
-    {
-      "target": "chart-sections",
-      "summary": "در دسکتاپ، هر کارت نمودار به‌همراه کنترل‌هایش در ارتفاع قابل مشاهدهٔ صفحه جا می‌گیرد. اسکرول صفحه، همهٔ بخش‌ها و چیدمان تک‌ستونه یا دو ستونه حفظ شده‌اند."
+      "summary": "ظاهر ظریف در نمودارهای بازار و چیدمان‌های ذخیره‌شده نیز اعمال می‌شود. رنگ استاندارد کندل‌ها و پیش‌بینی، ترسیم‌های کاربر و تنظیمات اندیکاتورهای بومی حفظ شده‌اند."
     },
     {
       "target": "changes",
-      "summary": "نمایش نقطه‌ها، جزئیات و چیدمان کارت‌ها در Chrome و WebKit، موبایل و چند اندازهٔ دسکتاپ بررسی شد."
+      "summary": "بازگردانی چیدمان‌های قدیمی، تغییر تم و اندازهٔ صفحه برای خطوط باریک در Chrome و WebKit بررسی شد."
     }
   ],
   "coverageOverrides": {
@@ -28,29 +24,11 @@
       "chart",
       "usd"
     ],
-    "front/src/modules/financial-chart/financial-chart.css": [
-      "chart",
-      "usd"
-    ],
-    "front/src/modules/financial-chart/native-calendar.mjs": [
-      "chart",
-      "usd"
-    ],
     "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
       "usd"
     ],
-    "front/src/modules/financial-chart/native-event-points.mjs": [
-      "chart",
-      "usd"
-    ],
-    "front/src/app/personal-charts.css": [
-      "chart-sections"
-    ],
     "front/src/modules/financial-chart/README.md": [
-      "changes"
-    ],
-    "front/test/native-datafeed.test.mjs": [
       "changes"
     ],
     "front/src/lib/app-version.json": [
@@ -59,10 +37,7 @@
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/calendar-marks-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/desktop-chart-fit-browser.mjs": [
+    "backend/test/native-appearance-browser.mjs": [
       "changes"
     ]
   }
