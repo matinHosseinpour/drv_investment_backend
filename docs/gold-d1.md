@@ -30,10 +30,14 @@ until their next check. Source timestamps remain distinct from check times.
 | Shanghai and inherited economic factors | The application's existing SGE, Treasury, SPDR, CFTC and other scheduled sources. FRED CPIAUCSL and ECB CNY/EUR and USD/EUR are checked separately. |
 
 The website's market quote retains its own live cadence. It is not used as a
-completed NY candle. A current D1 forecast becomes eligible when the next
-observed session is confirmed and the required origin close and prior factor
-row exist. Closed markets can show the archive while awaiting the next
-session. An issued forecast is retained when its actual target price arrives.
+completed NY candle. A current D1 forecast needs the completed origin close and
+prior factor row. It does not wait for a bar or price from the future target
+session. Until the next session is observed, its next-weekday target date is
+explicitly scheduled, not an asserted future observation. A confirmed session
+can move that date within the specification's four-calendar-day maximum. The
+price and original issue time are retained when the actual next close arrives.
+A scheduled target expires at 16:00 New York; an outdated origin never generates
+further targets.
 
 The chart's optional `candles` are observed H1 OHLC aggregated between consecutive
 recorded NY 16:00 closes, including daylight-saving transitions. Their final
@@ -146,7 +150,7 @@ outcomes. No missing historical value is replaced with a forecast or zero.
 
 ## Chart display policy: 7 December 2026
 
-The main gold chart now opens the five-calendar-month forecast, as requested.
+Version 1.5.24 opened the five-calendar-month forecast.
 The experimental one-session model remains an explicit horizon choice; it is
 never stretched or recursively reused as a five-month equation. The five-month
 view retains historical native outcomes and joins the registered direct daily
@@ -160,3 +164,50 @@ Native point selection uses exact source dates on mouse click or phone tap.
 Panning preserves that selection; markers follow each source's native price
 scale. Missing actuals never acquire a marker at future forecast dates. Raw
 normalized factor values and published OHLC remain in the persistent point strip.
+
+## Local V23 audit and pointwise loading: version 1.5.25
+
+Version 1.5.25 opened V23-D1. The separate horizon selector names the
+one-session V23 and five-month V22 equations explicitly. The supplied V23
+document does not define a five-month V23 equation; monthly input lags are not
+forecast horizons. Historical non-trading dates remain gaps.
+
+Every subsequent online chart request replays all dated predictions in an
+isolated worker from immutable, source-bound observations. Simultaneous readers
+share only a currently running calculation, not a completed result. Each origin
+uses its own feature row at or before the previous calendar day, its actual
+historical monthly fit and matured residuals. The response includes calculation
+time and specification revision, without giving forecast-only users fit inputs.
+First issued next-session forecasts are retained in the local database by factor
+selection and origin; collecting revised inputs or confirming a holiday-adjusted
+target cannot overwrite them. Collector publication remains atomic and separate.
+
+The current reconstruction has fewer training observations than the paper and
+incomplete recent London comparison history. The exact original reconstructed
+matrix and eligibility mask were not attached. The document's numerical example
+and mathematical timing can be verified; its quoted original backtest cannot
+be claimed as reproduced. Missing cross-market inputs use the documented V22-D1
+fallback and are disclosed on the chart. No missing venue price is synthesized.
+
+This change was requested for local use only. Release notes and isolated mobile
+captures are preparation artifacts, not authorization to push or deploy.
+
+## Local five-month default: version 1.5.26
+
+The main gold chart opens the registered 25-factor V22 five-month forecast,
+following the user's revised request. Its future series contains the published
+direct daily-horizon predictions from the current Tehran origin through five
+calendar months, joined to the historical forecast without filling missing
+prices. At that version the experimental V23-D1 calculation ran only after explicitly selecting
+its one-session horizon. Formula and plot preferences remain separate.
+
+## Fixed five-month charts: version 1.5.27
+
+All chart surfaces omit forecast settings, archive coverage and the model/horizon
+selector. The shared gold/USD chart always uses the existing five-calendar-month
+forecast path; changing factors also keeps this fixed endpoint and the registered
+V22 refit. The one-session equations and their source histories remain available
+to the existing authorized data APIs, without a main-chart horizon switch.
+Observed market, source-dataset and fund-flow charts remain observation-only.
+Historical/revision date tools and independent factor, indicator and visibility
+controls retain their own purposes. This update remains local only.

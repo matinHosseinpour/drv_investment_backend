@@ -11,6 +11,23 @@ const nyClose = new Intl.DateTimeFormat('sv-SE', {
  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
 
+// Forecasting needs the completed origin, not a bar from the future target.
+// The next weekday is a provisional date, not an asserted future observation.
+// A genuinely observed next session supersedes that date (e.g. after a holiday).
+function liveInput(input, now = new Date()) {
+ if (!validDate(input.asOfDate)) throw Error('INVALID_D1_AS_OF');
+ const {addDays} = require('./gold-ridge-engine.js');
+ const local = nyClose.format(now);
+ let scheduled = addDays(input.asOfDate, 1);
+ while ([0, 6].includes(new Date(scheduled + 'T12:00:00Z').getUTCDay())) scheduled = addDays(scheduled, 1);
+ const confirmed = input.nextSessionBasis !== 'scheduled' && input.nextSessionDate;
+ const target = confirmed || scheduled;
+ const valid = target > input.asOfDate && target <= addDays(input.asOfDate, 4) &&
+  local >= input.asOfDate + ' 16:00' && local < target + ' 16:00';
+ return {...input, nextSessionDate: valid ? target : null,
+  nextSessionBasis: valid ? confirmed ? 'session_observed' : 'scheduled' : null};
+}
+
 function build(input,{includeFactors=true}={}) {
  if (!Array.isArray(input.featureIds) || input.featureIds.join(' ') !== FEATURES.join(' ')) {
   throw Error('INVALID_D1_FEATURE_ORDER');
@@ -60,8 +77,9 @@ function chart(archive, now = new Date()) {
   specificationRevision:archive.specificationRevision||null,
   sourceId:archive.sourceId||null,
   researchStatus:'experimental_not_validated_for_production',
-  records: rows.map(({originDate, targetDate, actual, price, appliedModel}) => ({
+  records: rows.map(({originDate, targetDate, actual, price, appliedModel, targetStatus}) => ({
    originDate, targetDate, actual, price, appliedModel: appliedModel||BASELINE,
+   ...(targetStatus ? {targetStatus} : {}),
   })),
  };
 }
@@ -70,4 +88,4 @@ function factorContext(archive,ids,start,end,now=new Date()){
  const local=nyClose.format(now);
  return factors.context(archive,ids,start,end,date=>local>=date+' 16:00');
 }
-module.exports = {FILE, build, chart,factorContext};
+module.exports = {FILE, build, chart, factorContext, liveInput};

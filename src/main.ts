@@ -20,6 +20,7 @@ import {AccessService} from './access';
 import {MarketsController,MarketsService} from './markets';import {AuthController,AuthGuard,AuthService,Public,sessionToken} from './auth';import {ModelsController,ModelsService} from './models';import {RefreshController,RefreshService,SourceCollector} from './refresh';
 import {ChatController,ChatService} from './chat';
 import {GoldD1Refresh} from './gold-d1-refresh';
+import {auditContext} from './panel-context';
 import {origin} from './config';import {UsersController,AccessController} from './users';
 @Controller()
 class HealthController{@Public() @Get('health') health(){return {ok:true,service:'gpp-gold',revision:/^[a-f0-9]{40}$/.test(process.env.APP_REVISION||'')?process.env.APP_REVISION:null};}}
@@ -28,7 +29,7 @@ export class AppModule{}
 export async function bootstrap(){const app=await NestFactory.create(AppModule,{logger:['error','warn','log'],bodyParser:false});app.setGlobalPrefix('api');app.enableShutdownHooks();const express=app.getHttpAdapter().getInstance();express.disable('x-powered-by');
  // Only the deployment's trusted reverse proxy may supply client-address headers.
  if(process.env.TRUST_PROXY==='true')express.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS||2));
- app.use(helmet({contentSecurityPolicy:false,strictTransportSecurity:process.env.NODE_ENV==='production'?{maxAge:31536000,includeSubDomains:false}:false}));app.use(cookieParser());
+ app.use(helmet({contentSecurityPolicy:false,strictTransportSecurity:process.env.NODE_ENV==='production'?{maxAge:31536000,includeSubDomains:false}:false}));app.use(cookieParser());app.use((_req:any,_res:any,next:any)=>auditContext.run({},next));
  app.use((req:any,res:any,next:any)=>{res.setHeader('Cache-Control','private, no-store');if(!['GET','HEAD','OPTIONS'].includes(req.method)){if(req.headers.origin!==origin){res.status(403).json({message:'مبدأ درخواست مجاز نیست.'});return;}const upload=req.method==='PUT'&&/^\/api\/chat\/attachments\/(image|audio|file|video)$/.test(req.path);if(!upload&&req.headers['content-type']&&!req.headers['content-type'].startsWith('application/json')){res.status(415).json({message:'درخواست JSON لازم است.'});return;}}next();});
  const attachmentBody=raw({type:()=>true,limit:'6mb'}),auth=app.get(AuthService);
  app.use('/api/chat/attachments',(req:any,res:any,next:any)=>{if(req.method!=='PUT')return next();if(!auth.user(sessionToken(req))){res.status(401).json({message:'برای ادامه وارد حساب شوید.'});return;}attachmentBody(req,res,next);});

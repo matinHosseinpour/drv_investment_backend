@@ -1,194 +1,241 @@
 {
-  "version": "1.5.24",
-  "title": "اصلاح کندل‌ها، نقاط و پیش‌بینی پنج‌ماههٔ اونس، دلار و طلای ایران",
+  "version": "1.6.0",
+  "title": "نمایش پنل کاربران با دسترسی خواندنی یا ویرایشی",
   "base": {
-    "front": "5ffb7eb14dae0931880f39c022c9edfb332f4558",
-    "backend": "8b70be84678bd449c133c1545a770ca192e318a2"
+    "front": "4119d651b706a18cc637712235105328a1945c28",
+    "backend": "f4f336d126ecde570237922be163a7715091704f"
   },
   "changes": [
     {
       "target": "chart",
-      "summary": "نمای اصلی اونس دوباره پنج‌ماهه است و پیش‌بینی ثبت‌شدهٔ مدل افق‌ها را برای همهٔ روزها تا پنج ماه آینده نمایش می‌دهد. افق یک‌سشن به‌صورت انتخاب جداگانه حفظ شده است."
+      "summary": "انتخاب مدل و افق، پوشش آرشیو و تنظیمات پیش‌بینی از چارت اونس حذف شدند. مبنا فرمول 22 است و پیش‌بینی هر روز تا پنج ماه آینده نمایش داده می‌شود؛ تغییر عوامل همین افق را حفظ می‌کند. جابه‌جایی بین پنل‌ها و تغییر عوامل، بارگذاری نمودار را مختل نمی‌کند."
     },
     {
       "target": "usd",
-      "summary": "تاریخچهٔ دلار به ریال، کندل‌های معتبر و مسیر پیش‌بینی تا پنج ماه آینده در نمودار بومی بررسی شد. انتخاب تاریخ و نوع نمایش در تغییر اندازه و تازه‌شدن داده حفظ می‌شود."
+      "summary": "تنظیمات پیش‌بینی و پوشش آرشیو از چارت دلار حذف شدند. پیش‌بینی با فرمول ثبت‌شدهٔ دلار تا پنج ماه آینده ادامه دارد."
     },
     {
       "target": "iran-gold",
-      "summary": "نمودار طلای 18 عیار تاریخچهٔ مستقل بازار و پیش‌بینی پنج‌ماههٔ فرمول خودش را نشان می‌دهد؛ قیمت‌ها در نمودار به تومان و در محاسبه به ریال باقی می‌مانند."
+      "summary": "کنترل پوشش آرشیو از چارت طلای ایران حذف شد؛ پیش‌بینی پنج‌ماههٔ فرمول طلای 18 عیار حفظ شده است."
     },
     {
-      "target": "native-candle-styles",
-      "summary": "شکاف OHLC، حالت‌های بومی کندل، میله، خط، ناحیه و Heikin Ashi را برای کل تاریخ غیرفعال نمی‌کند. نوع نمایش، رسم‌ها و بازهٔ زمانی پس از رسیدن کندل‌های جدید حفظ می‌شوند؛ روز بدون OHLC کندل‌سازی نمی‌شود. دکمه‌های خریدوفروش آزمایشی دیگر روی منوی نوع نمودار قرار نمی‌گیرند."
-    },
-    {
-      "target": "gold-d1",
-      "summary": "OHLC واقعی بازه‌های ساعت 16 نیویورک به نمای یک‌سشن اضافه شد؛ روز ناقص حذف می‌شود، قیمت‌های پایانی حفظ می‌شوند و مقادیر پیش‌بینی تغییر نکرده‌اند."
+      "target": "markets",
+      "summary": "دکمهٔ پوشش آرشیو از نمودارهای قیمت بازارها حذف شد؛ داده‌های واقعی و شکاف‌های منبع حفظ شده‌اند."
     },
     {
       "target": "dataset-chart",
-      "summary": "لمس یا کلیک، تاریخ دقیق را انتخاب می‌کند و نشانگر هم‌رنگ روی مقدار واقعی همان تاریخ می‌ماند. مقدار اصلی عوامل نرمال‌شده و OHLC در نوار نقاط دیده می‌شود؛ پاسخ دیررس، دادهٔ انتخاب جدید را بازنویسی نمی‌کند و رندر عنوان عوامل در Safari یکسان شده است."
+      "summary": "دکمهٔ پوشش آرشیو از نمودار داده‌ها و عوامل حذف شد."
+    },
+    {
+      "target": "iran-fund-flow",
+      "summary": "دکمهٔ پوشش آرشیو از نمودار جریان صندوق‌های طلای ایران حذف شد."
+    },
+    {
+      "target": "global-fund-flow",
+      "summary": "دکمهٔ پوشش آرشیو از نمودار جریان صندوق‌های طلای خارجی حذف شد."
+    },
+    {
+      "target": "user-panel-list",
+      "summary": "کاربران دارای مجوز مستقل از فهرست کاربران به همهٔ صفحات، داده‌ها و چارت‌های همان حساب دسترسی دارند. مجوز جدید به حساب‌های موجود خودکار داده نمی‌شود."
+    },
+    {
+      "target": "user-panel-mode",
+      "summary": "مشاهدهٔ فقط خواندنی و خواندن‌ونوشتن مجوزهای جدا دارند؛ پیش از ورود نوع دسترسی انتخاب می‌شود. در حالت خواندنی تغییرات حساب، پیام‌ها، سفارش‌ها و چیدمان ذخیره نمی‌شوند."
+    },
+    {
+      "target": "user-panel-read",
+      "summary": "نام حساب مقصد، نام مشاهده‌کننده و نوع دسترسی در بالای تمام صفحات دیده می‌شود. بازگشت به حساب اصلی در دسترس است و عملیات با نام مشاهده‌کننده ثبت می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "آزمون‌های عددی و مرورگر برای شکاف کندل، ورود دیرهنگام OHLC، حالت‌های بومی، حفظ انتخاب و رندر واقعی پیش‌بینی در انتهای پنج ماه اضافه شد."
+      "summary": "افق ثابت پنج‌ماههٔ چارت‌ها، نمایش امن پنل کاربران و پایداری بارگذاری عوامل در این نسخه منتشر شده‌اند."
     }
   ],
   "coverageOverrides": {
     "front/src/components/ModelChart.tsx": [
       "chart",
-      "usd",
-      "gold-d1"
-    ],
-    "front/src/lib/app-version.json": [
-      "changes"
-    ],
-    "front/src/lib/forecast-display.mjs": [
-      "chart",
       "usd"
     ],
-    "front/src/lib/technical-option.mjs": [
-      "dataset-chart",
-      "native-candle-styles"
-    ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart",
-      "native-candle-styles"
-    ],
-    "front/src/modules/financial-chart/README.md": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/TerminalChrome.tsx": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart",
-      "native-candle-styles"
-    ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart",
-      "native-candle-styles"
-    ],
-    "front/test/forecast-display.test.mjs": [
-      "changes"
-    ],
-    "front/test/indicator-reference.test.mjs": [
-      "changes"
-    ],
-    "front/test/native-datafeed.test.mjs": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/native-selection-points.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart",
-      "native-candle-styles"
-    ],
-    "front/test/native-selection-points.test.mjs": [
-      "changes"
-    ],
-    "backend/collector/gold_d1_online.py": [
-      "gold-d1"
-    ],
-    "backend/docs/gold-d1.md": [
+    "backend/engine/gold-d1.cjs": [
       "changes"
     ],
     "backend/engine/gold-d1-archive.cjs": [
-      "gold-d1"
+      "changes"
     ],
-    "backend/engine/release-targets.json": [
+    "backend/src/models.ts": [
+      "user-panel-read",
+      "changes"
+    ],
+    "backend/workers/gold-d1-selection.cjs": [
+      "changes"
+    ],
+    "backend/tools/refresh-gold-d1.cjs": [
+      "changes"
+    ],
+    "front/src/lib/app-version.json": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/src/models.ts": [
-      "chart",
-      "usd"
-    ],
-    "backend/test/gold-d1-browser.mjs": [
+    "backend/docs/gold-d1.md": [
       "changes"
     ],
     "backend/test/gold-d1.test.mjs": [
       "changes"
     ],
-    "backend/test/gold_d1_online_test.py": [
+    "backend/test/gold-d1-api.test.mjs": [
       "changes"
     ],
-    "backend/tools/capture-release.mjs": [
+    "backend/test/gold-d1-browser.mjs": [
+      "changes"
+    ],
+    "front/src/components/ArchiveCoverage.tsx": [
       "chart",
       "usd",
       "iran-gold",
-      "native-candle-styles"
+      "markets",
+      "dataset-chart",
+      "iran-fund-flow",
+      "global-fund-flow"
     ],
-    "backend/tools/refresh-gold-d1.cjs": [
-      "gold-d1"
+    "front/src/components/ModelSettings.tsx": [
+      "chart",
+      "usd"
     ],
-    "backend/test/chart-integrity-browser.mjs": [
+    "front/src/components/PersonalAssetChart.tsx": [
+      "markets"
+    ],
+    "front/src/components/DatasetChart.tsx": [
+      "dataset-chart"
+    ],
+    "front/src/components/IranGoldChart.tsx": [
+      "iran-gold"
+    ],
+    "front/src/components/FundFlowChart.tsx": [
+      "iran-fund-flow",
+      "global-fund-flow"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "chart"
+    ],
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd"
+    ],
+    "front/AGENTS.md": [
+      "changes"
+    ],
+    "backend/engine/release-targets.json": [
+      "changes"
+    ],
+    "backend/tools/capture-release.mjs": [
       "changes"
     ],
     "backend/test/native-candles-browser.mjs": [
       "changes"
     ],
-    "front/src/components/DatasetChart.tsx": [
-      "dataset-chart"
+    "backend/test/iran-market-browser.mjs": [
+      "changes"
     ],
-    "front/src/components/DatasetDetail.tsx": [
-      "dataset-chart"
+    "front/src/app/layout.tsx": [
+      "user-panel-read"
     ],
-    "front/src/components/FactorOverlays.tsx": [
-      "dataset-chart"
+    "front/src/app/panel-session.css": [
+      "user-panel-read"
+    ],
+    "front/src/components/PanelSession.tsx": [
+      "user-panel-read"
+    ],
+    "front/src/components/SessionMonitor.tsx": [
+      "user-panel-read"
+    ],
+    "front/src/lib/panel-session.ts": [
+      "user-panel-read"
     ],
     "front/src/lib/api.ts": [
+      "user-panel-read"
+    ],
+    "front/src/lib/access.ts": [
+      "user-panel-read"
+    ],
+    "front/src/components/AccountMobile.tsx": [
+      "user-panel-read"
+    ],
+    "front/src/components/Messenger.tsx": [
+      "user-panel-read"
+    ],
+    "front/src/components/PersonalCharts.tsx": [
+      "user-panel-read"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "user-panel-read"
+    ],
+    "front/src/components/useTelevision.ts": [
+      "user-panel-read"
+    ],
+    "backend/src/auth.ts": [
+      "user-panel-read"
+    ],
+    "backend/src/panel-context.ts": [
+      "user-panel-read"
+    ],
+    "backend/src/main.ts": [
+      "user-panel-read"
+    ],
+    "backend/src/chat.ts": [
+      "user-panel-read"
+    ],
+    "backend/tools/store.cjs": [
+      "user-panel-read"
+    ],
+    "backend/test/panel-view.test.mjs": [
+      "user-panel-read"
+    ],
+    "backend/test/panel-view-browser.mjs": [
+      "user-panel-read"
+    ],
+    "backend/tools/panel-preview.mjs": [
+      "user-panel-read"
+    ],
+    "backend/docs/user-panel-view.md": [
+      "user-panel-read"
+    ],
+    "front/src/components/AccessSettings.tsx": [
+      "user-panel-list",
+      "user-panel-mode"
+    ],
+    "front/src/components/UsersPanel.tsx": [
+      "user-panel-list",
+      "user-panel-mode"
+    ],
+    "backend/engine/access.cjs": [
+      "user-panel-list",
+      "user-panel-mode"
+    ],
+    "backend/src/access.ts": [
+      "user-panel-list",
+      "user-panel-mode"
+    ],
+    "backend/src/usd-models.ts": [
+      "user-panel-read"
+    ],
+    "front/src/components/AccessWorkspace.tsx": [
+      "user-panel-read"
+    ],
+    "backend/test/panel-permissions-browser.mjs": [
+      "user-panel-mode"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
       "chart",
       "usd",
       "iran-gold",
-      "dataset-chart"
+      "markets",
+      "dataset-chart",
+      "iran-fund-flow",
+      "global-fund-flow",
+      "user-panel-read"
     ],
-    "front/src/modules/financial-chart/native-storage.ts": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/src/lib/api-response.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/src/modules/financial-chart/native-range.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/test/api-response.test.mjs": [
-      "changes"
-    ],
-    "front/test/native-range.test.mjs": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/native-studies.mjs": [
-      "native-candle-styles"
-    ],
-    "front/test/native-studies.test.mjs": [
-      "changes"
-    ],
-    "front/src/modules/financial-chart/NativeTradeQuotes.tsx": [
-      "chart",
-      "usd",
-      "native-candle-styles"
-    ],
-    "backend/test/paper-orders-browser.mjs": [
+    "front/test/native-datafeed.test.mjs": [
       "changes"
     ]
   }

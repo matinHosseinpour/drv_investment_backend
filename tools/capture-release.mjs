@@ -7,6 +7,7 @@ import {existsSync} from 'node:fs';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {chromium,devices} from 'playwright';
 import {preview} from './release-preview.mjs';
+import {panelPreview} from './panel-preview.mjs';
 const backend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),front=path.resolve(backend,'../front'),require=createRequire(import.meta.url),engine=require('../engine/releases.cjs'),{coverage}=require('../engine/release-coverage.cjs');
 export function source(repo,base,{working=false}={}){
  const head=execFileSync('git',['rev-parse','HEAD'],{cwd:repo,encoding:'utf8'}).trim();
@@ -24,7 +25,7 @@ export async function capture({planFile,out,working=false,build=true}){
  if(plan.changes.some(c=>!engine.target(c.target)))throw Error('UNKNOWN_TARGET');
  const fingerprint=repo=>execFileSync('python3',[path.join(backend,'deploy/actions_release.py'),repo,...(working?['--working']:[])],{encoding:'utf8'}).trim();
  const sourceDigests={front:fingerprint(front),backend:fingerprint(backend)};
- let session,browser;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,sourceDigests,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
+ let session,browser,panelFixture;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,sourceDigests,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
  try{
   session=await preview({backend,front,build});
   const executable=process.env.BROWSER_EXECUTABLE_PATH||(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium'].find(existsSync));
@@ -32,9 +33,10 @@ export async function capture({planFile,out,working=false,build=true}){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
   const split=session.cookie.indexOf('=');await context.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
   for(const change of plan.changes){
-   const target=engine.target(change.target),captureContext=['anonymous','pwa-update'].includes(target.action)?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
+   const target=engine.target(change.target),panelCapture=target.action?.startsWith('panel-'),captureContext=(panelCapture||['anonymous','pwa-update'].includes(target.action))?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
+   if(panelCapture){panelFixture||=await panelPreview(session);await captureContext.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);}
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
-   const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:[],commodities:[],'market-chart':[]};
+   const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:['silver'],commodities:[],'market-chart':[]};
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];
    if(target.action==='gold-d1')boardResources[target.id]=['gold'];
    if(target.action==='native-candle-styles')boardResources[target.id]=['gold'];
@@ -47,6 +49,7 @@ export async function capture({planFile,out,working=false,build=true}){
     const assets=boardResources[target.id];if(assets.length){await change({type:'addSection',columns:assets.length===2?2:1,resource:assets[0]});if(assets[1])await change({type:'addChart',sectionId:board.sections[0].id,resource:assets[1]});}
    }
 
+   // The markets capture must show a published market archive, not an empty board.
    // Show the actual conversation/composer, even in the empty isolated store.
    if(target.id==='chat'){const r=await fetch(session.origin+'/api/chat/threads',{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('CHAT_PREVIEW_SETUP_FAILED');}
    if(target.id.includes('simulator')){const asset=target.id.startsWith('usd-')?'usd':'gold',headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},current=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json());if(!current.wallet){const r=await fetch(session.origin+'/api/simulator/wallet?asset='+asset,{method:'POST',headers,body:JSON.stringify({initialCash:asset==='usd'?'1000000000':'10000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}if(target.action?.startsWith('paper-orders-')){const snapshot=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json()),price=snapshot.priceHistory.at(-1)?.value;if(!price)throw Error('SIMULATOR_ARCHIVED_REFERENCE_MISSING');const r=await fetch(session.origin+'/api/simulator/pending-orders?asset='+asset,{method:'POST',headers,body:JSON.stringify({side:'buy',type:'limit',productId:asset==='usd'?'usd':'fine',unit:asset==='usd'?'dollar':'ounce',quantity:'1',limitPrice:Number(price).toFixed(6),clientId:randomUUID(),name:'سفارش آزمایشی از نرخ آرشیوی'})});if(!r.ok)throw Error('SIMULATOR_ORDER_PREVIEW_SETUP_FAILED');}}
@@ -59,6 +62,14 @@ export async function capture({planFile,out,working=false,build=true}){
    await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
    await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
    await page.evaluate(()=>document.fonts.ready);
+   if(panelCapture){
+    await page.locator('[data-users-ready=true]').waitFor();
+    if(target.action!=='panel-list'){
+     await page.getByRole('button',{name:'نمایش پنل '+panelFixture.target.username,exact:true}).click();
+     const dialog=page.getByRole('dialog',{name:'نمایش پنل '+panelFixture.target.name,exact:true});await dialog.waitFor();
+     if(target.action==='panel-read'){await dialog.getByRole('button',{name:'نمایش پنل',exact:true}).click();await page.locator('[data-panel-mode=read]').waitFor();await page.locator('.app-splash').waitFor({state:'hidden'});await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:180000});await page.locator('.panel-session-banner').scrollIntoViewIfNeeded();}
+    }
+   }
    if(Object.hasOwn(boardResources,target.id)){await page.locator('[data-board-ready=true]').waitFor();for(const asset of boardResources[target.id]){const card=page.locator('[data-board-chart][data-resource='+asset+']');await card.scrollIntoViewIfNeeded();if(['gold','usd'].includes(asset)){await card.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});await page.waitForFunction(asset=>{const c=document.querySelector('[data-board-chart][data-resource='+asset+'] [data-sim-chart=main] > .financial-chart-module > .native-tradingview > .native-chart-stage > .native-chart-host');return c?.dataset.ready==='true'&&c?.financialChart?.getState().series.some(s=>s.semanticRole==='target'&&!s.colorKey&&s.data.some(p=>Number.isFinite(p.value??p.close)));},asset,{timeout:60000});}else if(asset==='gold18'){await card.locator('[data-iran-gold-ready=true] .native-chart-host[data-ready=true]').waitFor({timeout:120000});}else await card.locator('[data-observed-ready=true]').waitFor({timeout:30000});}}
    if(target.id.includes('simulator')){await page.locator('[data-trading-account]').waitFor({timeout:120000});await page.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});await page.waitForFunction(()=>[...document.querySelectorAll('.sim-trading-desk .chart-canvas')].every(c=>c.financialChart?.getState().series.length),null,{timeout:60000});}
    if(target.id==='chat')await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
@@ -75,24 +86,8 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.action==='support-report'){await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:120000});await page.locator('.native-chart-host').scrollIntoViewIfNeeded();await page.locator('.bug-float').click();await page.locator('.bug-report-dialog[open] canvas').waitFor({timeout:30000});const c=page.locator('.bug-report-dialog canvas'),b=await c.boundingBox();if(!b)throw Error('REPORT_CANVAS_MISSING');await page.mouse.move(b.x+b.width*.2,b.y+b.height*.2);await page.mouse.down();await page.mouse.move(b.x+b.width*.7,b.y+b.height*.25,{steps:5});await page.mouse.up();await page.getByRole('button',{name:'کادر',exact:true}).click();await page.mouse.move(b.x+b.width*.2,b.y+b.height*.7);await page.mouse.down();await page.mouse.move(b.x+b.width*.7,b.y+b.height*.85,{steps:5});await page.mouse.up();await page.getByRole('textbox',{name:'متن گزارش',exact:true}).fill('شرح مشکل و ارسال تصویر و ویس در همین صفحه');}
    if(target.id.includes('simulator'))await page.locator('.paper-ticket-scroll').evaluateAll(elements=>elements.forEach(el=>{el.scrollTop=0;}));
    if(['archive-coverage','daily-model-settings'].includes(target.action))await page.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});
-   if(target.action==='archive-coverage')await page.frameLocator('.native-chart-host iframe').getByRole('button',{name:'پوشش آرشیو',exact:true}).click();
-   if(target.action==='gold-d1'){
-    const frame=page.frameLocator('.native-chart-host iframe');
-    const trigger=frame.getByRole('button',{name:'افق پیش‌بینی اونس',exact:true});
-    await trigger.click();
-    const control=page.getByRole('dialog',{name:'افق پیش‌بینی اونس',exact:true});
-    await control.getByRole('combobox',{name:'انتخاب افق پیش‌بینی',exact:true}).selectOption('daily');
-    await page.waitForFunction(()=>{
-     const handle=document.querySelector('.native-chart-host')?.financialChart;
-     const data=handle?.datafeed.describe(),range=handle?.nativeWidget.activeChart().getVisibleRange();
-     const first=data?.main?.bars[0]?.time;
-     return data?.overlays.some(series=>series.source?.displayName==='پیش‌بینی یک‌روزه'&&series.bars.length)&&
-      first&&range?.from>=first/1000-90*86400;
-    },null,{timeout:60000});
-    if(!await control.isVisible())await trigger.click();
-   }
+   if(target.id==='markets')await page.waitForFunction(()=>document.querySelector('[data-board-chart][data-resource=silver] .native-chart-host')?.financialChart?.datafeed.describe().main.bars.length>30,null,{timeout:60000});
    if(target.action==='daily-picker'){if(!await page.locator('.personal-picker[open]').count())await page.getByRole('button',{name:'افزودن اولین نمودار',exact:true}).click();await page.getByRole('textbox',{name:'جست‌وجوی داده و عامل',exact:true}).fill('یک‌سشن');await page.locator('.series-picker').waitFor();}
-   if(target.action==='daily-model-settings')await page.frameLocator('.native-chart-host iframe').getByRole('button',{name:'تنظیمات پیش‌بینی',exact:true}).click();
    if(target.action==='factors'){
     await page.locator('.chart-factor-switches').waitFor();
     if(changed.some(f=>f.path==='engine/gold-d1-factors.cjs')){
@@ -133,10 +128,21 @@ export async function capture({planFile,out,working=false,build=true}){
     await open('Line');await entry('Candles').click();await frame.getByRole('button',{name:'Candles',exact:true}).waitFor();await close();await open('Candles');
    }
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
+   if(changed.some(f=>f.repo==='front'&&f.path==='src/components/ArchiveCoverage.tsx')&&
+    ['chart','usd','iran-gold','markets','dataset-chart','iran-fund-flow','global-fund-flow'].includes(target.id)){
+    for(const label of ['افق پیش‌بینی اونس','تنظیمات پیش‌بینی','پوشش آرشیو']){
+     if(await page.getByRole('button',{name:label,exact:true}).count())throw Error('REMOVED_CHART_CONTROL_PRESENT');
+     for(const frame of page.frames())if(frame!==page.mainFrame()&&await frame.getByRole('button',{name:label,exact:true}).count())throw Error('REMOVED_NATIVE_CONTROL_PRESENT');
+    }
+    if(['chart','usd','iran-gold'].includes(target.id)){
+     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),{fiveMonthEnd}=await import('../../front/src/lib/forecast-display.mjs'),end=fiveMonthEnd(today);
+     await page.waitForFunction(end=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().overlays.some(s=>s.source.name==='پیش‌بینی آینده'&&s.bars.some(p=>new Date(p.time).toISOString().slice(0,10)===end)),end,{timeout:120000});
+     await page.locator('.native-chart-host').evaluate((host,{today,end})=>host.financialChart.setVisibleRange({from:Date.parse(today)/1000-180*86400,to:Date.parse(end)/1000}),{today,end});
+    }
+   }
    if(adviceAsset){await page.locator('.sim-ideas-dialog[open]').waitFor();await page.locator('[data-ideas-ready=true]').waitFor({timeout:30000});}
    if(!adviceAsset)await area.scrollIntoViewIfNeeded();if(target.action==='gold-options')await area.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
    if(target.id.includes('simulator'))await page.locator('.paper-ticket-scroll').evaluateAll(elements=>elements.forEach(el=>{el.scrollTop=0;}));
-   if(['archive-coverage','daily-model-settings'].includes(target.action))await page.locator('.chart-popover').evaluate(el=>{el.scrollTop=0;});
    await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove||keepSupportButton?'':'.bug-float{visibility:hidden!important}')});
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.
    if(await area.locator('.chart-canvas').count())await page.waitForFunction(selector=>{const e=document.querySelector(selector);return [...(e?.querySelectorAll('.chart-canvas')||[])].every(c=>c.dataset.ready==='true'&&c.financialChart?.getState().series.length);},target.selector,{timeout:60000});
@@ -171,6 +177,7 @@ export async function capture({planFile,out,working=false,build=true}){
     await Promise.race([chart.setVisibleRange({from:bars[0].time/1000,to:bars.at(-1).time/1000},{percentRightMargin:5}),new Promise((_,reject)=>setTimeout(()=>reject(Error('D1_FACTOR_CAPTURE_RANGE_TIMEOUT')),10000))]);
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
+   if(target.action==='panel-read')await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
    if(captureReportMove)await page.mouse.up();
    images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();if(captureContext!==context)await captureContext.close();console.log('Captured mobile area:',target.id);

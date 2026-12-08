@@ -6,7 +6,7 @@ const BASELINE = 'V22-D1';
 const CANDIDATE = 'V23-D1-LC';
 const FEATURES = Object.freeze('Y2 S U V Q Q3 Q6 E H C D F T J I Z M O SP2 SP11 X BD9 A IK IM'.split(' '));
 const DEFAULT_FEATURES = Object.freeze([...FEATURES, 'PHILC']);
-const REVISION = 'gpp-v23-d1-2026-12-06-1';
+const REVISION = 'gpp-v23-d1-2026-12-07-2';
 const GRAMS_PER_OUNCE = 31.1034768;
 const isPrice = value => Number.isFinite(value) && value > 0;
 const monthStart = date => date.slice(0, 7) + '-01';
@@ -132,7 +132,7 @@ function ordered(rows) {
 function calculate({
  featureRows, spotCloses, venues = [], eligibleDates, asOfDate,
  nextSessionDate = null, issued = [], forecastAll = false,
- selectedFeatureIds,
+ selectedFeatureIds, nextSessionBasis,
 }) {
  const selected=selection(selectedFeatureIds),indices=selected.baselineIds.map(id=>FEATURES.indexOf(id));
  if (!validDate(asOfDate)) throw Error('INVALID_D1_AS_OF');
@@ -144,6 +144,7 @@ function calculate({
  const spots = ordered(spotCloses).filter(row => row.date <= asOfDate && weekday(row.date) && isPrice(row.price));
  const eligible = new Set(eligibleDates);
  const previous = new Map(issued.filter(row=>(row.selectionKey||DEFAULT_FEATURES.join(','))===selected.featureIds.join(',')).map(row => [row.originDate + ':' + row.targetDate, row]));
+ const issuedByOrigin = new Map([...previous.values()].filter(row=>row.issuedAt).map(row=>[row.originDate,row]));
  // Live eligibility is supplied only once the final anchor bar has been published.
  if (nextSessionDate && spots.at(-1)?.date !== asOfDate) throw Error('MISSING_D1_ANCHOR');
  const market = crossMarket(ordered(venues).filter(row => row.date <= asOfDate), new Map(spots.map(row => [row.date, row.price])));
@@ -171,19 +172,22 @@ function calculate({
   if (y !== null && trainingEligible) training.push({targetDate, x: indices.map(index=>row.values[index]), y});
   if (!fit) continue;
   const signal = market.get(origin.date);
-  const published = previous.get(origin.date + ':' + targetDate);
+  const published = issuedByOrigin.get(origin.date) || previous.get(origin.date + ':' + targetDate);
   const output = published || forecastPrice(origin.price, indices.map(index=>row.values[index]), fit, selected.correction?signal?.value:null, correction);
   if(!published)output.appliedModel=output.appliedModel===CANDIDATE?selected.model:selected.baseline;
   if (!isPrice(output.price) || !isPrice(output.baselinePrice)) throw Error('INVALID_D1_PRICE');
   if (y !== null && trainingEligible && signal?.gridComplete) {
    residuals.push({targetDate, x: [signal.value], y: y - output.baselineReturn});
   }
-  records.push(published ? {...published, actual} : {
+  records.push(published ? {...published, targetDate, actual,
+   ...(published.targetStatus ? {targetStatus: actual === null ? nextSessionBasis || published.targetStatus : 'observed'} : {}),
+  } : {
    originDate: origin.date, targetDate, featureDate: row.date, originGold: origin.price, actual,
    ...output, trainingCutoff: month, trainingCount: baselineCount, residualCount,
    selectionKey:selected.featureIds.join(','),
    maxTrainingTarget: training[baselineCount - 1].targetDate,
    maxResidualTarget: residualCount ? residuals[residualCount - 1].targetDate : null,
+   ...(actual === null && nextSessionBasis ? {targetStatus: nextSessionBasis} : {}),
   });
  }
  return records;

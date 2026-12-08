@@ -4,7 +4,7 @@ const {createHash, randomUUID} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {existsSync, mkdirSync, readFileSync, readdirSync,statSync,renameSync, rmSync, writeFileSync} = require('node:fs');
 const path = require('node:path');
-const {build, FILE} = require('../engine/gold-d1-archive.cjs');
+const {build, FILE, liveInput} = require('../engine/gold-d1-archive.cjs');
 const {CANDIDATE, FEATURES,REVISION} = require('../engine/gold-d1.cjs');
 const {reconstruct} = require('../engine/gold-d1-features.cjs');
 
@@ -56,10 +56,10 @@ function main(snapshot, output, python) {
   write(statusFile, unchanged);
   return unchanged;
  }
- const forecast = {
+ const forecast = liveInput({
   featureIds: FEATURES, featureRows, spotCloses, spotCandles, eligibleDates, venues, asOfDate, nextSessionDate, forecastAll:true,
   issued: archive?.profile === 'online_reconstruction' ? archive.records.filter(row => row.issuedAt) : [],
- };
+ });
  // Immutable, identity-bound calculation inputs for isolated custom-subset workers.
  // Issued default forecasts are not reused for a different factor selection.
  write(path.join(directory,'input-'+identity+'.json'),{...forecast,issued:[],sourceId:identity});

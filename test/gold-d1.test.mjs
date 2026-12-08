@@ -176,3 +176,48 @@ test('all daily factors and raw sources are available as permission-scoped chart
  assert.ok(!('factorSeries' in publicData)&&!('selection' in publicData));
  assert.throws(()=>archive.factorContext(stored,['notreal'],'2000-01-01','2030-01-01'),/INVALID_D1_FACTORS/);
 });
+
+test('issues the next scheduled close from a completed origin without requiring future prices or bars',()=>{
+ const input={asOfDate:'2026-12-04',nextSessionDate:null};
+ const weekend=archive.liveInput(input,new Date('2026-12-05T12:00:00Z'));
+ assert.equal(weekend.nextSessionDate,'2026-12-07');
+ assert.equal(weekend.nextSessionBasis,'scheduled');
+ assert.equal(archive.liveInput(input,new Date('2026-12-04T20:59:59Z')).nextSessionDate,null);
+ assert.equal(archive.liveInput(input,new Date('2026-12-07T21:00:00Z')).nextSessionDate,null);
+ const holiday=archive.liveInput({...input,nextSessionDate:'2026-12-08'},new Date('2026-12-08T15:00:00Z'));
+ assert.equal(holiday.nextSessionDate,'2026-12-08');
+ assert.equal(holiday.nextSessionBasis,'session_observed');
+ assert.equal(archive.liveInput(input,new Date('2026-12-09T15:00:00Z')).nextSessionDate,null,'stale prices must not create another future origin');
+});
+
+test('each target replays exactly from its own past, including after future prices and factors change',()=>{
+ const input=sample(),rows=calculate(input);
+ for(const original of [rows.at(-25),rows.at(-2),rows.at(-1)]){
+  const replay=calculate({...input,asOfDate:original.originDate,nextSessionDate:original.targetDate}).at(-1);
+  assert.deepEqual(replay,{...original,actual:null});
+  const changed=calculate({...input,
+   featureRows:input.featureRows.map(r=>r.date>=original.originDate?{...r,values:r.values.map(x=>x+1000)}:r),
+   spotCloses:input.spotCloses.map(r=>r.date>=original.targetDate?{...r,price:r.price*2}:r),
+   venues:input.venues.map(r=>r.date>original.originDate?{...r,gcClose:r.gcClose*5}:r),
+  }).find(r=>r.originDate===original.originDate);
+  assert.equal(changed.price,original.price);
+  assert.equal(changed.baselineReturn,original.baselineReturn);
+  assert.equal(changed.correctionReturn,original.correctionReturn);
+  assert.equal(changed.featureDate,original.featureDate);
+ }
+});
+
+test('a calendar correction preserves the issued forecast when the actual next close follows a holiday',()=>{
+ const input=sample(),lastFriday=calculate(input).filter(r=>new Date(r.originDate+'T12:00:00Z').getUTCDay()===5).at(-1);
+ const tuesday=new Date(Date.parse(lastFriday.originDate+'T12:00:00Z')+4*86400000).toISOString().slice(0,10);
+ const issued={...lastFriday,actual:null,issuedAt:lastFriday.originDate+'T21:00:00Z',targetStatus:'scheduled'};
+ const replay=calculate({...input,asOfDate:tuesday,
+  spotCloses:[...input.spotCloses.filter(r=>r.date<=lastFriday.originDate),{date:tuesday,price:4100}],
+  issued:[{...issued,targetDate:tuesday,price:issued.price+10},issued],
+ }).at(-1);
+ assert.equal(replay.targetDate,tuesday);
+ assert.equal(replay.actual,4100);
+ assert.equal(replay.price,issued.price);
+ assert.equal(replay.issuedAt,issued.issuedAt);
+ assert.equal(replay.targetStatus,'observed');
+});

@@ -651,8 +651,8 @@
     "permissions": [
       "usd.chart.read"
     ],
-    "selector": "[data-archive-coverage]",
-    "action": "archive-coverage"
+    "selector": "[data-board-chart][data-resource=usd]",
+    "action": "chart"
   },
   {
     "id": "daily-model-settings",
@@ -662,8 +662,8 @@
       "gold.forecast.run",
       "gold.factors.write"
     ],
-    "selector": ".personal-model-settings",
-    "action": "daily-model-settings"
+    "selector": "[data-board-chart][data-resource=gold]",
+    "action": "chart"
   },
   {
     "id": "support-report",
@@ -716,7 +716,7 @@
       "gold.forecast.read"
     ],
     "selector": "[data-board-chart][data-resource=gold]",
-    "action": "gold-d1"
+    "action": "chart"
   },
   {
     "id": "gold-d1-factor-history",
@@ -758,5 +758,38 @@
     ],
     "selector": "[data-board-chart][data-resource=gold]",
     "action": "native-candle-styles"
+  },
+  {
+    "id": "user-panel-list",
+    "name": "نمایش پنل کاربران",
+    "href": "/?view=users",
+    "permissions": [
+      "users.read",
+      "users.panels.read"
+    ],
+    "selector": ".admin-users-cards",
+    "action": "panel-list"
+  },
+  {
+    "id": "user-panel-mode",
+    "name": "انتخاب دسترسی نمایش پنل",
+    "href": "/?view=users",
+    "permissions": [
+      "users.read",
+      "users.panels.read"
+    ],
+    "selector": ".panel-mode-dialog[open], .admin-users-cards",
+    "action": "panel-mode"
+  },
+  {
+    "id": "user-panel-read",
+    "name": "نمای خواندنی پنل کاربر و بازگشت",
+    "href": "/?view=users",
+    "permissions": [
+      "users.read",
+      "users.panels.read"
+    ],
+    "selector": ".panel-session-banner, .admin-users-cards",
+    "action": "panel-read"
   }
 ]
