@@ -139,9 +139,11 @@ def deploy(command, config, execute=run, pause=time.sleep):
     execute(['python3', 'tools/verify-pole-mirrors.py', '--env-file', 'deploy/iran.env', '--write-platform-env'], cwd=backend, env=env, timeout=1200, capture=False)
     execute(compose + ['config', '--quiet'], cwd=backend, env=env)
     ensure_build_capacity(root, config, execute, env)
-    report('building_and_testing', commits=pair)
-    # Both Docker build stages run their full unit suites before production is touched.
-    execute(compose + ['build', '--pull', 'backend', 'front'], cwd=backend, env=env, timeout=2400, capture=False)
+    # Keep compiler memory from competing with the running service on Pole.
+    # Both images still run their full unit suites before either is activated.
+    for service in ['backend', 'front']:
+        report('building_and_testing', service=service, commits=pair)
+        execute(compose + ['build', '--pull', service], cwd=backend, env=env, timeout=1500, capture=False)
     images = {service: inspect_built_image(service, pair[service], config['project'], execute,
                                            cwd=backend, env=env) for service in pair}
     report('validating_staged_mobile_release')

@@ -48,8 +48,9 @@ deployments are idempotent and recheck live health.
   provision a dedicated read-only GitHub deploy key on Pole, registered only for
   that repository. Pin GitHub host keys from its official HTTPS metadata and
   retain strict host-key checking. Never copy a personal PAT to the server.
-- Pole runs the verified Iranian mirror preflight, Docker builds and both test
-  suites. Before writing Git objects and again after mirror preflight, the
+- Pole runs the verified Iranian mirror preflight and builds/tests the backend
+  and frontend one at a time to limit peak memory use. Before writing Git
+  objects and again after mirror preflight, the
   gateway checks free space on the system, checkout and Docker filesystems.
   The baseline is 256 MiB on the system and checkout and 5 GiB for Docker.
   Set `minimumBuildFreeBytes` in the root-owned configuration from the

@@ -124,6 +124,7 @@ class ActionsTests(unittest.TestCase):
                         activate = next(c for c in calls if 'up' in c)
                         self.assertIn('--no-build', activate)
                         self.assertEqual(activate[activate.index('--pull') + 1], 'never')
+                        self.assertEqual([c[-1] for c in calls if 'build' in c], ['backend', 'front'])
                         self.assertEqual(Path(config['state']).stat().st_mode & 0o777, 0o600)
                 self.assertFalse(any('backup' in ' '.join(c) for c in calls))
 
