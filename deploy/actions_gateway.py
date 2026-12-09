@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -14,6 +15,10 @@ from actions_release import staged_input
 
 COMMAND = re.compile(r'chart-deploy (front|backend) ([a-f0-9]{40}) ([0-9]{1,24})')
 CONFIG = Path('/etc/chart-actions.json')
+IMAGE_ID = re.compile(r'sha256:[a-f0-9]{64}')
+GATEWAY_VERSION = 2
+BUILD_FREE_BYTES = 5 * 1024**3
+SYSTEM_FREE_BYTES = 256 * 1024**2
 
 class DeploymentError(RuntimeError):
     pass
@@ -51,11 +56,40 @@ def checked_config(data):
         raise DeploymentError('INVALID_CONFIG')
     return root
 
+def build_capacity(root, config, execute, env):
+    docker_root = Path(execute(['docker', 'info', '--format', '{{.DockerRootDir}}'], cwd=root, env=env))
+    minimum = config.get('minimumBuildFreeBytes', BUILD_FREE_BYTES)
+    if not docker_root.is_absolute() or type(minimum) is not int or minimum < SYSTEM_FREE_BYTES:
+        raise DeploymentError('INVALID_BUILD_CAPACITY_CONFIG')
+    try:
+        build_free = shutil.disk_usage(docker_root).free
+        system_free = min(shutil.disk_usage(path).free for path in [Path('/'), root])
+    except OSError:
+        raise DeploymentError('BUILD_CAPACITY_UNAVAILABLE') from None
+    return {'dockerFreeBytes': build_free, 'minimumBuildFreeBytes': minimum,
+            'systemFreeBytes': system_free, 'minimumSystemFreeBytes': SYSTEM_FREE_BYTES,
+            'ready': build_free >= minimum and system_free >= SYSTEM_FREE_BYTES}
+
+def ensure_build_capacity(root, config, execute, env):
+    capacity = build_capacity(root, config, execute, env)
+    report('checked_build_capacity', **capacity)
+    if not capacity['ready']:
+        raise DeploymentError('INSUFFICIENT_BUILD_SPACE')
+
+def inspect_built_image(service, expected_revision, project, execute, **options):
+    image = execute(['docker', 'image', 'inspect', '--format',
+                     '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}',
+                     project + '-' + service + ':latest'], **options).split()
+    if len(image) != 2 or not IMAGE_ID.fullmatch(image[0]) or image[1] != expected_revision:
+        raise DeploymentError('BUILT_IMAGE_REVISION_MISMATCH_' + service.upper())
+    return image[0]
+
 def deploy(command, config, execute=run, pause=time.sleep):
     name, requested, run_id = parse_command(command)
     root = checked_config(config)
     repos = {key: root / key for key in ['front', 'backend']}
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0', COMPOSE_PROJECT_NAME=config['project'])
+    ensure_build_capacity(root, config, execute, env)
     pair, payload = {}, None
     # The installed gateway is root-owned; fetched repository code cannot replace it.
     for attempt in range(config.get('pairAttempts', 20)):
@@ -104,14 +138,14 @@ def deploy(command, config, execute=run, pause=time.sleep):
     report('verified_mirror_preflight')
     execute(['python3', 'tools/verify-pole-mirrors.py', '--env-file', 'deploy/iran.env', '--write-platform-env'], cwd=backend, env=env, timeout=1200, capture=False)
     execute(compose + ['config', '--quiet'], cwd=backend, env=env)
+    ensure_build_capacity(root, config, execute, env)
     report('building_and_testing', commits=pair)
     # Both Docker build stages run their full unit suites before production is touched.
     execute(compose + ['build', '--pull', 'backend', 'front'], cwd=backend, env=env, timeout=2400, capture=False)
-    image = execute(compose + ['images', '-q', 'backend'], cwd=backend, env=env)
-    if not re.fullmatch(r'(sha256:)?[a-f0-9]{12,64}', image):
-        raise DeploymentError('AMBIGUOUS_BACKEND_IMAGE')
+    images = {service: inspect_built_image(service, pair[service], config['project'], execute,
+                                           cwd=backend, env=env) for service in pair}
     report('validating_staged_mobile_release')
-    bundle = execute(['docker', 'run', '--rm', '-i', '--network', 'none', '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', image, 'node', 'tools/assemble-release.cjs'], cwd=backend, env=env, data=json.dumps(payload), timeout=120)
+    bundle = execute(['docker', 'run', '--rm', '-i', '--network', 'none', '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', images['backend'], 'node', 'tools/assemble-release.cjs'], cwd=backend, env=env, data=json.dumps(payload), timeout=120)
     parsed = json.loads(bundle)
     if parsed['manifest']['commits'] != pair or parsed['manifest'].get('preview'):
         raise DeploymentError('BUNDLE_COMMITS_MISMATCH')
@@ -126,7 +160,7 @@ def deploy(command, config, execute=run, pause=time.sleep):
     execute(['python3', 'deploy/chart_workspace_nginx.py', '--apply'], cwd=backend, env=env)
     report('starting_release')
     try:
-        execute(compose + ['up', '-d', '--wait', '--wait-timeout', '240', 'backend', 'front'], cwd=backend, env=env, timeout=300, capture=False)
+        execute(compose + ['up', '-d', '--no-build', '--pull', 'never', '--wait', '--wait-timeout', '240', 'backend', 'front'], cwd=backend, env=env, timeout=300, capture=False)
         report('verifying_https_health_and_commits')
         for attempt in range(12):
             try:
@@ -166,7 +200,13 @@ def main():
     config = json.loads(CONFIG.read_text())
     if sys.argv[1] == 'chart-status':
         state = Path(config['state'])
-        print(state.read_text() if state.exists() else json.dumps({'status': 'ready_not_deployed'}))
+        record = json.loads(state.read_text()) if state.exists() else {'status': 'ready_not_deployed'}
+        record['gatewayVersion'] = GATEWAY_VERSION
+        try:
+            record['capacity'] = build_capacity(checked_config(config), config, run, os.environ)
+        except DeploymentError:
+            record['capacity'] = {'ready': False}
+        print(json.dumps(record))
         return
     parse_command(sys.argv[1])
     # GitHub concurrency is repository-local; this lock serializes BOTH repositories.

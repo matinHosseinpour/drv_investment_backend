@@ -3,13 +3,39 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      status_only:
+        description: Verify the restricted Pole SSH identity without deployment
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: chart-pole-main
   cancel-in-progress: false
 jobs:
+  status:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.status_only == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: production
+      url: https://gold.darvishipioneers.com
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check restricted Pole identity
+        env:
+          CHART_STATUS_ONLY: 'true'
+          CHART_SSH_HOST: ${{ secrets.CHART_SSH_HOST }}
+          CHART_SSH_PORT: ${{ secrets.CHART_SSH_PORT }}
+          CHART_SSH_USER: ${{ secrets.CHART_SSH_USER }}
+          CHART_SSH_KEY: ${{ secrets.CHART_SSH_KEY }}
+          CHART_SSH_KNOWN_HOSTS: ${{ secrets.CHART_SSH_KNOWN_HOSTS }}
+        run: python3 deploy/request_deployment.py
   validate:
+    if: github.event_name != 'workflow_dispatch' || inputs.status_only != true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -29,7 +55,7 @@ jobs:
           python3 -m unittest discover -s test -p 'actions_test.py'
   deploy:
     needs: validate
-    if: github.ref == 'refs/heads/main' && vars.CHART_DEPLOY_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.CHART_DEPLOY_ENABLED == 'true' && inputs.status_only != true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment:

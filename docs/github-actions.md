@@ -49,10 +49,18 @@ deployments are idempotent and recheck live health.
   that repository. Pin GitHub host keys from its official HTTPS metadata and
   retain strict host-key checking. Never copy a personal PAT to the server.
 - Pole runs the verified Iranian mirror preflight, Docker builds and both test
-  suites. Node/npm are not needed on the host. Existing configuration, users,
+  suites. Before writing Git objects and again after mirror preflight, the
+  gateway checks free space on the system, checkout and Docker filesystems.
+  The baseline is 256 MiB on the system and checkout and 5 GiB for Docker.
+  Set `minimumBuildFreeBytes` in the root-owned configuration from the
+  measured build peak and the space needed to keep the current images.
+  Passing this baseline is a readiness check, not a capacity guarantee.
+  Node/npm are not needed on the host. Existing configuration, users,
   persistent volumes, Nginx, TLS, auth/RBAC and private bindings are preserved.
-- Before restart it validates staged mobile pictures, hashes, destinations,
-  coverage, notes and the exact code pair in the newly built backend image.
+- Before restart it verifies the revision labels of both just-built images.
+  It validates staged mobile pictures, hashes, destinations, coverage and
+  notes inside that exact backend image. Activation uses the tested local
+  images without building or pulling again.
 - After restart it verifies public HTTPS, health, both running image revisions,
   unauthorized requests, plus actual HTTPS login, restricted-user denials and
   logout/revocation. The authentication probe creates and removes a random,
@@ -86,12 +94,21 @@ CHART_SSH_KEY               # dedicated forced-command key, never a personal key
 CHART_SSH_KNOWN_HOSTS        # pinned through the authenticated saved Pole session
 ```
 
-Set repository variable `CHART_DEPLOY_ENABLED=true` only after a successful
-`chart-status` probe of the restricted identity. Use the `production` environment
-restricted to `main` when the repository plan supports environments; main-only
-workflow and server gates remain mandatory. Never paste secrets into chat or
-commit them. The initial workflow dispatch is verified in GitHub and on the live
-site; pushing YAML by itself is not evidence that automatic deployment works.
+Keep `CHART_DEPLOY_ENABLED=false` while setting up or upgrading the gateway.
+In both repositories, run **Chart CI and Pole deployment** on `main` with
+`status_only` enabled. The workflow uses the production credentials to send
+only `chart-status`. A successful connection reports
+`verified_restricted_identity`. Gateway version 2 additionally reports
+`capacityReady` and the free-space measurements. A status run does not
+deploy, start containers or claim that the public service is healthy.
+
+Enable deployment in both repositories only when the reviewed gateway is
+installed and both status runs confirm the restricted identity and capacity.
+Use the `production` environment restricted to `main` when the repository plan
+supports environments. Main-only workflow and server gates remain mandatory.
+For the first deployment, dispatch on `main` with `status_only` disabled.
+Record both successful validation jobs, the deployment's terminal result
+and the live HTTPS health, authentication checks and exact source revisions.
 
 Root defaults: `/opt/chart/{front,backend}`, existing Compose project **chart**,
 existing private `.env` and `backend/deploy/iran.env`, public origin
