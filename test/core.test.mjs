@@ -14,6 +14,13 @@ let collectorCalls=0,fail=false;
 const collector={async collect(base,raw,out,onSource){collectorCalls++;if(fail)throw Error('offline');const d=JSON.parse(readFileSync(base,'utf8'));d.live={status:'partial',successfulSources:1,totalSources:19,sources:[{id:'gold',status:'fresh'}],asOfDate:d.asOfDate};writeFileSync(out,JSON.stringify(d));onSource({id:'gold',status:'downloaded'});},onModuleDestroy(){}};
 const refresh=new RefreshService(db,models,collector);
 test('publishing is atomic, refreshes are locked, and failure preserves the last good snapshot',async()=>{db.sql.prepare('INSERT INTO leases(key,owner,expires) VALUES(?,?,?)').run('refresh','other',Date.now()+10000);await assert.rejects(()=>refresh.run());db.sql.prepare('DELETE FROM leases').run();const r=await refresh.run();assert.equal(r.status,'partial');const published=models.current();assert.ok(published.default_path);assert.ok(readFileSync(published.default_path).length>1000);assert.ok(Math.abs(Date.parse(r.nextAt)-Date.parse(r.startedAt)-15*60*1000)<20);fail=true;const bad=await refresh.run();assert.equal(bad.status,'failed');assert.equal(models.current().id,published.id);assert.ok(Date.parse(bad.nextAt)-Date.parse(bad.finishedAt)<=5*60000+100);assert.ok(Date.parse(bad.nextAt)>Date.parse(bad.finishedAt));fail=false;});
+
+// Compute this explicitly before the scheduler test starts background prewarming.
+test('precomputed horizon cache matches the default applied factor selection',async()=>{
+ const snapshot=models.current(),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')),features=dataset.models.at(-1).featureIds,options=models.options({featureIds:features},'horizons');
+ const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
+});
+
 test('the persisted hourly schedule recovers an interrupted run after its lease expires',async()=>{const previous=collectorCalls;db.sql.prepare("UPDATE refreshes SET status='running',next_at=? WHERE id=(SELECT id FROM refreshes ORDER BY started_at DESC, rowid DESC LIMIT 1)").run(new Date(Date.now()+3600000).toISOString());db.sql.prepare('INSERT OR REPLACE INTO leases(key,owner,expires) VALUES(?,?,?)').run('refresh','crashed',Date.now()-1);process.env.AUTO_REFRESH='true';await refresh.tick();process.env.AUTO_REFRESH='false';assert.equal(collectorCalls,previous+1);assert.equal(refresh.status().status,'partial');});
 
 test('username login is case-insensitive, email is optional, and disabled users cannot authenticate',()=>{const u=auth.create({username:'optional_email',name:'بدون ایمیل',password},'user');assert.equal(u.email,null);const s=auth.login({username:'OPTIONAL_EMAIL',password},'optional-login');assert.equal(s.user.id,u.id);assert.throws(()=>auth.create({username:'Optional_Email',name:'تکراری',password},'user'));db.sql.prepare('UPDATE users SET disabled=1 WHERE id=?').run(u.id);assert.equal(auth.user(s.token),null);assert.throws(()=>auth.login({username:u.username,password},'disabled-login'));});
@@ -45,12 +52,6 @@ test('latest-formula defaults and Treasury overlays preserve fitted predictions 
  for(let i=0;i<raw.records.length;i++){assert.deepEqual(report.records[i].predictions[latest],raw.records[i].predictions[latest]);assert.deepEqual(Object.keys(report.records[i].predictions),[latest]);assert.equal(report.records[i].actual,raw.records[i].actual);assert.equal(report.records[i].targetDate,raw.records[i].targetDate);}
  for(const series of report.treasuryYields.series){const expected=dataset.series[series.id].filter(([day,value])=>day>=raw.settings.start&&day<=raw.settings.end&&day<=dataset.asOfDate&&typeof value==='number'&&Number.isFinite(value));assert.equal(series.observations,expected.length);assert.deepEqual(series.points.filter(([,value])=>value!==null),expected);}
  const frozen=path.join(dir,'frozen-overlay-test.json');writeFileSync(frozen,JSON.stringify({schemaVersion:'gold_fixed_origin_five_month_backtest_1',settings:{start:'2024-01-01',end:'2024-06-01'},records:[]}));assert.equal(models.reportFor(frozen,snapshot.id).treasuryYields,undefined);
-});
-
-test('precomputed horizon cache matches the default applied factor selection',async()=>{
- if(!models.current())await models.onModuleInit();
- const snapshot=models.current(),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')),features=dataset.models.at(-1).featureIds,options=models.options({featureIds:features},'horizons');
- const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
 });
 
 test('authenticated factor history accepts observations before 2000 and rejects dates outside the supported calendar',async()=>{
