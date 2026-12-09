@@ -1,0 +1,626 @@
+{
+  "retrievedAt": "2026-12-09T14:38:05.398Z",
+  "sourceUrl": "https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/",
+  "items": {
+    "ayar": {
+      "instrument": "34144395039913458",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 69767.1,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 69384,
+        "volumeUnits": 49750436,
+        "tradeValueIrr": 34709444421715
+      }
+    },
+    "tala": {
+      "instrument": "46700660505281786",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 17955.3,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 17883.3,
+        "volumeUnits": 48862906,
+        "tradeValueIrr": 8773496412438
+      }
+    },
+    "riton": {
+      "instrument": "14035144070182412",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2421,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:30:00.000Z",
+        "final": false,
+        "previousClose": 2404.1,
+        "volumeUnits": 383654094,
+        "tradeValueIrr": 9288388061085
+      },
+      "nav": {
+        "valueToman": 2450,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/riton"
+      }
+    },
+    "kahroba": {
+      "instrument": "25559236668122210",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 24288.5,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 24225.7,
+        "volumeUnits": 19770552,
+        "tradeValueIrr": 4801973433456
+      },
+      "nav": {
+        "valueToman": 24654,
+        "observedAt": "2026-12-09T12:27:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/kahroba"
+      }
+    },
+    "ganj": {
+      "instrument": "58514988269776425",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 21720.6,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:30:00.000Z",
+        "final": false,
+        "previousClose": 21630.9,
+        "volumeUnits": 14191032,
+        "tradeValueIrr": 3082381624976
+      },
+      "nav": {
+        "valueToman": 22055,
+        "observedAt": "2026-12-09T12:28:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/ganj"
+      }
+    },
+    "mesghal": {
+      "instrument": "32469128621155736",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 20429.7,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 20314.6,
+        "volumeUnits": 26099148,
+        "tradeValueIrr": 5331990166853
+      },
+      "nav": {
+        "valueToman": 20554,
+        "observedAt": "2026-12-09T12:28:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/mesghal"
+      }
+    },
+    "roz-toranj": {
+      "instrument": "20244389840999638",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 3138.3,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:52.000Z",
+        "final": false,
+        "previousClose": 3115.3,
+        "volumeUnits": 200613863,
+        "tradeValueIrr": 6295782244685
+      },
+      "nav": {
+        "valueToman": 3146,
+        "observedAt": "2026-12-09T12:27:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/roz-toranj"
+      }
+    },
+    "tabesh": {
+      "instrument": "9089296888187061",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 10108.3,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 10041.1,
+        "volumeUnits": 25562075,
+        "tradeValueIrr": 2583886017731
+      },
+      "nav": {
+        "valueToman": 10276,
+        "observedAt": "2026-12-09T12:27:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/tabesh"
+      }
+    },
+    "zarvan": {
+      "instrument": "28255729477187163",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 5098.5,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:57.000Z",
+        "final": false,
+        "previousClose": 5095.2,
+        "volumeUnits": 39409468,
+        "tradeValueIrr": 2009305860073
+      },
+      "nav": {
+        "valueToman": 5158,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/zarvan"
+      }
+    },
+    "derakhshan": {
+      "instrument": "61805666737517582",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 4546.6,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:58.000Z",
+        "final": false,
+        "previousClose": 4536.6,
+        "volumeUnits": 25541417,
+        "tradeValueIrr": 1161258824584
+      },
+      "nav": {
+        "valueToman": 4635,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/derakhshan"
+      }
+    },
+    "zar": {
+      "instrument": "33254899395816171",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 107132.4,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:53.000Z",
+        "final": false,
+        "previousClose": 106568.3,
+        "volumeUnits": 1702989,
+        "tradeValueIrr": 1824452548842
+      },
+      "nav": {
+        "valueToman": 110116,
+        "observedAt": "2026-12-09T12:27:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/zar"
+      }
+    },
+    "gohar": {
+      "instrument": "12390706505809150",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1508.4,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:56.000Z",
+        "final": false,
+        "previousClose": 1506.1,
+        "volumeUnits": 87641934,
+        "tradeValueIrr": 1322013278029
+      },
+      "nav": {
+        "valueToman": 1525,
+        "observedAt": "2026-12-09T00:27:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/gohar"
+      }
+    },
+    "zomorod": {
+      "instrument": "64795751499397128",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 3489.6,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:51.000Z",
+        "final": false,
+        "previousClose": 3470.7,
+        "volumeUnits": 56987934,
+        "tradeValueIrr": 1988646800448
+      },
+      "nav": {
+        "valueToman": 3557,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/zomorod"
+      }
+    },
+    "jam-tala": {
+      "instrument": "35389487611786089",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2286.1,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 2277.4,
+        "volumeUnits": 41825751,
+        "tradeValueIrr": 956196075713
+      },
+      "nav": {
+        "valueToman": 2297,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/jam-tala"
+      }
+    },
+    "nafis": {
+      "instrument": "4626686276232042",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 14746.7,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:53.000Z",
+        "final": false,
+        "previousClose": 14661.2,
+        "volumeUnits": 2532547,
+        "tradeValueIrr": 373466837983
+      },
+      "nav": {
+        "valueToman": 14989,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/nafis"
+      }
+    },
+    "zarfam": {
+      "instrument": "33144542989832366",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 18296.7,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 18285.2,
+        "volumeUnits": 5782160,
+        "tradeValueIrr": 1057945212937
+      },
+      "nav": {
+        "valueToman": 18743,
+        "observedAt": "2026-12-09T12:28:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/zarfam"
+      }
+    },
+    "lian": {
+      "instrument": "6362118829011821",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 4590.7,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 4577.1,
+        "volumeUnits": 13647046,
+        "tradeValueIrr": 626495403063
+      },
+      "nav": {
+        "valueToman": 4670,
+        "observedAt": "2026-12-09T12:30:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/lian"
+      }
+    },
+    "atash": {
+      "instrument": "56987424987755487",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 4493,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:56.000Z",
+        "final": false,
+        "previousClose": 4494.9,
+        "volumeUnits": 11469616,
+        "tradeValueIrr": 515330091188
+      },
+      "nav": {
+        "valueToman": 4571,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/atash"
+      }
+    },
+    "golda": {
+      "instrument": "48968268685622891",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2261.1,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 2247.8,
+        "volumeUnits": 132986509,
+        "tradeValueIrr": 3006928340688
+      },
+      "nav": {
+        "valueToman": 2296,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/golda"
+      }
+    },
+    "emerald": {
+      "instrument": "30895446582685604",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 3395.7,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:47.000Z",
+        "final": false,
+        "previousClose": 3376.5,
+        "volumeUnits": 47488078,
+        "tradeValueIrr": 1612532078357
+      },
+      "nav": {
+        "valueToman": 3446,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/emerald"
+      }
+    },
+    "nab": {
+      "instrument": "30582275818828857",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 8689.2,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:41.000Z",
+        "final": false,
+        "previousClose": 8623.6,
+        "volumeUnits": 6189172,
+        "tradeValueIrr": 537792485621
+      },
+      "nav": {
+        "valueToman": 8715,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/nab"
+      }
+    },
+    "alton": {
+      "instrument": "28374437855144739",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 7999.6,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 7970.9,
+        "volumeUnits": 8585087,
+        "tradeValueIrr": 686776714418
+      },
+      "nav": {
+        "valueToman": 8142,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/alton"
+      }
+    },
+    "javaher": {
+      "instrument": "38544104313215500",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 9418.5,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 9355,
+        "volumeUnits": 61107682,
+        "tradeValueIrr": 5755406119552
+      },
+      "nav": {
+        "valueToman": 9470,
+        "observedAt": "2026-12-09T12:27:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/javaher"
+      }
+    },
+    "rozgold": {
+      "instrument": "17244733069907210",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2341.5,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 2330,
+        "volumeUnits": 23044613,
+        "tradeValueIrr": 539581675044
+      },
+      "nav": {
+        "valueToman": 2354,
+        "observedAt": "2026-12-09T12:30:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/rozgold"
+      }
+    },
+    "zargar": {
+      "instrument": "16817885126368964",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2556.6,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:59.000Z",
+        "final": false,
+        "previousClose": 2541.7,
+        "volumeUnits": 14667151,
+        "tradeValueIrr": 374977745419
+      },
+      "nav": {
+        "valueToman": 2595,
+        "observedAt": "2026-12-09T09:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/zargar"
+      }
+    },
+    "mehrgold": {
+      "instrument": "48961821709187018",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1402.2,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:49.000Z",
+        "final": false,
+        "previousClose": 1392.8,
+        "volumeUnits": 16665889,
+        "tradeValueIrr": 233686872182
+      },
+      "nav": {
+        "valueToman": 1417,
+        "observedAt": "2026-12-09T09:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/mehrgold"
+      }
+    },
+    "dafineh": {
+      "instrument": "13117618204212939",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1566.4,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:23.000Z",
+        "final": false,
+        "previousClose": 1566.1,
+        "volumeUnits": 2231469,
+        "tradeValueIrr": 34953073781
+      },
+      "nav": {
+        "valueToman": 1598,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/dafineh"
+      }
+    },
+    "ghirat": {
+      "instrument": "6237807001018762",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 4575.2,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:43.000Z",
+        "final": false,
+        "previousClose": 4559.6,
+        "volumeUnits": 10223155,
+        "tradeValueIrr": 467733397674
+      },
+      "nav": {
+        "valueToman": 4581,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/ghirat"
+      }
+    },
+    "goldis": {
+      "instrument": "68376789401977331",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 4890.1,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:57.000Z",
+        "final": false,
+        "previousClose": 4884.6,
+        "volumeUnits": 1245233,
+        "tradeValueIrr": 60893149442
+      },
+      "nav": {
+        "valueToman": 4985,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/goldis"
+      }
+    },
+    "zariran": {
+      "instrument": "7171962866271439",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1374.6,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:22:02.000Z",
+        "final": false,
+        "previousClose": 1371.3,
+        "volumeUnits": 2727528,
+        "tradeValueIrr": 37492562566
+      },
+      "nav": {
+        "valueToman": 1388,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/zariran"
+      }
+    },
+    "negin-fars": {
+      "instrument": "53514992320442853",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1968,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:27:40.000Z",
+        "final": false,
+        "previousClose": 1957.5,
+        "volumeUnits": 2380417,
+        "tradeValueIrr": 46847055900
+      },
+      "nav": {
+        "valueToman": 1952,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/negin-fars"
+      }
+    },
+    "ghollak-gold": {
+      "instrument": "20611778787745873",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1452.2,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:58.000Z",
+        "final": false,
+        "previousClose": 1449.4,
+        "volumeUnits": 2346995,
+        "tradeValueIrr": 34082525690
+      },
+      "nav": {
+        "valueToman": 1471,
+        "observedAt": "2026-12-09T12:30:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/ghollak-gold"
+      }
+    },
+    "miras": {
+      "instrument": "53633583359422860",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 1530.3,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:55.000Z",
+        "final": false,
+        "previousClose": 1524,
+        "volumeUnits": 20779435,
+        "tradeValueIrr": 317992210877
+      },
+      "nav": {
+        "valueToman": 1526,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/miras"
+      }
+    },
+    "dorna": {
+      "instrument": "17248898258246807",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2880.4,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:21.000Z",
+        "final": false,
+        "previousClose": 2870.1,
+        "volumeUnits": 754387,
+        "tradeValueIrr": 21729247920
+      },
+      "nav": {
+        "valueToman": 2906,
+        "observedAt": "2026-12-09T12:30:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/dorna"
+      }
+    },
+    "hamyan": {
+      "instrument": "50072269736641214",
+      "quote": {
+        "date": "2026-12-09",
+        "close": 2253,
+        "timestamp": 1796774400,
+        "marketAt": "2026-12-09T14:29:46.000Z",
+        "final": false,
+        "previousClose": 2242.4,
+        "volumeUnits": 596164,
+        "tradeValueIrr": 13431431368
+      },
+      "nav": {
+        "valueToman": 2256,
+        "observedAt": "2026-12-09T12:29:00.000Z",
+        "sourceUrl": "https://alanchand.com/gold-fund/hamyan"
+      }
+    }
+  }
+}

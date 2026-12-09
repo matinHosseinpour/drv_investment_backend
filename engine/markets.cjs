@@ -1,4 +1,6 @@
 // TGJU publishes Iranian market prices in rial. Never mix these with USD quotes.
+const {MAX_DOMESTIC_QUOTE_AGE}=require('./iran-market-sources.cjs');
+const domesticAssets=new Set(['usd','gold18']);
 const assets=[
  {id:'usd',instrument:'price_dollar_rl',name:'دلار',description:'دلار آزاد آمریکا',unit:'تومان / دلار',color:'#118d83'},
  {id:'silver',instrument:'silver_999',name:'نقره',description:'هر گرم نقرهٔ ۹۹۹',unit:'تومان / گرم',color:'#8295af'},
@@ -11,7 +13,7 @@ function day(v){if(typeof v!=='string')return null;const s=v.replaceAll('/','-')
 function quote(raw,asset,now=Date.now()){
  const p=raw?.current?.[asset.instrument],value=number(p?.p);
  if(!value||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(p?.ts||'')||!day(p.ts.slice(0,10)))return null;
- const observedAt=new Date(p.ts.replace(' ','T')+'+03:30');if(!Number.isFinite(+observedAt)||+observedAt>now+5*60000)return null;
+ const observedAt=new Date(p.ts.replace(' ','T')+'+03:30');if(!Number.isFinite(+observedAt)||+observedAt>now+(domesticAssets.has(asset.id)?0:5*60000))return null;
  return {value:value/(asset.divisor||10),observedAt:observedAt.toISOString(),sourceDate:p.ts.slice(0,10),timePrecision:p.ts.endsWith('00:00:00')?'day':'second',retrievedAt:new Date(now).toISOString()};
 }
 function history(raw,now=Date.now(),divisor=10){
@@ -27,6 +29,8 @@ function history(raw,now=Date.now(),divisor=10){
 function view(asset,cached,historyCache,now=Date.now()){
  const q=cached?.quote||null,age=q?now-Date.parse(q.observedAt):Infinity,retrievalAge=q?now-Date.parse(q.retrievedAt):Infinity;
  const previous=q?historyCache?.rows?.filter(r=>r.date<q.sourceDate).at(-1):null;
- return {...asset,...(q||{value:null,observedAt:null,sourceDate:null,retrievedAt:null,timePrecision:null}),changePct:previous?100*(q.value/previous.close-1):null,previousDate:previous?.date||null,status:!q?'unavailable':age>20*60000||retrievalAge>2*60000||cached.error?'stale':'fresh',fetchStatus:cached?.error?'failed':q?'ok':'pending',lastAttemptAt:cached?.lastAttemptAt||null};
+ const maxAge=domesticAssets.has(asset.id)?MAX_DOMESTIC_QUOTE_AGE:20*60000;
+ const fresh=q&&q.timePrecision!=='day'&&age>=0&&age<=maxAge&&retrievalAge>=0&&retrievalAge<=120_000&&!cached.error;
+ return {...asset,...(q||{value:null,observedAt:null,sourceDate:null,retrievedAt:null,timePrecision:null}),changePct:previous?100*(q.value/previous.close-1):null,previousDate:previous?.date||null,status:!q?'unavailable':fresh?'fresh':'stale',fetchStatus:cached?.error?'failed':q?'ok':'pending',lastAttemptAt:cached?.lastAttemptAt||null};
 }
 module.exports={assets,number,quote,history,view};

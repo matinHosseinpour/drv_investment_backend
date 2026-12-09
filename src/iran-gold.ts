@@ -12,13 +12,26 @@ export class IranGoldService{
  constructor(@Inject(MarketsService) private markets:MarketsService,@Inject(ModelsService) private gold:ModelsService,@Inject(UsdModelsService) private usd:UsdModelsService){}
  async prices(){const data=await this.markets.history('gold18'),today=tehranDay(),rows=data.rows.filter((r:any)=>r.date<=today).map((r:any)=>({...r,close:r.close*10,...(r.ohlcValid?{open:r.open*10,low:r.low*10,high:r.high*10}:{}),provisional:r.date===today}));return {resource:'gold18',unit:'ریال / گرم',currency:'IRR',points:rows.map((r:any)=>({date:r.date,value:r.close,source:r.source||'TGJU',provisional:r.provisional})),rows,coverage:fullCoverage(rows),sourceStatus:data.status,sources:data.archiveSources,policy:'Independent published 18-karat market prices; toman converted to rial once. Parity is never stored as an actual market price.'};}
  async defaults(){
-  const [actual,gold,usd]=await Promise.all([this.prices(),this.markets.history('gold_world'),this.markets.history('usd')]),today=tehranDay(),end=dates.addMonths(today,5),snapshot=this.gold.current(),usdSnapshot=this.usd.current(),key=createHash('sha256').update(JSON.stringify([today,snapshot.id,usdSnapshot.id,actual.points,gold.rows,usd.rows])).digest('hex');
+  const [actual,gold,usd]=await Promise.all([this.prices(),this.markets.history('gold_world'),this.markets.history('usd')]);
+  const today=tehranDay(),end=dates.addMonths(today,5);
+  const goldSnapshot=this.gold.current(),usdSnapshot=this.usd.current();
+  const key=createHash('sha256').update(JSON.stringify([today,goldSnapshot?.id??null,usdSnapshot?.id??null,actual.points,gold.rows,usd.rows])).digest('hex');
   if(this.pending.has(key))return this.pending.get(key);
   const pending=(async()=>{
    const past=core.historical({actual:actual.rows,gold:gold.rows,usd:usd.rows.map((r:any)=>({...r,close:r.close*10})),start:actual.coverage.first||'2000-01-01',end:today,today});
-   let future=[],futureStatus='available';
-   try{const [goldFile,dollar]=await Promise.all([this.gold.prepareHorizons(snapshot.dataset_path,snapshot.id),this.usd.defaults()]),g=read(goldFile),d=dollar.horizons;future=core.future({gold:g.records,usd:d.records,goldModel:g.modelSpecifications[0].id,usdModel:d.modelIds[0],today,end});if(!future.every((r:any)=>r.predictions[core.ID]))futureStatus=future.some((r:any)=>r.predictions[core.ID])?'partial_input_forecast':'missing_input_forecast';}
-   catch{futureStatus='input_forecast_unavailable';future=core.future({gold:[],usd:[],today,end});}
+   let future, futureStatus='input_forecast_unavailable';
+   if(goldSnapshot&&usdSnapshot){
+    try {
+     const [goldFile,dollar]=await Promise.all([this.gold.prepareHorizons(goldSnapshot.dataset_path,goldSnapshot.id),this.usd.defaults()]);
+     const g=read(goldFile),d=dollar.horizons;
+     future=core.future({gold:g.records,usd:d.records,goldModel:g.modelSpecifications[0].id,usdModel:d.modelIds[0],today,end});
+     futureStatus=future.every((row:any)=>row.predictions[core.ID])?'available'
+      :future.some((row:any)=>row.predictions[core.ID])?'partial_input_forecast':'missing_input_forecast';
+    } catch {
+     // Market history remains available when the upstream forecast job fails.
+    }
+   }
+   future??=core.future({gold:[],usd:[],today,end});
    const summary=past.summary[core.ID];
    return {snapshotId:'iran-gold-'+key,resource:'gold18',unit:'ریال / گرم',currency:'IRR',modelIds:[core.ID],modelSpecifications:[{id:core.ID,nameFa:'طلای ایران؛ فرمول V1'}],settings:{...past.settings,end},records:[...past.records,...future],metrics:summary,forecastErrorSummary:{[core.ID]:{...summary,unit:'IRR',asOfDate:today,method:'all_historical_absolute_price_errors_v1',status:summary.count?'available':'no_realized_predictions'}},predictionIntervalPolicy:'Retrospective own-model MAE only; no probabilistic interval is inferred by multiplying input bounds.',coverage:actual.coverage,sourceAsOfDate:actual.coverage.last,futureStatus,calculatedAtUTC:new Date().toISOString(),historicalPolicy:'Daily rolling prior-date reconstruction. Both dated inputs strictly precede each target by at most three calendar days. Original publication vintages are unavailable; not a claim of historically issued forecasts.',futurePolicy:'Conditional projection from both exact target-date gold/USD model predictions. No observed future inputs, fitted premium, interpolation or cross-horizon substitution.'};
   })();this.pending.set(key,pending);if(this.pending.size>2)this.pending.delete(this.pending.keys().next().value!);try{const result=await pending;if(result.futureStatus!=='available')this.pending.delete(key);return result;}catch(e){this.pending.delete(key);throw e;}

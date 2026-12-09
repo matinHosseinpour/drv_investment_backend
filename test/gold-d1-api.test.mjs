@@ -7,7 +7,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),directory=mkdtempSync(path.join(tmpdir(),'gold-d1-service-'));
 process.env.NODE_ENV='test';process.env.CHART_ISOLATED_PREVIEW='true';process.env.STORAGE_DIR=directory;
-const {ModelsService}=await import('../dist/models.js'),db=require('../tools/store.cjs').openStore(directory);
+const {ModelsService,ModelsController}=await import('../dist/models.js'),db=require('../tools/store.cjs').openStore(directory);
 const service=new ModelsService({sql:db,
  get(key){return db.prepare('SELECT value FROM settings WHERE key=?').get(key)?.value;},
  set(key,value){db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key,value);},
@@ -72,4 +72,70 @@ test('a chart-issued live price survives a new source snapshot and keeps its fir
  assert.equal(refreshed.price,forecast.price);
  const retained=JSON.parse(db.prepare('SELECT value FROM settings WHERE key=?').get(key).value).at(-1);
  assert.equal(retained.issuedAt,issued.issuedAt);
+});
+
+test('daily-close serves retained history and settles custom issues against new closes without changing the pinned inputs',async t=>{
+ const {Module}=await import('@nestjs/common'),{NestFactory}=await import('@nestjs/core');
+ const {FEATURES}=require('../engine/gold-d1.cjs'),{build,chart}=require('../engine/gold-d1-archive.cjs');
+ const dates=[];
+ for(let stamp=Date.UTC(2018,0,1);dates.length<792;stamp+=86400000){const day=new Date(stamp);if(day.getUTCDay()%6)dates.push(day.toISOString().slice(0,10));}
+ const origin=dates.at(-2),target=dates.at(-1),price=2468;
+ const input={sourceId,featureIds:FEATURES,asOfDate:origin,eligibleDates:dates.slice(0,-1),
+  featureRows:dates.slice(0,-1).map((date,i)=>({date,values:FEATURES.map((_,j)=>Math.sin(i*(j+1)/23))})),
+  spotCloses:dates.slice(0,-1).map((date,i)=>({date,price:1800+i/10})),venues:[]};
+ const issuance={...input,nextSessionDate:target,nextSessionBasis:'scheduled'};
+ const initial=build(issuance),custom=build({...issuance,selectedFeatureIds:['Y2']});
+ const settled=row=>({...row,actual:price,targetStatus:'observed'});
+ const issuedAt=origin+'T22:00:00Z',customIssue={...custom.records.at(-1),issuedAt};
+ const key='gold-d1:issued:Y2';
+ db.prepare('INSERT INTO settings (key,value) VALUES (?,?)').run(key,JSON.stringify([customIssue]));
+ t.after(()=>{
+  db.prepare('DELETE FROM settings WHERE key=?').run(key);
+  writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify(archive));
+ });
+ const online=path.join(directory,'gold-d1-online');
+ mkdirSync(online,{recursive:true});
+ writeFileSync(path.join(online,'input-'+sourceId+'.json'),JSON.stringify(input));
+ writeFileSync(path.join(online,'status.json'),JSON.stringify({condition:'macro_unavailable',asOfDate:target}));
+ const retained={...initial,sourceId,profile:'online_reconstruction',settlementOnly:true,
+  prices:[...initial.prices,{date:target,value:price}],
+  records:[...initial.records.slice(0,-1),settled({...initial.records.at(-1),issuedAt})]};
+ writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify(retained));
+
+ class FixtureModule {}
+ Module({controllers:[ModelsController],providers:[{provide:ModelsService,useValue:service}]})(FixtureModule);
+ const app=await NestFactory.create(FixtureModule,{logger:false});
+ t.after(async()=>{await app.close();rmSync(path.join(online,'status.json'),{force:true});});
+ app.use((req,_res,next)=>{
+  req.user={access:{permissions:[]}};
+  next();
+ });
+ app.setGlobalPrefix('api');
+ await app.listen(0,'127.0.0.1');
+ const url=(await app.getUrl())+'/api/models/daily-close';
+ const get=await fetch(url,{headers:{connection:'close'}});
+ assert.equal(get.status,200);
+ const report=await get.json();
+ assert.deepEqual(report.records,chart(retained).records);
+ assert.ok(!('factorSeries' in report)&&!('selection' in report)&&!('factors' in report));
+ assert.equal(report.sourceId,sourceId);
+ assert.equal(report.asOfDate,target);
+ assert.equal(report.sync.condition,'macro_unavailable');
+ assert.equal(report.calculation,null);
+ const context=service.dailyFactorSeries(['Y2'],dates[0],target,sourceId);
+ assert.equal(context.sourceAsOfDate,origin);
+ assert.equal(context.series[0].points.at(-1)[0],origin);
+
+ const expectedCustom={...custom,records:[...custom.records.slice(0,-1),settled(customIssue)]};
+ const select=async id=>fetch(url,{method:'POST',headers:{'content-type':'application/json',connection:'close'},body:JSON.stringify({featureIds:['Y2'],sourceId:id})});
+ const response=await select(sourceId);
+ assert.equal(response.status,201);
+ const changed=await response.json();
+ assert.deepEqual(changed.records,chart(expectedCustom).records);
+ assert.deepEqual(changed.prices,report.prices);
+ assert.deepEqual(changed.selection.featureIds,['Y2']);
+ assert.equal(changed.sourceId,sourceId);
+ assert.equal(changed.records.at(-1).actual,price);
+ assert.equal((await select('e'.repeat(64))).status,409);
+ assert.equal(db.prepare('SELECT value FROM settings WHERE key=?').get(key).value,JSON.stringify([customIssue]));
 });

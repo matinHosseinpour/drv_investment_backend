@@ -1,12 +1,13 @@
 import health from '../engine/data-health.cjs';
 import cadence from '../engine/data-cadence.cjs';
 import {retrieveGpr} from './gpr-source.mjs';
+import {archiveRawResponses} from './raw-archive.mjs';
 import {chromium} from 'playwright';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';import {existsSync} from 'node:fs';
 import {spawn,execFile} from 'node:child_process';import path from 'node:path';import {createHash} from 'node:crypto';
 const args=Object.fromEntries(process.argv.slice(2).reduce((a,v,i,arr)=>i%2===0?[...a,[v.replace(/^--/,''),arr[i+1]]]:a,[]));
 const asof=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const dir=args.dir;await mkdir(dir,{recursive:true});let schedule={sources:{}};if(args.state)try{schedule=JSON.parse(await readFile(args.state,'utf8'));}catch{}
+const dir=args.dir;await mkdir(dir,{recursive:!args['raw-objects']});let schedule={sources:{}};if(args.state)try{schedule=JSON.parse(await readFile(args.state,'utf8'));}catch{}
 let baseFile=args.base;const active=JSON.parse(await readFile(args.base,'utf8'));if(schedule.dataset&&path.resolve(schedule.dataset).startsWith(path.resolve(path.dirname(args.state),'snapshots')+path.sep))try{const cached=JSON.parse(await readFile(schedule.dataset,'utf8'));if(cached.refreshedAtUTC>active.refreshedAtUTC||!active.refreshedAtUTC)baseFile=schedule.dataset;}catch{}
 const base=baseFile===args.base?active:JSON.parse(await readFile(baseFile,'utf8')),results=[];
 const fred=['DGS2','DGS10','USEPUINDXM','EXCHUS','EPUTRADE','DFII10','DTWEXBGS','VIXCLS','MCOILWTICO','DEXCHUS','MTSDS133FMS','MTSR133FMS','CPIAUCNS'];
@@ -30,5 +31,10 @@ async function collect(s){const state=schedule.sources?.[s.id],p=cadence.policy(
 try{let index=0;await Promise.all(Array.from({length:3},async()=>{while(index<sources.length)await collect(sources[index++]);}));}finally{if(browserPromise)await (await browserPromise).close();}
 const manifest={asOfDate:asof,retrievedAtUTC:new Date().toISOString(),sources:results};await writeFile(path.join(dir,'manifest.json'),JSON.stringify(manifest,null,2));
 const code=await new Promise((resolve,reject)=>{const p=spawn(args.python||'python3',[path.join(import.meta.dirname,'normalize.py'),'--base',baseFile,'--dir',dir,'--out',args.out],{stdio:['ignore','pipe','pipe']});p.stdout.pipe(process.stdout);let error='';p.stderr.on('data',b=>{error+=b.toString();});p.on('error',reject);p.on('exit',c=>resolve(c));});if(code!==0){process.stdout.write(JSON.stringify({type:'error',error:'normalization_failed'})+'\n');process.exitCode=1;}
+
+if(code===0&&args['raw-objects']){
+ try{await archiveRawResponses(dir,args['raw-objects'],results);}
+ catch(error){console.error('Raw response deduplication skipped:',error.code||error.message);}
+}
 
 if(code===0&&args.state){const normalized=JSON.parse(await readFile(path.join(dir,'health.json'),'utf8')),states={...(schedule.sources||{})};for(const s of [...normalized.sources,...normalized.optionalSources]){if(!s.cached)states[s.id]=cadence.checked(s.id,states[s.id],s.status==='fresh',Date.parse(s.retrievedAtUTC),s.error||null);process.stdout.write(JSON.stringify({type:'schedule',id:s.id,...cadence.policy(s.id),...states[s.id]})+'\n');}const tmp=args.state+'.tmp';await writeFile(tmp,JSON.stringify({sources:states,dataset:args.out}),{mode:0o600});await rename(tmp,args.state);}

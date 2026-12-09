@@ -26,7 +26,9 @@ assumptions (0–500 basis points each), not an observed exchange bid/ask. A buy
 adds the spread to spot; a sale subtracts it. Changing assumptions affects future
 orders and current indicative liquidation estimates, never historical fills.
 
-The collector runs every 30 seconds. Execution requires a successful feed,
+The quote collector checks TGJU every two seconds when healthy and backs off
+after failures. Observations follow the provider's publication times.
+Execution requires a successful feed,
 second-precision observation no more than five minutes old, and retrieval no
 more than 90 seconds old. A preview expires after 45 seconds. At confirmation the
 server checks ownership, wallet revision, feed freshness and unchanged spot
@@ -135,10 +137,12 @@ a gold simulator grant. Existing role assignments are unchanged.
 
 The dollar product is `usd`, its quantity unit is `dollar` (up to eight decimals).
 Its cash, FIFO cost basis, fees, deposits, withdrawals and P&L are integer IRR.
-The existing market cache publishes the TGJU free-market dollar in toman after
-its explicit divisor of ten. The simulator converts that cache to rial once,
-recording the source value/unit and factor in each quote. It does not confuse
-this value with the USD/IRR model archive, which is already in rial.
+The market cache converts the primary TGJU quote from rial to toman. The
+Alanchand fallback already publishes in toman. The simulator converts that
+cache to rial once, recording the cached value, unit, conversion factor and
+provider in each preview and each new fill. These separately recorded
+observations may come from different providers. The USD/IRR model archive is
+already in rial.
 Buy cost and commission round up to a whole rial; sale gross rounds down.
 
 For example, buying USD 100 at IRR 3,000,000 costs IRR 300,000,000 before fees.
@@ -148,8 +152,9 @@ account remains unchanged. No USD and IRR totals are combined or converted
 implicitly. Each account has its own cash, FIFO lots, history, assumptions,
 revision and chart. Legacy gold IDs and their complete ledger survive migration.
 
-The same 30-second source collection and strict executable-quote requirements
-apply to dollars. An old historical quote remains visible but cannot execute.
+The same strict executable-quote requirements apply to dollars. The code
+checks the Alanchand fallback at most once per minute when needed. An old
+historical quote remains visible but cannot execute.
 Dollar assessments freeze an already issued global USD model forecast and use
 an exact subsequent USD/IRR close, never a gold close. Their output is in IRR.
 

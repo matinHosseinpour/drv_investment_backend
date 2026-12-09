@@ -17,6 +17,17 @@
     "action": "more"
   },
   {
+    "id": "workspace-jump",
+    "name": "پرش بین نمودارهای من",
+    "href": "/",
+    "permissions": [
+      "gold.chart.read",
+      "usd.chart.read"
+    ],
+    "selector": ".personal-board-intro",
+    "action": "workspace-jump"
+  },
+  {
     "id": "chart",
     "name": "نمودار اصلی طلا",
     "href": "/?view=forecast&section=chart",
@@ -208,7 +219,7 @@
       "usd.backtest.run",
       "usd.factors.read"
     ],
-    "selector": ".usd-main-chart",
+    "selector": "[data-backtest-result]",
     "action": "usd-backtest"
   },
   {
@@ -406,6 +417,33 @@
     ],
     "selector": "[data-permission=\"gold.simulator.automate\"]",
     "action": "paper-permissions"
+  },
+  {
+    "id": "leverage-permissions",
+    "name": "دسترسی معاملات اهرمی آزمایشی",
+    "href": "/?view=users&section=paper-permissions",
+    "permissions": [
+      "users.read",
+      "roles.write"
+    ],
+    "selector": "[data-permission=\"gold.simulator.leverage\"]",
+    "action": "paper-permissions"
+  },
+  {
+    "id": "simulator-leverage",
+    "name": "اهرم آزمایشی اونس",
+    "href": "/charts/gold?section=simulator-leverage",
+    "permissions": ["gold.simulator.leverage"],
+    "selector": ".paper-leverage-dialog[open]",
+    "action": "leverage-gold"
+  },
+  {
+    "id": "usd-simulator-leverage",
+    "name": "اهرم آزمایشی دلار",
+    "href": "/charts/usd?section=usd-simulator-leverage",
+    "permissions": ["usd.simulator.leverage"],
+    "selector": ".paper-leverage-dialog[open]",
+    "action": "leverage-usd"
   },
   {
     "id": "personal-charts",
@@ -674,6 +712,31 @@
     ],
     "selector": ".bug-report-dialog[open]",
     "action": "support-report"
+  },
+  {
+    "id": "gold-funds",
+    "name": "تحلیل صندوق‌های طلا",
+    "href": "/gold-funds",
+    "permissions": [
+      "gold_funds.read"
+    ],
+    "selector": "[data-fund-comparison]",
+    "action": "gold-funds"
+  },
+  {
+    "id": "gold-funds-review",
+    "name": "مرور ورود و خروج صندوق‌های طلا",
+    "href": "/gold-funds#fund-review-heading",
+    "permissions": ["gold_funds.read"],
+    "selector": ".fund-market-review"
+  },
+  {
+    "id": "gold-funds-paper",
+    "name": "خریدوفروش آزمایشی صندوق‌های طلا",
+    "href": "/gold-funds#fund-paper-heading",
+    "permissions": ["gold_funds.read", "gold_funds.trade"],
+    "selector": ".fund-paper-selection",
+    "action": "gold-funds-paper"
   },
   {
     "id": "gold-options",

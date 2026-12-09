@@ -36,6 +36,28 @@ test('cache conversion is exactly once from toman; a stale or changed USD quote 
  const id=account(),q=usd.preview(id,{side:'buy',productId:'usd',unit:'dollar',quantity:'10'},converted,null,now),body={quoteId:q.id,clientId:randomUUID()};throws(()=>usd.fill(id,body,quote(3000001),now),'PRICE_CHANGED');throws(()=>usd.fill(id,body,{...converted,error:true},now),'QUOTE_FETCH_FAILED');throws(()=>usd.fill(id,body,converted,now+46000),'QUOTE_EXPIRED');const one=usd.fill(id,body,converted,now);assert.equal(usd.fill(id,body,null,now+999999).id,one.id);assert.equal(usd.wallet(id).cash_cents,'970000000');
  throws(()=>usd.preview(id,{side:'buy',productId:'fine',unit:'ounce',quantity:'1'},converted,null,now),'INVALID_PRODUCT');
 });
+test('dollar fills retain the actual provider, even when it changes at the same price',()=>{
+ const userId=account();
+ const mainQuote=quote(300000);
+ const fallbackQuote={...mainQuote,quote:{
+  ...mainQuote.quote,
+  source:'Alanchand',
+  sourceUrl:'https://alanchand.com/currencies-price/usd',
+ }};
+ const preview=usd.preview(userId,{side:'buy',productId:'usd',unit:'dollar',quantity:'1'},core.rialQuote(mainQuote),null,now);
+ assert.equal(preview.feed.source,'TGJU');
+ assert.equal(preview.feed.sourceUrl,'https://www.tgju.org/profile/price_dollar_rl');
+ const fill=usd.fill(userId,{quoteId:preview.id,clientId:randomUUID()},core.rialQuote(fallbackQuote),now);
+ assert.equal(fill.feed.source,'TGJU');
+ assert.equal(fill.executionFeed.source,'Alanchand');
+ assert.equal(fill.executionFeed.sourceUrl,fallbackQuote.quote.sourceUrl);
+ assert.equal(fill.executionFeed.value,3000000);
+ assert.equal(fill.executionFeed.sourceValue,300000);
+ assert.equal(fill.executionFeed.sourceUnit,'IRT');
+ assert.equal(fill.executionFeed.conversionFactor,10);
+ const stored=db.prepare('SELECT payload FROM sim_events WHERE id=?').get(fill.id);
+ assert.deepEqual(JSON.parse(stored.payload).executionFeed,fill.executionFeed);
+});
 test('quotes and histories cannot cross an owner or asset boundary, even for the same login',()=>{
  const id=account(),other=account();gold.create(id,{initialCash:'10000',feeBps:0,spreadBps:0,clientId:randomUUID()});const q=usd.preview(id,{side:'buy',productId:'usd',unit:'dollar',quantity:'10'},quote(),null,now),body={quoteId:q.id,clientId:randomUUID()};throws(()=>gold.fill(id,body,quote(3000),now),'QUOTE_NOT_FOUND');throws(()=>usd.fill(other,body,quote(),now),'QUOTE_NOT_FOUND');
 });

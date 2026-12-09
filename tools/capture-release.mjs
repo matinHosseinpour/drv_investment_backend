@@ -35,12 +35,32 @@ export async function capture({planFile,out,working=false,build=true}){
   for(const change of plan.changes){
    const target=engine.target(change.target),panelCapture=target.action?.startsWith('panel-'),captureContext=(panelCapture||['anonymous','pwa-update'].includes(target.action))?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
    if(panelCapture){panelFixture||=await panelPreview(session);await captureContext.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);}
+   const leverageAsset=target.action==='leverage-gold'?'gold':target.action==='leverage-usd'?'usd':null;
+   if(leverageAsset||target.action==='gold-funds-paper'){
+    const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
+    const auth=await fetch(session.origin+'/api/auth/me',{headers});
+    if(!auth.ok)throw Error('PAPER_PREVIEW_AUTH_FAILED');
+    const {user}=await auth.json(),db=require('./store.cjs').openStore(session.directory);
+    try{
+     const row=db.prepare('SELECT allow FROM user_access WHERE user_id=?').get(user.id);
+     const permission=leverageAsset ? leverageAsset+'.simulator.leverage' : 'gold_funds.trade';
+     const grants=require('../engine/access.cjs').normalize([...JSON.parse(row?.allow||'[]'),permission]);
+     db.prepare("INSERT INTO user_access(user_id,allow,deny) VALUES(?,?,'[]') ON CONFLICT(user_id) DO UPDATE SET allow=excluded.allow,revision=revision+1")
+      .run(user.id,JSON.stringify(grants));
+    }finally{db.close();}
+    if(leverageAsset){
+     const credit=await fetch(session.origin+'/api/leverage/'+leverageAsset+'/credit',{method:'POST',headers,
+      body:JSON.stringify({clientId:randomUUID(),amountMinor:leverageAsset==='gold'?'500000':'1000000000'})});
+     if(!credit.ok)throw Error('LEVERAGE_PREVIEW_CREDIT_FAILED');
+    }
+   }
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
    const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:['silver'],commodities:[],'market-chart':[]};
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];
    if(target.action==='gold-d1')boardResources[target.id]=['gold'];
    if(target.action==='native-candle-styles')boardResources[target.id]=['gold'];
    if(target.action==='daily-picker')boardResources[target.id]=[];
+   if(target.action==='workspace-jump')boardResources[target.id]=['gold','usd'];
    if(Object.hasOwn(boardResources,target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
     let board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());
@@ -62,6 +82,7 @@ export async function capture({planFile,out,working=false,build=true}){
    await page.goto(session.origin+target.href,{waitUntil:'domcontentloaded'});
    await page.locator('[data-screen-ready=true]').first().waitFor({timeout:120000});await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
    await page.evaluate(()=>document.fonts.ready);
+   if(leverageAsset)await page.locator(target.selector).getByRole('button',{name:'پیش‌نمایش ورود',exact:true}).waitFor();
    if(panelCapture){
     await page.locator('[data-users-ready=true]').waitFor();
     if(target.action!=='panel-list'){
@@ -73,9 +94,16 @@ export async function capture({planFile,out,working=false,build=true}){
    if(Object.hasOwn(boardResources,target.id)){await page.locator('[data-board-ready=true]').waitFor();for(const asset of boardResources[target.id]){const card=page.locator('[data-board-chart][data-resource='+asset+']');await card.scrollIntoViewIfNeeded();if(['gold','usd'].includes(asset)){await card.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});await page.waitForFunction(asset=>{const c=document.querySelector('[data-board-chart][data-resource='+asset+'] [data-sim-chart=main] > .financial-chart-module > .native-tradingview > .native-chart-stage > .native-chart-host');return c?.dataset.ready==='true'&&c?.financialChart?.getState().series.some(s=>s.semanticRole==='target'&&!s.colorKey&&s.data.some(p=>Number.isFinite(p.value??p.close)));},asset,{timeout:60000});}else if(asset==='gold18'){await card.locator('[data-iran-gold-ready=true] .native-chart-host[data-ready=true]').waitFor({timeout:120000});}else await card.locator('[data-observed-ready=true]').waitFor({timeout:30000});}}
    if(target.id.includes('simulator')){await page.locator('[data-trading-account]').waitFor({timeout:120000});await page.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});await page.waitForFunction(()=>[...document.querySelectorAll('.sim-trading-desk .chart-canvas')].every(c=>c.financialChart?.getState().series.length),null,{timeout:60000});}
    if(target.id==='chat')await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
-   if(target.action==='more'&&!(await page.locator('.mobile-menu-dialog[open]').count()))await page.getByRole('button',{name:'بازکردن منوی اصلی',exact:true}).click();
+   if(target.action==='more'){
+    const menu=page.locator('.mobile-menu-dialog[open]');
+    // ReleaseFocus opens this modal on the deep link. A second click races
+    // with showModal and is blocked by the newly inert page underneath.
+    const opened=await menu.waitFor({timeout:3500}).then(()=>true,()=>false);
+    if(!opened&&!await menu.count())await page.getByRole('button',{name:'بازکردن منوی اصلی',exact:true}).click();
+   }
+   if(target.action==='workspace-jump')await page.getByRole('button',{name:'پرش به نمودار',exact:true}).click();
    if(target.action?.startsWith('paper-orders-'))await page.locator('.chart-paper-account').evaluate(el=>{el.open=true;});
-   if(['permissions','paper-permissions'].includes(target.action)){if(!await page.locator('.roles-management').count())await page.getByRole('button',{name:'نقش‌ها و دسترسی‌ها',exact:true}).click();if(!await page.locator('.role-editor').count())await page.getByRole('button',{name:'نقش جدید',exact:true}).click();await page.locator('[data-access-category='+ (target.action==='paper-permissions'?'simulator':'administration')+']').click();}
+   if(['permissions','paper-permissions'].includes(target.action)){if(!await page.locator('.roles-management').count())await page.getByRole('button',{name:'نقش‌ها و دسترسی‌ها',exact:true}).click();if(!await page.locator('.access-editor-dialog[open] .role-editor').count())await page.getByRole('button',{name:'نقش جدید',exact:true}).click();const category=page.locator('.access-editor-dialog[open] [data-access-category='+ (target.action==='paper-permissions'?'simulator':'administration')+']');if(await category.getAttribute('aria-pressed')!=='true')await category.click();}
    if(target.action==='user-create'){await page.getByRole('button',{name:'افزودن کاربر جدید',exact:true}).click();await page.getByRole('dialog',{name:'افزودن کاربر جدید',exact:true}).getByRole('textbox',{name:'نام و نام خانوادگی',exact:true}).fill('مریم رضایی');await page.waitForFunction(()=>document.querySelector('.create-user-form input[name=username]')?.value==='maryam_rezaei');}
    else if(target.action?.startsWith('user-')){await page.getByRole('button',{name:'مدیریت release_member',exact:true}).click();const tab=target.action.slice(5);await page.getByRole('dialog',{name:'مدیریت release_member',exact:true}).getByRole('button',{name:({access:'نقش‌ها و دسترسی‌ها',profile:'اطلاعات حساب',sessions:'نشست‌ها',security:'امنیت حساب'})[tab],exact:true}).click();await page.locator('.admin-user-dialog [aria-busy=true]').waitFor({state:'hidden',timeout:15000}).catch(()=>{});}
    if(target.action==='users-audit')await page.getByRole('button',{name:'تاریخچهٔ مدیریت',exact:true}).click();
@@ -126,6 +154,11 @@ export async function capture({planFile,out,working=false,build=true}){
     const open=async name=>{for(let n=0;n<3;n++){if(await entry('Hollow candles').isVisible())return;await close();await frame.getByRole('button',{name,exact:true}).click();try{await entry('Hollow candles').waitFor({timeout:2000});return;}catch{await frame.getByRole('button',{name,exact:true}).press('ArrowDown');try{await entry('Hollow candles').waitFor({timeout:1500});return;}catch{}}}throw Error('NATIVE_STYLE_MENU_REQUIRED');};
     await open('Candles');await entry('Line').click();await frame.getByRole('button',{name:'Line',exact:true}).waitFor();await close();
     await open('Line');await entry('Candles').click();await frame.getByRole('button',{name:'Candles',exact:true}).waitFor();await close();await open('Candles');
+   }
+   if(target.action==='gold-funds')await page.locator('[data-fund-comparison] .native-chart-host[data-ready=true]').waitFor({timeout:60000});
+   if(target.action==='gold-funds-paper'){
+    await page.getByRole('combobox',{name:'صندوق برای معاملهٔ آزمایشی'}).selectOption('ayar');
+    await page.locator('[data-gold-fund-paper][aria-busy=false]').getByRole('button',{name:'پیش‌نمایش',exact:true}).waitFor();
    }
    const area=page.locator(target.selector).first();await area.waitFor({state:'visible',timeout:60000});
    if(changed.some(f=>f.repo==='front'&&f.path==='src/components/ArchiveCoverage.tsx')&&

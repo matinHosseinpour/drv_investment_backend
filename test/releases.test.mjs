@@ -36,6 +36,23 @@ test('read and image endpoints apply current per-user feature grants and cannot 
  assert.equal(e.list(db,admin).releases[0].changes.length,2);assert.ok(e.image(db,admin,b.manifest.id,'users-mobile'));
  const denied={role:'user',access:{permissions:['users.read','roles.read']}};assert.throws(()=>e.image(db,denied,b.manifest.id,'users-mobile'),/PERMISSION/);
 }));
+test('each leverage release destination requires the explicit grant for that asset',()=>store(db=>{
+ const b=bundle();
+ const targets=['simulator-leverage','usd-simulator-leverage'];
+ const data=png();
+ for(const target of targets){
+  const imageId=target+'-mobile';
+  b.manifest.requiredTargets.push(target);
+  b.manifest.changes.push({target,summary:'اهرم آزمایشی',images:[imageId]});
+  b.images.push({id:imageId,target,width:390,height:844,sha256:e.sha(data),data:data.toString('base64')});
+ }
+ e.publish(db,b,runtime);
+ const goldReader={role:'user',access:{permissions:policy.normalize(['changes.read','gold.simulator.leverage','usd.simulator.trade'])}};
+ assert.ok(e.image(db,goldReader,b.manifest.id,targets[0]+'-mobile'));
+ assert.equal(e.image(db,goldReader,b.manifest.id,targets[1]+'-mobile'),null);
+ assert.deepEqual(e.list(db,goldReader).releases[0].changes.map(c=>c.target),['changes',targets[0]]);
+ assert.equal(e.image(db,admin,b.manifest.id,targets[0]+'-mobile'),null);
+}));
 test('coverage, mobile dimensions, exact integrity, image references, and destination allowlist fail closed',()=>{
  const change=fn=>{const b=bundle();fn(b);assert.throws(()=>e.validate(b));};
  change(b=>b.manifest.requiredTargets.push('calendar'));change(b=>b.images[0].sha256='0'.repeat(64));change(b=>b.images[0].width=1440);change(b=>b.manifest.changes[0].target='https://evil.example');change(b=>b.manifest.changes[0].images=['users-mobile']);

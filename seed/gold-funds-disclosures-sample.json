@@ -1,0 +1,100 @@
+{
+  "ayar": {
+    "portfolio": {
+      "periodEnd": "2026-11-21",
+      "publishedAt": "2026-11-22T12:58:53.000Z",
+      "tracingNo": "1643451",
+      "reportUrl": "https://www.codal.ir/Reports/Attachment.aspx?LetterSerial=wm28IyYOOObOOOZawu2dRrqpPXDQ%3d%3d",
+      "symbolScope": false,
+      "holdings": [
+        {
+          "category": "bar",
+          "valueRial": null,
+          "weight": 0.8768699481991791
+        },
+        {
+          "category": "coin",
+          "valueRial": null,
+          "weight": 0.11232574749606741
+        },
+        {
+          "category": "other",
+          "valueRial": null,
+          "weight": 0.005916955907701238
+        },
+        {
+          "category": "derivative",
+          "valueRial": null,
+          "weight": 0.0048632912811806105
+        },
+        {
+          "category": "cash",
+          "valueRial": null,
+          "weight": 2.1382364795693713e-05
+        }
+      ],
+      "realizedPnlRial": null,
+      "unrealizedPnlRial": null
+    },
+    "financial": {
+      "periodEnd": "2026-11-21",
+      "publishedAt": "2026-12-07T08:22:56.000Z",
+      "periodMonths": 3,
+      "sheetUrl": "https://www.codal.ir/Reports/InterimStatement.aspx?LetterSerial=ln8E0Z6Lh6Su4VNNJ43EIw%3D%3D&sheetId=1",
+      "realizedPnlRial": "1259975000000",
+      "unrealizedPnlRial": "264068258000000",
+      "netPnlRial": "256152352000000"
+    },
+    "financialBalance": {
+      "periodEnd": "2026-11-21",
+      "publishedAt": "2026-12-07T08:22:56.000Z",
+      "sheetUrl": "https://www.codal.ir/Reports/InterimStatement.aspx?LetterSerial=ln8E0Z6Lh6Su4VNNJ43EIw%3D%3D&sheetId=15",
+      "cashRial": "72590000000",
+      "fundUnitsRial": "0",
+      "totalAssetsRial": null
+    }
+  },
+  "tala": {
+    "portfolio": {
+      "periodEnd": "2026-11-21",
+      "publishedAt": "2026-11-30T07:58:42.000Z",
+      "tracingNo": "1648803",
+      "reportUrl": "https://www.codal.ir/Reports/Attachment.aspx?LetterSerial=DIZ74da8fJeEJ7Ur1x8eGg%3d%3d",
+      "symbolScope": true,
+      "holdings": [
+        {
+          "category": "bar",
+          "valueRial": null,
+          "weight": 0.8818446299548108
+        },
+        {
+          "category": "coin",
+          "valueRial": null,
+          "weight": 0.11797844956347149
+        },
+        {
+          "category": "cash",
+          "valueRial": null,
+          "weight": 0.00016586076619366257
+        },
+        {
+          "category": "other",
+          "valueRial": null,
+          "weight": 1.677750075403872e-08
+        }
+      ],
+      "realizedPnlRial": null,
+      "unrealizedPnlRial": null
+    },
+    "financial": {
+      "periodEnd": "2026-09-22",
+      "publishedAt": "2026-11-18T12:50:33.000Z",
+      "periodMonths": 6,
+      "sheetUrl": "https://www.codal.ir/Reports/InterimStatement.aspx?LetterSerial=2jfb1iQQKOOObOOOojscfMOmYM7w%3D%3D&sheetId=1",
+      "realizedPnlRial": "-4782000000",
+      "unrealizedPnlRial": "267364357000000",
+      "netPnlRial": "261325449000000",
+      "audited": true
+    }
+  }
+}

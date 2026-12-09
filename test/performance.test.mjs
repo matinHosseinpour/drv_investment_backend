@@ -30,6 +30,6 @@ test('USD default reuse follows the active immutable snapshot without duplicatin
 });
 
 test('quote clock does not walk hourly archives; independent history clock retains warm-up and shutdown fences',async()=>{
- const {MarketsService}=require('../dist/markets.js'),values=new Map(),service=new MarketsService({get:k=>values.get(k),set:(k,v)=>values.set(k,v)});let quotes=0,histories=0;service.enabled=()=>true;service.refreshQuotes=async()=>quotes++;service.refreshIndustrial=async()=>{};service.warmHistories=async()=>histories++;
- await service.tick();await service.tick();assert.equal(quotes,2);assert.equal(histories,0);await service.historyTick();assert.equal(histories,1);service.stopped=true;await service.historyTick();assert.equal(histories,1);
+ const {MarketsService}=require('../dist/markets.js'),values=new Map(),service=new MarketsService({get:k=>values.get(k),set:(k,v)=>values.set(k,v)});let quotes=0,backup=0,histories=0;service.enabled=()=>true;service.refreshQuotes=async()=>quotes++;service.refreshDomesticBackup=async()=>backup++;service.refreshIndustrial=async()=>{};service.warmHistories=async()=>histories++;
+ await service.tick();await service.tick();assert.equal(quotes,2);assert.equal(backup,2);assert.equal(histories,0);await service.historyTick();assert.equal(histories,1);service.stopped=true;await service.tick();await service.historyTick();assert.equal(backup,2);assert.equal(histories,1);
 });

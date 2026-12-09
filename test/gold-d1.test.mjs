@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import model from '../engine/gold-d1.cjs';
 import archive from '../engine/gold-d1-archive.cjs';
@@ -220,4 +225,101 @@ test('a calendar correction preserves the issued forecast when the actual next c
  assert.equal(replay.price,issued.price);
  assert.equal(replay.issuedAt,issued.issuedAt);
  assert.equal(replay.targetStatus,'observed');
+});
+
+test('observed closes settle issued D1 forecasts even when factors cannot be used for training', t => {
+ const input = sample();
+ const origin = input.spotCloses.at(-32), target = input.spotCloses.at(-31);
+ const issuanceInput = {...input, asOfDate: origin.date, nextSessionDate: target.date, nextSessionBasis: 'scheduled'};
+ const issuedArchive = archive.build(issuanceInput);
+ const sourceId = 'a'.repeat(64);
+ const issued = issuedArchive.records.at(-1);
+ issued.issuedAt = origin.date + 'T21:00:00Z';
+ assert.equal(issued.originDate, origin.date);
+ assert.equal(issued.actual, null);
+ const settled = {...issued, actual: target.price, targetStatus: 'observed'};
+
+ const cutoff = new Date(Date.parse(origin.date) - 8 * 86400000).toISOString().slice(0, 10);
+ const missingRows = input.featureRows.map(row => row.date >= cutoff && row.date < origin.date
+  ? {...row, values: [null, ...row.values.slice(1)]} : row);
+ for (const reduced of [
+  {...input, featureRows: missingRows},
+  {...input, eligibleDates: input.eligibleDates.filter(date => date !== origin.date)},
+ ]) {
+  const replay = calculate({...reduced, issued: [issued]});
+  assert.deepEqual(replay.find(row => row.originDate === origin.date), settled);
+  assert.ok(replay.some(row => row.trainingCutoff > issued.trainingCutoff));
+  assert.deepEqual(replay.filter(row => row.originDate !== origin.date), calculate(reduced));
+ }
+ assert.deepEqual(calculate({...input, featureRows: [], issued: [issued]}), [settled]);
+ const pending = calculate({...issuanceInput, featureRows: [], nextSessionDate: null, issued: [issued]});
+ assert.deepEqual(pending, [issued]);
+
+ const dir = mkdtempSync(path.join(tmpdir(), 'chart-d1-settlement-'));
+ t.after(() => rmSync(dir, {recursive: true, force: true}));
+ const online = path.join(dir, 'gold-d1-online');
+ const snapshot = path.join(dir, 'snapshot.json');
+ const collector = path.join(dir, 'fixture-collector');
+ mkdirSync(online);
+ writeFileSync(snapshot, JSON.stringify({series: {}}));
+ writeFileSync(collector, '#!/bin/sh\nexit 0\n', {mode: 0o700});
+ const initial = {...issuedArchive, sourceId, profile: 'online_reconstruction'};
+ const archiveFile = path.join(dir, archive.FILE);
+ const inputFile = path.join(online, 'input-' + sourceId + '.json');
+ const observations = path.join(online, 'observations.json');
+ const pinned = JSON.stringify({...issuanceInput, sourceId});
+ writeFileSync(archiveFile, JSON.stringify(initial));
+ writeFileSync(inputFile, pinned);
+ const update = {
+  ...input, asOfDate: target.date, venues: [], sources: {}, cpi: [], dailyOhlc: [],
+  spotCloses: [{date: origin.date, price: origin.price + 100}, target],
+ };
+ writeFileSync(observations, JSON.stringify(update));
+ const refresh = fileURLToPath(new URL('../tools/refresh-gold-d1.cjs', import.meta.url));
+ execFileSync(process.execPath, [refresh, snapshot, dir, collector]);
+ const readArchive = () => JSON.parse(readFileSync(archiveFile, 'utf8'));
+ const replayed = readArchive();
+ assert.ok(initial.records.length > 1);
+ assert.deepEqual(replayed.records, [...initial.records.slice(0, -1), settled]);
+ assert.deepEqual(replayed.prices, [...initial.prices, {date: target.date, value: target.price}]);
+ assert.deepEqual(replayed.factorSeries, initial.factorSeries);
+ assert.deepEqual(replayed.candles, initial.candles);
+ assert.equal(replayed.sourceId, sourceId);
+ assert.equal(replayed.asOfDate, initial.asOfDate);
+ assert.equal(readFileSync(inputFile, 'utf8'), pinned);
+ assert.equal(archive.chart(replayed, new Date(target.date + 'T22:00:00Z')).records.at(-1).actual, target.price);
+ const condition = () => JSON.parse(readFileSync(path.join(online, 'status.json'), 'utf8')).condition;
+ assert.equal(condition(), 'macro_unavailable');
+ writeFileSync(observations, JSON.stringify({...update, cpi: [['2021-12-01', 100]],
+  sources: {cpi: {error: 'source_unavailable'}}}));
+ execFileSync(process.execPath, [refresh, snapshot, dir, collector]);
+ assert.deepEqual(readArchive(), replayed);
+ assert.equal(condition(), 'macro_unavailable');
+
+ // Supply reconstructed synthetic features to isolate the publication gate.
+ const fixture = path.join(dir, 'reconstructed.cjs');
+ const featuresModule = fileURLToPath(new URL('../engine/gold-d1-features.cjs', import.meta.url));
+ writeFileSync(fixture, 'require(' + JSON.stringify(featuresModule) + ').reconstruct = (_, input) => input.dailyOhlc;');
+ const rebuild = rows => {
+  writeFileSync(observations, JSON.stringify({
+   ...update, cpi: [['2021-12-01', 100]], dailyOhlc: rows,
+   spotCloses: input.spotCloses.filter(row => row.date <= target.date),
+  }));
+  execFileSync(process.execPath, ['--require', fixture, refresh, snapshot, dir, collector]);
+ };
+ rebuild(missingRows.filter(row => row.date < origin.date));
+ assert.equal(condition(), 'insufficient_training');
+ assert.deepEqual(readArchive(), replayed);
+ const priorOrigin = initial.records.at(-25).originDate;
+ const priorCutoff = new Date(Date.parse(priorOrigin) - 8 * 86400000).toISOString().slice(0, 10);
+ rebuild(input.featureRows.filter(row => row.date < priorCutoff || row.date >= priorOrigin));
+ assert.equal(condition(), 'insufficient_training');
+ assert.deepEqual(readArchive(), replayed);
+ rebuild(input.featureRows);
+ const recovered = readArchive();
+ assert.equal(condition(), 'ready');
+ assert.notEqual(recovered.sourceId, sourceId);
+ assert.ok(!recovered.settlementOnly);
+ assert.deepEqual(recovered.records.find(row => row.originDate === origin.date), settled);
+ assert.equal(readFileSync(inputFile, 'utf8'), pinned);
 });

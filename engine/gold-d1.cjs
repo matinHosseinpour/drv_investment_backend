@@ -127,14 +127,22 @@ function ordered(rows) {
  return result;
 }
 
+function replayPublished(published, targetDate, actual, nextSessionBasis) {
+ if (!isPrice(published.price) || !isPrice(published.baselinePrice)) throw Error('INVALID_D1_PRICE');
+ return {...published, targetDate, actual,
+  ...(published.targetStatus ? {targetStatus: actual === null ? nextSessionBasis || published.targetStatus : 'observed'} : {}),
+ };
+}
+
 // eligibleDates is the complete-case session mask from the historical reference.
 // The prediction uses only a genuine NY close, even when the target is unresolved.
 function calculate({
  featureRows, spotCloses, venues = [], eligibleDates, asOfDate,
  nextSessionDate = null, issued = [], forecastAll = false,
  selectedFeatureIds, nextSessionBasis,
-}) {
+}, readiness) {
  const selected=selection(selectedFeatureIds),indices=selected.baselineIds.map(id=>FEATURES.indexOf(id));
+ if (readiness) readiness.anchorReady = false;
  if (!validDate(asOfDate)) throw Error('INVALID_D1_AS_OF');
  if (!Array.isArray(eligibleDates) || eligibleDates.some(date => !validDate(date))) throw Error('INVALID_D1_ELIGIBILITY');
  if (nextSessionDate !== null && (!validDate(nextSessionDate) || !weekday(nextSessionDate) ||
@@ -152,9 +160,23 @@ function calculate({
  let featureIndex = -1, month = null, fit = null, correction = null, baselineCount = 0, residualCount = 0;
  for (let i = 0; i < spots.length; i++) {
   const origin = spots[i], next = spots[i + 1];
+  const issuedRow = issuedByOrigin.get(origin.date);
   const targetDate = next?.date ?? nextSessionDate;
+  const latestTarget = addDays(origin.date, 4);
+  const actual = next?.price ?? null;
+  // Replay issued prices separately from the training and new-forecast gates.
+  // Retain a pending issue until a genuine close can settle it.
+  if (issuedRow) {
+   const issuedTarget = !next && issuedRow.actual != null ? issuedRow.targetDate : targetDate ?? issuedRow.targetDate;
+   if (issuedTarget <= latestTarget) {
+    records.push(replayPublished(issuedRow, issuedTarget, actual ?? issuedRow.actual ?? null, nextSessionBasis));
+   }
+  }
+  const canForecast = targetDate && targetDate <= latestTarget;
+  const checkAnchor = readiness && origin.date === asOfDate;
+  if (!canForecast && !checkAnchor) continue;
   const trainingEligible = eligible.has(origin.date);
-  if ((!trainingEligible && !forecastAll) || !targetDate || targetDate > addDays(origin.date, 4)) continue;
+  if (!trainingEligible && !forecastAll) continue;
   const latestFeature = addDays(origin.date, -1);
   while (features[featureIndex + 1]?.date <= latestFeature) featureIndex++;
   const row = features[featureIndex];
@@ -167,21 +189,21 @@ function calculate({
    fit = baselineCount >= 750 ? ridge(training.slice(0, baselineCount), 4) : null;
    correction = residualCount >= 200 ? ridge(residuals.slice(0, residualCount), 1) : null;
   }
-  const actual = next?.price ?? null;
+  if (checkAnchor) readiness.anchorReady = fit !== null;
+  if (!canForecast) continue;
   const y = actual === null ? null : 100 * (Math.log(actual) - Math.log(origin.price));
   if (y !== null && trainingEligible) training.push({targetDate, x: indices.map(index=>row.values[index]), y});
   if (!fit) continue;
   const signal = market.get(origin.date);
-  const published = issuedByOrigin.get(origin.date) || previous.get(origin.date + ':' + targetDate);
+  const published = issuedRow || previous.get(origin.date + ':' + targetDate);
   const output = published || forecastPrice(origin.price, indices.map(index=>row.values[index]), fit, selected.correction?signal?.value:null, correction);
   if(!published)output.appliedModel=output.appliedModel===CANDIDATE?selected.model:selected.baseline;
   if (!isPrice(output.price) || !isPrice(output.baselinePrice)) throw Error('INVALID_D1_PRICE');
   if (y !== null && trainingEligible && signal?.gridComplete) {
    residuals.push({targetDate, x: [signal.value], y: y - output.baselineReturn});
   }
-  records.push(published ? {...published, targetDate, actual,
-   ...(published.targetStatus ? {targetStatus: actual === null ? nextSessionBasis || published.targetStatus : 'observed'} : {}),
-  } : {
+  if (issuedRow) continue;
+  records.push(published ? replayPublished(published, targetDate, actual, nextSessionBasis) : {
    originDate: origin.date, targetDate, featureDate: row.date, originGold: origin.price, actual,
    ...output, trainingCutoff: month, trainingCount: baselineCount, residualCount,
    selectionKey:selected.featureIds.join(','),

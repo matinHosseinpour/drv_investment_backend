@@ -2,7 +2,7 @@
 
 const {BASELINE, CANDIDATE, FEATURES, REVISION, selection, calculate} = require('./gold-d1.cjs');
 const factors = require('./gold-d1-factors.cjs');
-const {validDate} = require('./gold-ridge-engine.js');
+const {addDays, validDate} = require('./gold-ridge-engine.js');
 
 const FILE = 'gold-d1.json';
 const SCHEMA = 'gold_d1_archive_1';
@@ -16,7 +16,6 @@ const nyClose = new Intl.DateTimeFormat('sv-SE', {
 // A genuinely observed next session supersedes that date (e.g. after a holiday).
 function liveInput(input, now = new Date()) {
  if (!validDate(input.asOfDate)) throw Error('INVALID_D1_AS_OF');
- const {addDays} = require('./gold-ridge-engine.js');
  const local = nyClose.format(now);
  let scheduled = addDays(input.asOfDate, 1);
  while ([0, 6].includes(new Date(scheduled + 'T12:00:00Z').getUTCDay())) scheduled = addDays(scheduled, 1);
@@ -28,17 +27,39 @@ function liveInput(input, now = new Date()) {
   nextSessionBasis: valid ? confirmed ? 'session_observed' : 'scheduled' : null};
 }
 
-function build(input,{includeFactors=true}={}) {
- if (!Array.isArray(input.featureIds) || input.featureIds.join(' ') !== FEATURES.join(' ')) {
-  throw Error('INVALID_D1_FEATURE_ORDER');
- }
- const records = calculate(input);
- if (!records.length) throw Error('NO_D1_FORECASTS');
- const prices = input.spotCloses.filter(row => row.date <= input.asOfDate &&
+function observedPrices(spotCloses, asOfDate) {
+ return spotCloses.filter(row => validDate(row.date) && row.date <= asOfDate &&
   Number.isFinite(row.price) && row.price > 0 &&
   ![0, 6].includes(new Date(row.date + 'T12:00:00Z').getUTCDay()))
   .sort((a, b) => a.date.localeCompare(b.date))
   .map(({date, price}) => ({date, value: price}));
+}
+
+// Overlay published closes on a retained vintage without making them model inputs.
+function settleArchive(archive, observations) {
+ const byDate = new Map(archive.prices.map(row => [row.date, row]));
+ for (const row of observations) {
+  if (row.date > archive.asOfDate && !byDate.has(row.date)) byDate.set(row.date, row);
+ }
+ const prices = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+ const records = archive.records.map(row => {
+  if (!row.issuedAt || row.actual !== null) return row;
+  const close = prices.find(price => price.date > row.originDate);
+  if (!close || close.date > addDays(row.originDate, 4)) return row;
+  return {...row, targetDate: close.date, actual: close.value, ...(row.targetStatus ? {targetStatus: 'observed'} : {})};
+ });
+ if (archive.settlementOnly && prices.length === archive.prices.length &&
+     records.every((row, i) => row === archive.records[i])) return archive;
+ return {...archive, prices, records, settlementOnly: true};
+}
+
+function build(input,{includeFactors=true,readiness}={}) {
+ if (!Array.isArray(input.featureIds) || input.featureIds.join(' ') !== FEATURES.join(' ')) {
+  throw Error('INVALID_D1_FEATURE_ORDER');
+ }
+ const records = calculate(input, readiness);
+ if (!records.length) throw Error('NO_D1_FORECASTS');
+ const prices = observedPrices(input.spotCloses, input.asOfDate);
  const selected=selection(input.selectedFeatureIds);
  const observed=new Map(prices.map(r=>[r.date,r.value]));
  const candles=(input.spotCandles||[]).filter(r=>r.ohlcValid===true&&observed.get(r.date)===r.close&&
@@ -88,4 +109,4 @@ function factorContext(archive,ids,start,end,now=new Date()){
  const local=nyClose.format(now);
  return factors.context(archive,ids,start,end,date=>local>=date+' 16:00');
 }
-module.exports = {FILE, build, chart, factorContext, liveInput};
+module.exports = {FILE, build, chart, factorContext, liveInput, observedPrices, settleArchive};

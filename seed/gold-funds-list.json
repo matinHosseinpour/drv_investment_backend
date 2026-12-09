@@ -1,0 +1,253 @@
+{
+  "sourceUrl": "https://alanchand.com/gold-fund",
+  "retrievedAt": "2026-12-09T12:31:00.095Z",
+  "items": [
+    {
+      "slug": "ayar",
+      "symbol": "عیار",
+      "name": "صندوق طلای عیار مفید",
+      "sourceUrl": "https://alanchand.com/gold-fund/ayar",
+      "instrument": "34144395039913458"
+    },
+    {
+      "slug": "tala",
+      "symbol": "طلا",
+      "name": "صندوق طلای لوتوس پارسیان",
+      "sourceUrl": "https://alanchand.com/gold-fund/tala",
+      "instrument": "46700660505281786"
+    },
+    {
+      "slug": "riton",
+      "symbol": "ریتون",
+      "name": "صندوق س. کالای پاسارگاد",
+      "sourceUrl": "https://alanchand.com/gold-fund/riton",
+      "instrument": "14035144070182412"
+    },
+    {
+      "slug": "kahroba",
+      "symbol": "کهربا",
+      "name": "صندوق س. کالای کهربا",
+      "sourceUrl": "https://alanchand.com/gold-fund/kahroba",
+      "instrument": "25559236668122210"
+    },
+    {
+      "slug": "ganj",
+      "symbol": "گنج",
+      "name": "صندوق س. سیمای کاردان",
+      "sourceUrl": "https://alanchand.com/gold-fund/ganj",
+      "instrument": "58514988269776425"
+    },
+    {
+      "slug": "mesghal",
+      "symbol": "مثقال",
+      "name": "صندوق س.کالای آگاه",
+      "sourceUrl": "https://alanchand.com/gold-fund/mesghal",
+      "instrument": "32469128621155736"
+    },
+    {
+      "slug": "roz-toranj",
+      "symbol": "رز ترنج",
+      "name": "صندوق س.کالای ترنج",
+      "sourceUrl": "https://alanchand.com/gold-fund/roz-toranj",
+      "instrument": "20244389840999638"
+    },
+    {
+      "slug": "tabesh",
+      "symbol": "تابش",
+      "name": "صندوق س.کالای تابان تمدن",
+      "sourceUrl": "https://alanchand.com/gold-fund/tabesh",
+      "instrument": "9089296888187061"
+    },
+    {
+      "slug": "zarvan",
+      "symbol": "زروان",
+      "name": "صندوق س.کالای ویستا",
+      "sourceUrl": "https://alanchand.com/gold-fund/zarvan",
+      "instrument": "28255729477187163"
+    },
+    {
+      "slug": "derakhshan",
+      "symbol": "درخشان",
+      "name": "صندوق س.کالای آبان",
+      "sourceUrl": "https://alanchand.com/gold-fund/derakhshan",
+      "instrument": "61805666737517582"
+    },
+    {
+      "slug": "zar",
+      "symbol": "زر",
+      "name": "صندوق س.کالای امید ثروت ایران",
+      "sourceUrl": "https://alanchand.com/gold-fund/zar",
+      "instrument": "33254899395816171"
+    },
+    {
+      "slug": "gohar",
+      "symbol": "گوهر",
+      "name": "صندوق س.کالای کیان",
+      "sourceUrl": "https://alanchand.com/gold-fund/gohar",
+      "instrument": "12390706505809150"
+    },
+    {
+      "slug": "zomorod",
+      "symbol": "زمرد",
+      "name": "صندوق س.کالای زمرد بیدار",
+      "sourceUrl": "https://alanchand.com/gold-fund/zomorod",
+      "instrument": "64795751499397128"
+    },
+    {
+      "slug": "jam-tala",
+      "symbol": "جام طلا",
+      "name": "صندوق س.مبتنی بر کالای فارابی",
+      "sourceUrl": "https://alanchand.com/gold-fund/jam-tala",
+      "instrument": "35389487611786089"
+    },
+    {
+      "slug": "nafis",
+      "symbol": "نفیس",
+      "name": "صندوق س.کالای صبا",
+      "sourceUrl": "https://alanchand.com/gold-fund/nafis",
+      "instrument": "4626686276232042"
+    },
+    {
+      "slug": "zarfam",
+      "symbol": "زرفام",
+      "name": "صندوق س.کالای آشنا",
+      "sourceUrl": "https://alanchand.com/gold-fund/zarfam",
+      "instrument": "33144542989832366"
+    },
+    {
+      "slug": "lian",
+      "symbol": "لیان",
+      "name": "صندوق س.کالای دیبای معیار",
+      "sourceUrl": "https://alanchand.com/gold-fund/lian",
+      "instrument": "6362118829011821"
+    },
+    {
+      "slug": "atash",
+      "symbol": "آتش",
+      "name": "صندوق س.کالای کهکشان فیروزه",
+      "sourceUrl": "https://alanchand.com/gold-fund/atash",
+      "instrument": "56987424987755487"
+    },
+    {
+      "slug": "golda",
+      "symbol": "گلدا",
+      "name": "صندوق س.کالای پاداش",
+      "sourceUrl": "https://alanchand.com/gold-fund/golda",
+      "instrument": "48968268685622891"
+    },
+    {
+      "slug": "emerald",
+      "symbol": "امرالد",
+      "name": "صندوق س. کالای کیمیا",
+      "sourceUrl": "https://alanchand.com/gold-fund/emerald",
+      "instrument": "30895446582685604"
+    },
+    {
+      "slug": "nab",
+      "symbol": "ناب",
+      "name": "صندوق س.پشتوانه طلا نهایت نگر",
+      "sourceUrl": "https://alanchand.com/gold-fund/nab",
+      "instrument": "30582275818828857"
+    },
+    {
+      "slug": "alton",
+      "symbol": "آلتون",
+      "name": "صندوق س. کالای آسمان",
+      "sourceUrl": "https://alanchand.com/gold-fund/alton",
+      "instrument": "28374437855144739"
+    },
+    {
+      "slug": "javaher",
+      "symbol": "جواهر",
+      "name": "صندوق س.کالای دنای زاگرس",
+      "sourceUrl": "https://alanchand.com/gold-fund/javaher",
+      "instrument": "38544104313215500"
+    },
+    {
+      "slug": "rozgold",
+      "symbol": "رزگلد",
+      "name": "صندوق س. کالای آرمان آتی",
+      "sourceUrl": "https://alanchand.com/gold-fund/rozgold",
+      "instrument": "17244733069907210"
+    },
+    {
+      "slug": "zargar",
+      "symbol": "زرگر",
+      "name": "صندوق س.کالای کارآمد",
+      "sourceUrl": "https://alanchand.com/gold-fund/zargar",
+      "instrument": "16817885126368964"
+    },
+    {
+      "slug": "mehrgold",
+      "symbol": "مهرگلد",
+      "name": "صندوق س. کالای نفیس مهرگان",
+      "sourceUrl": "https://alanchand.com/gold-fund/mehrgold",
+      "instrument": "48961821709187018"
+    },
+    {
+      "slug": "dafineh",
+      "symbol": "دفینه",
+      "name": "صندوق س.کالای سینا",
+      "sourceUrl": "https://alanchand.com/gold-fund/dafineh",
+      "instrument": "13117618204212939"
+    },
+    {
+      "slug": "ghirat",
+      "symbol": "قیراط",
+      "name": "صندوق س.کالای درفش دماوند",
+      "sourceUrl": "https://alanchand.com/gold-fund/ghirat",
+      "instrument": "6237807001018762"
+    },
+    {
+      "slug": "goldis",
+      "symbol": "گلدیس",
+      "name": "صندوق س.پشتوانه طلا گلدیس نوین",
+      "sourceUrl": "https://alanchand.com/gold-fund/goldis",
+      "instrument": "68376789401977331"
+    },
+    {
+      "slug": "zariran",
+      "symbol": "زریران",
+      "name": "صندوق س. کالای داریوش",
+      "sourceUrl": "https://alanchand.com/gold-fund/zariran",
+      "instrument": "7171962866271439"
+    },
+    {
+      "slug": "negin-fars",
+      "symbol": "نگین فارس",
+      "name": "صندوق س.طلا زردیس خلیج فارس",
+      "sourceUrl": "https://alanchand.com/gold-fund/negin-fars",
+      "instrument": "53514992320442853"
+    },
+    {
+      "slug": "ghollak-gold",
+      "symbol": "قلک گلد",
+      "name": "صندوق س. کالای قلک",
+      "sourceUrl": "https://alanchand.com/gold-fund/ghollak-gold",
+      "instrument": "20611778787745873"
+    },
+    {
+      "slug": "miras",
+      "symbol": "میراث",
+      "name": "صندوق س.کالای کوروش",
+      "sourceUrl": "https://alanchand.com/gold-fund/miras",
+      "instrument": "53633583359422860"
+    },
+    {
+      "slug": "dorna",
+      "symbol": "درنا",
+      "name": "صندوق س.پشتوانه طلای درنا",
+      "sourceUrl": "https://alanchand.com/gold-fund/dorna",
+      "instrument": "17248898258246807"
+    },
+    {
+      "slug": "hamyan",
+      "symbol": "همیان",
+      "name": "صندوق س.پشتوانه طلا همیان سپهر",
+      "sourceUrl": "https://alanchand.com/gold-fund/hamyan",
+      "instrument": "50072269736641214"
+    }
+  ],
+  "identitySourceUrl": "https://cdn.tsetmc.com/api/ClosingPrice/GetMarketWatch",
+  "identityCheckedDate": "2026-12-09"
+}

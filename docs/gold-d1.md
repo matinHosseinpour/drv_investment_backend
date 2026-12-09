@@ -59,6 +59,13 @@ training sample. The report's adjusted and baseline rows retain separate
 model IDs. Vendor entitlement, eventual coverage and publication delays can
 vary. Source gaps remain absent.
 
+If required coverage is incomplete, the refresh keeps the last published
+forecast archive and its pinned calculation input. New observed closes can
+settle pending issues and appear in the price series, while the feature series
+and training window stay at the pinned input date. The daily endpoint serves
+the retained default history. Custom selections replay historical fits from
+the same input and use the new closes only to settle existing issues.
+
 With the automated job enabled, its normalized state and atomically published
 forecast go in the backend's usual storage directory. Operators can run the
 same worker once against a validated application snapshot:

@@ -54,7 +54,23 @@ try{
    await page.getByRole('button',{name:'بازگشت به پنل خودم',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.panel-session-banner'));
    const staleBack=await request(await cookie(),'/chart-board','PUT',{},writeCtx);assert.equal(staleBack.code,'PANEL_CONTEXT_CHANGED');
    assert.ok(!(await identity()).user.panelView);assert.ok(!(await context.cookies()).some(c=>c.name==='gold_panel_actor'));assert.deepEqual(errors,[]);
-   proof.push({engine,width,readOnly:true,writeTargetOnly:true,returnSameSession:true,allPages:true,audit:true});console.log(JSON.stringify(proof.at(-1)));await context.close();
+   // Expire the delegated session with its document closed so SSE cannot
+   // recover it before the next direct navigation is tested.
+   await enter('read');
+   const expired=await identity(),expiredCookie=await cookie();
+   await page.close();
+   assert.equal(db.prepare('UPDATE sessions SET expires_at=? WHERE id=?')
+    .run(new Date(Date.now()-1000).toISOString(),expired.session.id).changes,1);
+   assert.equal((await request(expiredCookie,'/auth/me')).status,401);
+   page=await context.newPage();
+   await page.goto(session.origin+'/charts/usd',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>location.pathname==='/'&&!document.querySelector('.panel-session-banner')&&
+    document.querySelector('[data-screen-ready=true]'),null,{timeout:20000});
+   const recovered=await identity();
+   assert.equal(recovered.user.id,seeded.actor.id);
+   assert.equal(recovered.session.id,(await request(session.cookie,'/auth/me')).session.id);
+   assert.ok(!(await context.cookies()).some(c=>c.name==='gold_panel_actor'));
+   proof.push({engine,width,readOnly:true,writeTargetOnly:true,returnSameSession:true,expiredReload:true,allPages:true,audit:true});console.log(JSON.stringify(proof.at(-1)));await context.close();
   }
   await browser.close();browser=null;
  }

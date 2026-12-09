@@ -4,7 +4,7 @@ const {createHash, randomUUID} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {existsSync, mkdirSync, readFileSync, readdirSync,statSync,renameSync, rmSync, writeFileSync} = require('node:fs');
 const path = require('node:path');
-const {build, FILE, liveInput} = require('../engine/gold-d1-archive.cjs');
+const {build, FILE, liveInput, observedPrices, settleArchive} = require('../engine/gold-d1-archive.cjs');
 const {CANDIDATE, FEATURES,REVISION} = require('../engine/gold-d1.cjs');
 const {reconstruct} = require('../engine/gold-d1-features.cjs');
 
@@ -43,34 +43,51 @@ function main(snapshot, output, python) {
   observations: spotCloses.length,
   eligible: eligibleDates.length,
   sources,
-  condition: !asOfDate ? 'spot_unavailable' : eligibleDates.length < 750 ? 'collecting_history' : !cpi.length ? 'macro_unavailable' : 'calculating',
+  condition: !asOfDate ? 'spot_unavailable' : eligibleDates.length < 750 ? 'collecting_history' :
+   !cpi.length || sources?.cpi?.error ? 'macro_unavailable' : 'calculating',
  };
- if (status.condition !== 'calculating') {
-  write(statusFile, status);
-  return status;
+ const onlineArchive = archive?.profile === 'online_reconstruction' ? archive : null;
+ function retain(condition) {
+  const incomplete = {...status, condition};
+  if (onlineArchive) {
+   const retained = settleArchive(onlineArchive, asOfDate ? observedPrices(spotCloses, asOfDate) : []);
+   if (retained !== onlineArchive) write(path.join(output, FILE), retained);
+   incomplete.predictions = retained.records.length;
+   incomplete.adjusted = retained.records.filter(row => row.appliedModel === CANDIDATE).length;
+  }
+  write(statusFile, incomplete);
+  return incomplete;
  }
+ if (status.condition !== 'calculating') return retain(status.condition);
+ if (asOfDate < (onlineArchive?.prices.at(-1)?.date ?? asOfDate)) return retain('spot_unavailable');
  const featureRows = reconstruct(dataset, {asOfDate, dailyOhlc, cpi});
  const identity = createHash('sha256').update(JSON.stringify([REVISION,featureRows, spotCloses, eligibleDates, venues, nextSessionDate,spotCandles])).digest('hex');
- if (identity === previous.identity && archive?.specificationRevision===REVISION && archive.factorSeries && existsSync(path.join(directory,'input-'+identity+'.json'))) {
+ if (identity === previous.identity && !onlineArchive?.settlementOnly && archive?.specificationRevision===REVISION && archive.factorSeries && existsSync(path.join(directory,'input-'+identity+'.json'))) {
   const unchanged = {...status, identity, condition: previous.condition, adjusted: previous.adjusted, predictions: previous.predictions};
   write(statusFile, unchanged);
   return unchanged;
  }
  const forecast = liveInput({
   featureIds: FEATURES, featureRows, spotCloses, spotCandles, eligibleDates, venues, asOfDate, nextSessionDate, forecastAll:true,
-  issued: archive?.profile === 'online_reconstruction' ? archive.records.filter(row => row.issuedAt) : [],
+  issued: onlineArchive?.records.filter(row => row.issuedAt) || [],
  });
+ const readiness = {};
+ let outputArchive;
+ try { outputArchive = build(forecast, {readiness}); }
+ catch (error) {
+  if (error.message !== 'NO_D1_FORECASTS') throw error;
+  return retain('insufficient_training');
+ }
+ if (!readiness.anchorReady) return retain('insufficient_training');
+ if (onlineArchive?.specificationRevision === REVISION) {
+  const rebuiltOrigins = new Set(outputArchive.records.map(row => row.originDate));
+  if (onlineArchive.records.some(row => row.actual !== null && !rebuiltOrigins.has(row.originDate))) {
+   return retain('insufficient_training');
+  }
+ }
  // Immutable, identity-bound calculation inputs for isolated custom-subset workers.
  // Issued default forecasts are not reused for a different factor selection.
  write(path.join(directory,'input-'+identity+'.json'),{...forecast,issued:[],sourceId:identity});
- let outputArchive;
- try { outputArchive = build(forecast); }
- catch (error) {
-  if (error.message !== 'NO_D1_FORECASTS') throw error;
-  const incomplete = {...status, condition: 'insufficient_training', completeFeatures: featureRows.length};
-  write(statusFile, incomplete);
-  return incomplete;
- }
  outputArchive.profile = 'online_reconstruction';
  outputArchive.sourceId=identity;
  for (const row of outputArchive.records) {

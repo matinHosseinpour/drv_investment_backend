@@ -40,6 +40,18 @@ test('forecast-only serialization omits coefficients, source factors, model inpu
  const r={schemaVersion:'gold_multi_horizon_forecast_1',settings:{start:'2026-01-01',featureIds:['SECRET'],futureY2:4},selection:{featureIds:['SECRET'],modelId:'V22'},modelSpecifications:[{id:'V22',featureIds:['SECRET'],coef:[999]}],inputAudit:{secret:1},treasuryYields:{secret:1},fittedModels:{secret:1},records:[{date:'2026-01-02',values:[999],predictions:{V22:{price:3000,coef:[999]}}}],horizons:[{id:'1m',points:[{date:'2026-01-02',value:3000,lower:2900,upper:3100,values:[999]}],endpoint:{price:3000,coef:[999]}}]};
  const result=forecastReport(r),text=JSON.stringify(result);assert.equal(text.includes('SECRET'),false);assert.equal(text.includes('coef'),false);assert.equal(text.includes('999'),false);assert.equal(text.includes('treasuryYields'),false);assert.equal(result.horizons[0].points[0].lower,2900);assert.equal(result.records[0].predictions.V22.price,3000);
 });
+test('a forecast-only gold backtest retains results and effective origin without exposing fit inputs',()=>{
+ const report=forecastReport({
+  schemaVersion:'gold_fixed_origin_five_month_backtest_1',
+  settings:{originDate:'2024-02-04',effectiveOriginDate:'2024-02-02',trainingCutoff:'2024-02-02',featureIds:['PRIVATE']},
+  summary:{V22:{n:2,mae:10,endpointActual:null,fit:{coef:[123]}}},
+  modelSpecifications:[{id:'V22',featureIds:['PRIVATE']}],
+ });
+ assert.equal(report.settings.effectiveOriginDate,'2024-02-02');
+ assert.deepEqual(report.summary,{V22:{n:2,mae:10,endpointActual:null}});
+ assert.equal(report.settings.featureIds,undefined);
+ assert.equal(report.modelSpecifications[0].featureIds,undefined);
+});
 test('reopening a migrated store does not restore denied permissions or assign roles to new users',()=>{
  const u=create('migration_user',{roleIds:[]}),{openStore}=require('../tools/store.cjs'),again=openStore(dir);try{assert.equal(again.prepare('SELECT count(*) n FROM user_roles WHERE user_id=?').get(u.id).n,0);assert.deepEqual(again.prepare('PRAGMA foreign_key_check').all(),[]);}finally{again.close();}
 });
