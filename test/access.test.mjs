@@ -71,3 +71,46 @@ test('user list filters and statistics use the full authorized dataset with stab
 test('role assignment counts require user-reading permission and do not widen role-only readers',()=>{
  const reader=create('role_counts_reader',{roleIds:[],allow:['roles.read']}),counts=users.roles(request(root)).roles;assert.ok(counts.every(r=>Number.isSafeInteger(r.assignedUsers)));assert.ok(users.roles(request(reader)).roles.every(r=>r.assignedUsers===undefined));
 });
+
+test('direct access starts from the legacy effective view, then only changes the selected account',()=>{
+ const role=users.createRole(request(root,{name:'Direct transition',permissions:['gold.forecast.read']})).role;
+ const target=create('direct_transition',{roleIds:[role.id]});
+ const peer=create('direct_peer',{roleIds:[role.id]});
+ assert.deepEqual(target.access.permissions,['gold.chart.read','gold.forecast.read']);
+ const session=auth.session(target),peerSession=auth.session(peer);
+ const saved=users.assign(target.id,request(root,{permissions:['usd.chart.read'],revision:target.access.revision})).user;
+ assert.equal(saved.access.direct,true);
+ assert.deepEqual(saved.access.roles,[]);
+ assert.deepEqual(saved.access.permissions,['usd.chart.read']);
+ assert.equal(auth.user(session.token),null);
+ assert.ok(auth.user(peerSession.token));
+ assert.throws(()=>users.assign(target.id,request(root,{permissions:[],revision:target.access.revision})),e=>e.getStatus()===400);
+ users.updateRole(role.id,request(root,{name:role.name,permissions:['silver.chart.read'],revision:role.revision}));
+ assert.deepEqual(auth.present(target).access.permissions,['usd.chart.read']);
+ assert.deepEqual(auth.present(peer).access.permissions,['silver.chart.read']);
+ assert.throws(()=>users.assign(peer.id,request(root,{permissions:[],revision:peer.access.revision})),e=>e.getStatus()===400);
+});
+
+test('direct access respects delegate scope and validates prerequisite grants on the server',()=>{
+ const manager=create('direct_manager',{permissions:['users.write','gold.chart.read']});
+ const target=create('direct_managed',{permissions:[]});
+ assert.equal(target.access.direct,true);
+ assert.deepEqual(target.access.permissions,[]);
+ assert.throws(()=>users.assign(target.id,request(manager,{permissions:['gold.forecast.read'],revision:target.access.revision})),e=>e.getStatus()===403);
+ assert.throws(()=>users.assign(manager.id,request(manager,{permissions:[],revision:manager.access.revision})),e=>e.getStatus()===403);
+ const saved=users.assign(target.id,request(root,{permissions:['gold.forecast.read'],revision:target.access.revision})).user;
+ assert.deepEqual(saved.access.permissions,['gold.chart.read','gold.forecast.read']);
+ assert.throws(()=>users.assign(saved.id,request(root,{permissions:['unknown.read'],revision:saved.access.revision})),e=>e.getStatus()===400);
+});
+
+test('a primary administrator can disable ordinary permissions while access recovery remains available',()=>{
+ const admin=auth.create({username:'direct_admin',name:'مدیر آزمایشی',password},'admin');
+ assert.equal(policy.can(admin,'usd.chart.read'),true);
+ assert.throws(()=>users.assign(admin.id,request(root,{permissions:[],revision:admin.access.revision})),e=>e.getStatus()===400);
+ const saved=users.assign(admin.id,request(root,{permissions:['users.write','gold.chart.read'],revision:admin.access.revision})).user;
+ assert.equal(policy.can(saved,'usd.chart.read'),false);
+ assert.equal(policy.can(saved,'support.inbox'),false);
+ assert.equal(policy.can(saved,'gold.chart.read'),true);
+ assert.equal(policy.can(saved,'users.read'),true);
+ assert.equal(policy.can(saved,'users.write'),true);
+});

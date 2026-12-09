@@ -27,7 +27,7 @@ function dependencies(id){if(id==='gold_funds.trade')return ['gold_funds.read'];
 function normalize(values){if(!Array.isArray(values)||values.length>permissions.length||values.some(v=>typeof v!=='string'||!known.has(v)))throw Error('INVALID_PERMISSIONS');const result=new Set(values);for(const id of result)for(const d of dependencies(id))result.add(d);return [...result].sort();}
 function effective(grants,deny=[]){const result=new Set(normalize(grants));for(const id of deny)result.delete(id);let changed;do{changed=false;for(const id of result)if(dependencies(id).some(d=>!result.has(d))){result.delete(id);changed=true;}}while(changed);return [...result].sort();}
 function resolve(role,grants,deny=[]){const assigned=effective(grants,deny);return role==='admin'?[...new Set([...permissions.filter(p=>!explicitOnly.has(p.id)).map(p=>p.id),...assigned])].sort():assigned;}
-function can(user,id){return known.has(id)&&((user?.role==='admin'&&!explicitOnly.has(id))||user?.access?.permissions?.includes(id)===true);}
+function can(user,id){return known.has(id)&&((user?.role==='admin'&&!user.access?.direct&&!explicitOnly.has(id))||user?.access?.permissions?.includes(id)===true);}
 function requirePermission(user,id){if(!can(user,id))throw Error('PERMISSION_DENIED');}
 const chartPermissions=permissions.filter(p=>resources.some(r=>r.id===p.resource)&&!p.id.endsWith('.drawings.write')).map(p=>p.id);
 const presets=[

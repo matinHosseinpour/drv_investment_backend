@@ -90,8 +90,9 @@ if(!db.prepare('PRAGMA table_info(invites)').all().some(c=>c.name==='role_ids'))
 db.exec(`
 CREATE TABLE IF NOT EXISTS access_roles(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE,description TEXT NOT NULL,permissions TEXT NOT NULL,system INTEGER NOT NULL DEFAULT 0,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS user_roles(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role_id TEXT NOT NULL REFERENCES access_roles(id) ON DELETE RESTRICT,PRIMARY KEY(user_id,role_id));
-CREATE TABLE IF NOT EXISTS user_access(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,allow TEXT NOT NULL DEFAULT '[]',deny TEXT NOT NULL DEFAULT '[]',revision INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS user_access(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,allow TEXT NOT NULL DEFAULT '[]',deny TEXT NOT NULL DEFAULT '[]',revision INTEGER NOT NULL DEFAULT 1,direct INTEGER NOT NULL DEFAULT 0);
 `);
+if(!db.prepare('PRAGMA table_info(user_access)').all().some(c=>c.name==='direct'))db.exec('ALTER TABLE user_access ADD COLUMN direct INTEGER NOT NULL DEFAULT 0');
 db.transaction(()=>{
  const {presets}=require('../engine/access.cjs'),now=new Date().toISOString();
  for(const r of presets)db.prepare('INSERT OR IGNORE INTO access_roles(id,name,description,permissions,system,created_at,updated_at) VALUES(?,?,?,?,1,?,?)').run(r.id,r.name,r.description,JSON.stringify(r.permissions),now,now);

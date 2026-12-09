@@ -1,401 +1,110 @@
 {
-  "version": "1.6.1",
-  "title": "پایداری داده و پیش‌بینی نمودارها",
+  "version": "1.6.2",
+  "title": "مدیریت مستقیم دسترسی کاربران",
   "base": {
-    "front": "af12d265c9cd75768b730c675977a5eccefdb5b5",
-    "backend": "f706c734ae2c3f4e9a01c917491cb7018321c7e6"
+    "front": "eeae305396b1374f613bcbee277a8319af25b302",
+    "backend": "784c6435b334f2700c2e395d61bae4d39ace6cab"
   },
   "changes": [
     {
-      "target": "gold-funds",
-      "summary": "از منوی اصلی صندوق‌های طلای ایران را باز کنید. بازده تا 3 صندوق را در تاریخ‌های مشترک با طلای 18 عیار یا سکه مقایسه کنید. مبنای قیمت و ضرایب وقفه کنار نتیجه آمده‌اند. ترکیب دارایی، موجودی نقد و سود و زیان با تاریخ و پیوند کدال نمایش داده می‌شوند. اگر دوره‌های مالی یکسان نباشند، کنار ارقام مشخص است."
+      "target": "users",
+      "summary": "از فهرست کاربران، حساب موردنظر را باز کنید تا مستقیم به دسترسی‌های همان کاربر برسید."
     },
     {
-      "target": "gold-funds-review",
-      "summary": "بالای صفحه پوشش قیمت، NAV و کدال را جدا ببینید. گزینه‌های ورود و خروج برای صندوق‌های پرمعامله با قیمت و NAV هم‌روز، بر اساس اختلاف قیمت با NAV مرتب می‌شوند. تاریخ و دلیل کنار هر گزینه است."
+      "target": "user-access",
+      "summary": "دسترسی‌های هر کاربر در فهرست‌های عنوان‌دار نمایش داده می‌شوند. هر سوییچ را جداگانه روشن یا خاموش کنید و تغییرات را ذخیره کنید. تنظیم پیش‌نیازها خودکار است و ذخیره، نشست‌های همان کاربر را پایان می‌دهد."
     },
     {
-      "target": "gold-funds-paper",
-      "summary": "در خود صفحهٔ صندوق‌ها با کیف پول مجازی ریالی، خرید یا فروش تعداد صحیح واحد را پیش‌نمایش و ثبت کنید. موجودی، دارایی‌ها و سابقه در همان بخش دیده می‌شوند. ثبت به مجوز معامله و مظنهٔ تازهٔ بورس نیاز دارد."
+      "target": "user-create",
+      "summary": "هنگام افزودن کاربر، دسترسی‌های اولیه را مستقیماً از همان فهرست انتخاب کنید."
+    },
+    {
+      "target": "user-profile",
+      "summary": "اطلاعات هویتی و تماس در بخش اطلاعات حساب و تنظیم دسترسی‌ها در بخش دسترسی‌ها قرار دارند."
     },
     {
       "target": "navigation",
-      "summary": "منوی اصلی در سه گروه میز کار، تحلیل و داده، و حساب و سامانه قرار گرفته است. فاصلهٔ گزینه‌ها و حالت انتخاب در سایدبار و منوی موبایل یکدست شده‌اند. ورود به صندوق‌های طلا به مجوز همان بخش نیاز دارد."
-    },
-    {
-      "target": "workspace-jump",
-      "summary": "در نمودارهای من، نام هر بخش از نمودارهای آن می‌آید. بین نمودارهای موجود از کنار عنوان صفحه در دسکتاپ یا دکمهٔ پرش به نمودار در موبایل جابه‌جا شوید."
-    },
-    {
-      "target": "chart",
-      "summary": "ظاهر کارت‌ها و کنترل‌های برنامه در تم روشن و تیره یکدست شده است. نمودار اونس کندل‌های بستهٔ 1 دقیقه و 1 ساعت را با زمان تهران نمایش می‌دهد و بازهٔ انتخابی را هنگام دریافت داده حفظ می‌کند. حرکت دو انگشت روی سطح نمودار، بزرگ‌نمایی همان نمودار را کنترل می‌کند."
-    },
-    {
-      "target": "usd",
-      "summary": "نوار مقادیر بازهٔ فعال را نشان می‌دهد. هنگام اختلال در دریافت نرخ اصلی دلار، منبع پشتیبان و زمان انتشار نرخ در نمودار مشخص‌اند."
-    },
-    {
-      "target": "usd-sources",
-      "summary": "اگر همهٔ دریافت‌های انجام‌شدهٔ منابع دلار ناموفق باشند، به‌روزرسانی با وضعیت ناموفق ثبت می‌شود و پیش‌بینی تازه‌ای از همان نوبت صادر نمی‌شود."
-    },
-    {
-      "target": "factors",
-      "summary": "در جزئیات عوامل، مقدار و واحد هر عامل برای روز فعال حتی با رسم خاموش در دسترس است."
-    },
-    {
-      "target": "horizons",
-      "summary": "نوار مقادیر نمودار در نمای افق‌ها دادهٔ بازه و نقطهٔ فعال را نشان می‌دهد."
-    },
-    {
-      "target": "gold-d1",
-      "summary": "هنگام کمبود دادهٔ عوامل، تاریخچه و نسخهٔ ورودی پیش‌بینی یک‌سشن اونس حفظ می‌شوند و پایانی واقعی با همان قیمت و زمان صدور اولیه به پیش‌بینی وصل می‌شود."
-    },
-    {
-      "target": "iran-gold",
-      "summary": "تاریخچهٔ طلای 18 عیار هنگام اختلال پیش‌بینی حفظ می‌شود. در صورت دریافت نرخ پشتیبان، نام منبع و زمان انتشار کنار نمودار دیده می‌شود."
-    },
-    {
-      "target": "markets",
-      "summary": "در صورت اختلال نرخ اصلی دلار و طلای 18 عیار، آخرین مشاهدهٔ نرخ‌سنج با زمان منبع در دسترس است. نرخ کهنه برچسب آخرین نرخ دارد."
-    },
-    {
-      "target": "monitoring",
-      "summary": "وضعیت دریافت نرخ پشتیبان دلار و طلای 18 عیار جداگانه ثبت می‌شود. در دسترس بودن پاسخ و تازگی نرخ جدا بررسی می‌شوند."
-    },
-    {
-      "target": "backtest",
-      "summary": "مبدأ مؤثر، پایان مسیر، تعداد مشاهدات قابل مقایسه و خطای بک‌تست اونس بالای نمودار دیده می‌شوند. اختلال موقت در خواندن وضعیت، اجرای تازه ایجاد نمی‌کند."
-    },
-    {
-      "target": "usd-backtest",
-      "summary": "خلاصهٔ نتیجهٔ بک‌تست دلار بالای نمودار دیده می‌شود. خطای اجرای بک‌تست جداگانه نمایش داده می‌شود و می‌توان با همان ورودی دوباره اجرا کرد."
-    },
-    {
-      "target": "dataset-chart",
-      "summary": "نمودار داده‌ها و عوامل درخواست‌های بازهٔ زمانی پشتیبانی‌نشده را رد می‌کند."
-    },
-    {
-      "target": "iran-fund-flow",
-      "summary": "جریان صندوق‌های داخلی با ستون‌های حول صفر، نمایش آخرین مشاهده و تعداد صندوق‌های پوشش‌داده‌شده، و دکمه‌های تغییر معیار و بازه دیده می‌شود."
-    },
-    {
-      "target": "global-fund-flow",
-      "summary": "نمای صندوق‌های خارجی جریان پول ماهانه و جریان طلای فصلانه را با محور صفر، واحد جدا و بازه‌های متناسب با تناوب گزارش نمایش می‌دهد."
-    },
-    {
-      "target": "simulator",
-      "summary": "در سابقهٔ سفارش‌های آزمایشی جدید دلار، منبع واقعی نرخ در زمان اجرا ثبت می‌شود."
-    },
-    {
-      "target": "user-panel-read",
-      "summary": "کنترل بازه‌های داده در چارت‌های پنل نمایندگی اعمال می‌شود. اگر مهلت نمایندگی تمام شده باشد، با بازخوانی صفحه به نشست اصلیِ معتبر برمی‌گردید."
-    },
-    {
-      "target": "chat",
-      "summary": "در پنل فقط‌خواندنی می‌توانید تصویر گزارش را پیش‌نمایش و علامت‌گذاری کنید. ارسال گزارش از پنل خودتان انجام می‌شود."
-    },
-    {
-      "target": "leverage-permissions",
-      "summary": "مجوز اهرم آزمایشی اونس و دلار جداگانه واگذار می‌شود و به مجوز معاملات همان دارایی نیاز دارد."
-    },
-    {
-      "target": "simulator-leverage",
-      "summary": "با حساب مجازی اونس می‌توانید موقعیت خرید یا فروش را تا 10 برابر پیش‌نمایش، باز و کامل ببندید. وثیقه، کارمزد و زمان نرخ در پیش‌نمایش دیده می‌شوند."
-    },
-    {
-      "target": "usd-simulator-leverage",
-      "summary": "حساب ریالی اهرم آزمایشی دلار شارژ مجازی، پیش‌نمایش ورود و بستن کامل موقعیت را در دسترس می‌گذارد. برای ورود و خروج به نرخ معتبر و تازه نیاز است."
-    },
-    {
-      "target": "login",
-      "summary": "ظاهر کارت ورود، دکمه‌ها و ورودی‌ها با میز کار هماهنگ شده و حرکت نشان هنگام بارگذاری آرام‌تر است."
-    },
-    {
-      "target": "simulator-ticket",
-      "summary": "فاصلهٔ ورودی‌ها، خوانایی برچسب‌ها و اندازهٔ دکمهٔ بستن فرم فعلی سفارش آزمایشی اونس بازبینی شده‌اند."
-    },
-    {
-      "target": "usd-simulator-ticket",
-      "summary": "فرم فعلی سفارش آزمایشی دلار از همان سبک ورودی و فاصله‌گذاری فرم اونس استفاده می‌کند."
-    },
-    {
-      "target": "support-report",
-      "summary": "پشت‌زمینهٔ پنجرهٔ گزارش با ظاهر دیگر پنجره‌های برنامه هماهنگ شده است."
+      "summary": "صفحهٔ کاربران از منوی سامانه برای حساب‌های دارای مجوز مشاهدهٔ کاربران در دسترس است."
     },
     {
       "target": "changes",
-      "summary": "محدودهٔ بازه‌های زمانی چارت، پیش‌بینی طلای 18 عیار هنگام اختلال و ثبت منشأ نرخ معاملهٔ آزمایشی اصلاح شدند. ذخیرهٔ داده‌های یکسانِ گردآوری و نتایج افق اونس از فضای مشترک استفاده می‌کند و سوابق هر ثبت در دسترس می‌ماند."
+      "summary": "نسخهٔ جدید مدیریت دسترسی کاربران با تصاویر موبایل در تغییرات نرم‌افزار ثبت شده است."
     }
   ],
   "coverageOverrides": {
-    "backend/src/refresh.ts": [
-      "monitoring"
+    "backend/engine/release-targets.json": [
+      "users"
     ],
-    "front/src/app/login/page.tsx": ["user-panel-read"],
-    "front/src/components/Login.tsx": ["user-panel-read"],
-    "backend/src/gold-funds.ts": ["gold-funds", "gold-funds-review", "gold-funds-paper"],
-    "backend/src/gold-funds-paper.ts": ["gold-funds-paper"],
-    "backend/engine/gold-funds-paper.cjs": ["gold-funds-paper"],
-    "backend/engine/gold-funds-rotation.cjs": ["gold-funds-review"],
-    "backend/seed/gold-funds-quote-archive.json": ["gold-funds", "gold-funds-review"],
-    "backend/seed/gold-funds-market-sample.json": ["gold-funds"],
-    "backend/engine/gold-funds-compare.cjs": ["gold-funds"],
-    "backend/engine/gold-funds-codal.cjs": ["gold-funds"],
-    "backend/engine/gold-funds-market.cjs": ["gold-funds"],
-    "front/src/app/gold-funds/gold-funds.css": ["gold-funds", "gold-funds-review", "gold-funds-paper"],
-    "front/src/app/gold-funds/page.tsx": ["gold-funds"],
-    "front/src/components/GoldFundsWorkspace.tsx": ["gold-funds", "gold-funds-review", "gold-funds-paper"],
-    "front/src/components/GoldFundPaperDesk.tsx": ["gold-funds-paper"],
-    "front/src/components/GoldFundPaperDesk.module.css": ["gold-funds-paper"],
-    "front/src/components/DesktopWorkspace.tsx": ["navigation"],
-    "front/src/app/desktop-workspace.css": ["navigation", "workspace-jump"],
-    "front/src/app/compact-workspace.css": ["navigation", "workspace-jump", "chart", "usd", "factors", "iran-fund-flow", "global-fund-flow", "support-report", "chat", "user-panel-read"],
-    "front/src/components/ChartDisplayControls.tsx": ["iran-fund-flow", "global-fund-flow"],
-    "front/src/lib/fund-flow-range.mjs": ["iran-fund-flow", "global-fund-flow"],
-    "front/src/app/chart-trading.css": ["simulator-ticket", "usd-simulator-ticket", "simulator-leverage", "usd-simulator-leverage"],
-    "front/src/components/ReleaseFocus.tsx": ["simulator-leverage", "usd-simulator-leverage"],
-    "front/src/components/SimulatorTradingDesk.tsx": ["simulator-leverage", "usd-simulator-leverage"],
-    "front/src/components/SimulatorLeveragePanel.tsx": ["simulator-leverage", "usd-simulator-leverage"],
-    "front/src/app/globals.css": ["navigation", "chart", "usd", "factors", "markets", "gold-funds", "login", "leverage-permissions", "chat", "changes"],
-    "front/src/app/loading.css": ["login", "chart"],
-    "front/src/modules/financial-chart/TerminalChrome.tsx": ["chart"],
-    "front/src/modules/financial-chart/native-intraday.mjs": ["chart"],
-    "front/src/modules/financial-chart/native-touch.mjs": ["chart", "usd", "iran-gold", "gold-funds"],
-    "front/src/modules/financial-chart/native-range.mjs": ["chart", "usd", "iran-gold", "markets", "dataset-chart", "iran-fund-flow", "global-fund-flow", "user-panel-read"],
-    "front/src/modules/financial-chart/native-order-lines.mjs": ["chart", "simulator"],
-    "backend/engine/access-report.cjs": ["backtest"],
-    "backend/engine/usd-models.cjs": ["usd-backtest"],
-    "backend/engine/access.cjs": ["leverage-permissions", "gold-funds", "gold-funds-paper"],
-    "backend/test/markets.test.mjs": ["changes"],
-    "backend/test/releases.test.mjs": ["changes"],
-    "front/src/components/MarketCards.tsx": ["markets"],
-    "front/src/components/MonitoringWorkspace.tsx": ["monitoring"],
-    "front/src/components/MarketQuoteSource.tsx": ["usd", "iran-gold", "markets"],
-    "front/src/lib/live-quotes-store.mjs": ["usd", "iran-gold", "markets"],
-    "front/src/app/components.css": ["navigation", "chart", "markets", "backtest", "usd-backtest", "login"],
-    "front/src/components/BacktestOverview.tsx": ["backtest", "usd-backtest"],
-    "front/src/lib/model-job.mjs": ["backtest", "usd-backtest"],
-    "backend/src/markets.ts": ["chart", "usd", "iran-gold", "markets"],
-    "backend/src/technical.ts": ["usd", "iran-gold", "markets"],
-    "backend/engine/iran-market-sources.cjs": ["usd", "iran-gold", "markets"],
-    "backend/engine/markets.cjs": ["usd", "iran-gold", "markets"],
-    "backend/engine/gold-intraday.cjs": ["chart"],
-    "front/src/modules/financial-chart/native-selection-points.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "markets",
-      "dataset-chart",
-      "iran-fund-flow",
-      "global-fund-flow",
-      "user-panel-read"
+    "backend/tools/store.cjs": [
+      "user-access"
     ],
-    "backend/src/iran-gold.ts": [
-      "iran-gold"
+    "backend/test/access.test.mjs": [
+      "user-access"
     ],
-    "backend/engine/paper-leverage.cjs": [
-      "leverage-permissions"
+    "backend/test/users-browser.mjs": [
+      "users",
+      "user-access",
+      "user-create",
+      "user-profile"
     ],
-    "backend/engine/paper-leverage-ledger.cjs": [
-      "leverage-permissions"
+    "backend/test/releases-browser.mjs": [
+      "users"
     ],
-    "backend/src/leverage.ts": [
-      "leverage-permissions"
+    "backend/tools/capture-release.mjs": [
+      "users",
+      "user-access",
+      "user-create",
+      "user-profile"
     ],
-    "front/src/components/ModelChart.tsx": [
-      "chart",
-      "usd"
+    "front/src/app/user-management.css": [
+      "user-access",
+      "user-create"
     ],
-    "backend/engine/gold-d1.cjs": [
-      "changes",
-      "gold-d1"
+    "front/src/components/AccessSettings.tsx": [
+      "user-access",
+      "user-create"
     ],
-    "backend/engine/gold-d1-archive.cjs": [
-      "changes",
-      "gold-d1"
+    "front/src/components/UsersPanel.tsx": [
+      "users",
+      "user-access",
+      "user-profile"
     ],
-    "backend/src/models.ts": [
-      "user-panel-read",
-      "changes",
-      "gold-d1"
+    "front/src/components/CreateUserDialog.tsx": [
+      "user-create"
     ],
-    "backend/workers/gold-d1-selection.cjs": [
-      "changes",
-      "gold-d1"
+    "front/src/components/ReleaseFocus.tsx": [
+      "users"
     ],
-    "backend/tools/refresh-gold-d1.cjs": [
-      "changes",
-      "gold-d1"
+    "front/src/lib/access-editor.mjs": [
+      "user-access",
+      "user-create"
+    ],
+    "front/test/access-editor.test.mjs": [
+      "user-access"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "backend/docs/gold-d1.md": [
-      "changes"
-    ],
-    "backend/test/gold-d1.test.mjs": [
-      "changes"
-    ],
-    "backend/test/gold-d1-api.test.mjs": [
-      "changes"
-    ],
-    "backend/test/gold-d1-browser.mjs": [
-      "changes"
-    ],
-    "front/src/components/ArchiveCoverage.tsx": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "markets",
-      "dataset-chart",
-      "iran-fund-flow",
-      "global-fund-flow"
-    ],
-    "front/src/components/ModelSettings.tsx": [
-      "chart",
-      "usd"
-    ],
-    "front/src/components/PersonalAssetChart.tsx": [
-      "markets"
-    ],
-    "front/src/components/DatasetChart.tsx": [
-      "dataset-chart"
-    ],
-    "front/src/components/IranGoldChart.tsx": [
-      "iran-gold"
-    ],
-    "front/src/components/FundFlowChart.tsx": [
-      "iran-fund-flow",
-      "global-fund-flow"
+    "front/src/components/AccessWorkspace.tsx": [
+      "navigation"
     ],
     "front/src/components/Dashboard.tsx": [
-      "chart"
+      "navigation"
+    ],
+    "front/src/components/DesktopWorkspace.tsx": [
+      "navigation"
     ],
     "front/src/components/UsdWorkspace.tsx": [
-      "usd",
-      "usd-backtest"
+      "navigation"
     ],
-    "front/AGENTS.md": [
-      "changes"
+    "front/src/components/Workspace.tsx": [
+      "navigation"
     ],
-    "backend/engine/release-targets.json": [
-      "changes"
+    "front/src/components/WorkspaceMore.tsx": [
+      "navigation"
     ],
-    "backend/tools/capture-release.mjs": [
-      "changes"
-    ],
-    "backend/test/native-candles-browser.mjs": [
-      "changes"
-    ],
-    "backend/test/iran-market-browser.mjs": [
-      "changes"
-    ],
-    "front/src/app/layout.tsx": [
-      "user-panel-read"
-    ],
-    "front/src/app/panel-session.css": [
-      "user-panel-read"
-    ],
-    "front/src/components/PanelSession.tsx": [
-      "user-panel-read"
-    ],
-    "front/src/components/SessionMonitor.tsx": [
-      "user-panel-read"
-    ],
-    "front/src/lib/panel-session.ts": [
-      "user-panel-read"
-    ],
-    "front/src/lib/api.ts": [
-      "user-panel-read"
-    ],
-    "front/src/lib/access.ts": [
-      "user-panel-read"
-    ],
-    "front/src/components/AccountMobile.tsx": [
-      "user-panel-read"
-    ],
-    "front/src/components/Messenger.tsx": [
-      "user-panel-read"
-    ],
-    "front/src/components/PersonalCharts.tsx": [
-      "workspace-jump",
-      "user-panel-read"
-    ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "user-panel-read"
-    ],
-    "front/src/components/useTelevision.ts": [
-      "user-panel-read"
-    ],
-    "backend/src/auth.ts": [
-      "user-panel-read"
-    ],
-    "backend/src/panel-context.ts": [
-      "user-panel-read"
-    ],
-    "backend/src/main.ts": [
-      "user-panel-read",
-      "leverage-permissions"
-    ],
-    "backend/src/chat.ts": [
-      "user-panel-read"
-    ],
-    "backend/tools/store.cjs": [
-      "user-panel-read"
-    ],
-    "backend/test/panel-view.test.mjs": [
-      "user-panel-read"
-    ],
-    "backend/test/panel-view-browser.mjs": [
-      "user-panel-read"
-    ],
-    "backend/tools/panel-preview.mjs": [
-      "user-panel-read"
-    ],
-    "backend/docs/user-panel-view.md": [
-      "user-panel-read"
-    ],
-    "front/src/components/AccessSettings.tsx": [
-      "user-panel-list",
-      "user-panel-mode"
-    ],
-    "front/src/components/UsersPanel.tsx": [
-      "user-panel-list",
-      "user-panel-mode"
-    ],
-    "backend/src/access.ts": [
-      "user-panel-list",
-      "user-panel-mode"
-    ],
-    "backend/src/usd-models.ts": [
-      "user-panel-read",
-      "usd-sources"
-    ],
-    "backend/test/usd-models-service.test.mjs": [
-      "changes"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "backtest",
-      "user-panel-read"
-    ],
-    "backend/test/panel-permissions-browser.mjs": [
-      "user-panel-mode"
-    ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "markets",
-      "dataset-chart",
-      "iran-fund-flow",
-      "global-fund-flow",
-      "user-panel-read"
-    ],
-    "front/test/native-datafeed.test.mjs": [
-      "changes"
+    "backend/tools/verify-actions-auth.cjs": [
+      "user-access"
     ]
   }
 }

@@ -146,7 +146,7 @@
   },
   {
     "id": "users",
-    "name": "کاربران و نقش‌ها",
+    "name": "کاربران و دسترسی‌ها",
     "href": "/?view=users",
     "permissions": [
       "users.read",
@@ -555,12 +555,12 @@
   },
   {
     "id": "roles",
-    "name": "نقش‌ها و دسترسی‌ها",
+    "name": "فهرست دسترسی کاربران",
     "href": "/?view=users&section=roles",
     "permissions": [
       "roles.read"
     ],
-    "selector": ".roles-management"
+    "selector": ".admin-users-section"
   },
   {
     "id": "user-access",
