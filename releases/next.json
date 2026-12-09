@@ -28,7 +28,7 @@
     },
     {
       "target": "chart",
-      "summary": "ظاهر کارت‌ها و کنترل‌های برنامه در تم روشن و تیره یکدست شده است. نمودار اونس کندل‌های بستهٔ 1 دقیقه و 1 ساعت را با زمان تهران نمایش می‌دهد و بازهٔ انتخابی را هنگام دریافت داده حفظ می‌کند. مقدار و واحد عامل برای روز فعال در جزئیات عوامل در دسترس است."
+      "summary": "ظاهر کارت‌ها و کنترل‌های برنامه در تم روشن و تیره یکدست شده است. نمودار اونس کندل‌های بستهٔ 1 دقیقه و 1 ساعت را با زمان تهران نمایش می‌دهد و بازهٔ انتخابی را هنگام دریافت داده حفظ می‌کند. حرکت دو انگشت روی سطح نمودار، بزرگ‌نمایی همان نمودار را کنترل می‌کند."
     },
     {
       "target": "usd",
@@ -160,6 +160,7 @@
     "front/src/app/loading.css": ["login", "chart"],
     "front/src/modules/financial-chart/TerminalChrome.tsx": ["chart"],
     "front/src/modules/financial-chart/native-intraday.mjs": ["chart"],
+    "front/src/modules/financial-chart/native-touch.mjs": ["chart", "usd", "iran-gold", "gold-funds"],
     "front/src/modules/financial-chart/native-range.mjs": ["chart", "usd", "iran-gold", "markets", "dataset-chart", "iran-fund-flow", "global-fund-flow", "user-panel-read"],
     "front/src/modules/financial-chart/native-order-lines.mjs": ["chart", "simulator"],
     "backend/engine/access-report.cjs": ["backtest"],
