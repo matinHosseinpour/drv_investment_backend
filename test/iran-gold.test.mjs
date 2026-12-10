@@ -24,7 +24,7 @@ for(const missing of ['gold','usd']){
   const forecastCalls=[];
   const gold={current:()=>missing==='gold'?undefined:{id:'gold-active'},prepareHorizons:()=>forecastCalls.push('gold')};
   const usd={current:()=>missing==='usd'?null:{id:'usd-active'},defaults:()=>forecastCalls.push('usd')};
-  const report=await new IranGoldService(markets,gold,usd).defaults();
+  const report=await new IranGoldService(markets,gold,usd).prepareDefault(null,null);
 
   assert.deepEqual(forecastCalls,[]);
   assert.equal(report.futureStatus,'input_forecast_unavailable');

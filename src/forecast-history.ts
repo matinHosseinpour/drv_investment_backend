@@ -31,9 +31,11 @@ export class ForecastHistory{
   const data=JSON.parse(readFileSync(snap.dataset_path,'utf8')),defaultSelection=factors.resolve(data);
   const isDefault=spec.id===defaultSelection.model.id&&features.length===defaultSelection.featureIds.length&&features.every((id:string)=>defaultSelection.featureIds.includes(id))&&!report.settings.excludeFlagged;
   if(!isDefault&&!userId)return;
-  const scope=isDefault?'global':userId!,key=selectionKey(spec.id,features,profile,!!report.settings.excludeFlagged);
+  const scope=userId??'global',key=selectionKey(spec.id,features,profile,!!report.settings.excludeFlagged);
   const calculated=report.calculatedAtUTC,issuedAt=new Date(Math.max(Date.parse(calculated),Date.parse(snap.created_at))).toISOString(),issuedDay=tehranDay(new Date(issuedAt));
-  const id=digest({scope,snapshotId,key,calculated,fingerprint:report.forecastFingerprint});
+  const issueId=(issueScope:string)=>digest({scope:issueScope,snapshotId,key,calculated,fingerprint:report.forecastFingerprint});
+  const id=issueId(scope);
+  if(userId&&isDefault&&this.db.sql.prepare('SELECT 1 FROM forecast_issues WHERE id=?').get(issueId('global')))return;
   const insert=this.db.sql.prepare('INSERT OR IGNORE INTO forecast_issues VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
   const value=this.db.sql.prepare('INSERT INTO forecast_values VALUES(?,?,?,?,?,?,?,?,?,?)');
   this.db.sql.transaction(()=>{

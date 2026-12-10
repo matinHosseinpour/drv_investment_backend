@@ -1,6 +1,7 @@
 import {Controller,Get,Inject,Injectable,Req} from '@nestjs/common';
 import {MarketsService} from './markets';
-import {ModelsService,read} from './models';
+import {ModelsService} from './models';
+import {readPublication} from './forecast-publications';
 import {UsdModelsService} from './usd-models';
 import {Require,can} from './access';
 import {AuthRequest} from './auth';
@@ -10,20 +11,20 @@ const core=require('../engine/iran-gold.cjs'),dates=require('../engine/gold-ridg
 export class IranGoldService{
  private pending=new Map<string,Promise<any>>();
  constructor(@Inject(MarketsService) private markets:MarketsService,@Inject(ModelsService) private gold:ModelsService,@Inject(UsdModelsService) private usd:UsdModelsService){}
- async prices(){const data=await this.markets.history('gold18'),today=tehranDay(),rows=data.rows.filter((r:any)=>r.date<=today).map((r:any)=>({...r,close:r.close*10,...(r.ohlcValid?{open:r.open*10,low:r.low*10,high:r.high*10}:{}),provisional:r.date===today}));return {resource:'gold18',unit:'ریال / گرم',currency:'IRR',points:rows.map((r:any)=>({date:r.date,value:r.close,source:r.source||'TGJU',provisional:r.provisional})),rows,coverage:fullCoverage(rows),sourceStatus:data.status,sources:data.archiveSources,policy:'Independent published 18-karat market prices; toman converted to rial once. Parity is never stored as an actual market price.'};}
- async defaults(){
-  const [actual,gold,usd]=await Promise.all([this.prices(),this.markets.history('gold_world'),this.markets.history('usd')]);
-  const today=tehranDay(),end=dates.addMonths(today,5);
-  const goldSnapshot=this.gold.current(),usdSnapshot=this.usd.current();
-  const key=createHash('sha256').update(JSON.stringify([today,goldSnapshot?.id??null,usdSnapshot?.id??null,actual.points,gold.rows,usd.rows])).digest('hex');
+ async prices(today=tehranDay()){const data=await this.markets.history('gold18'),rows=data.rows.filter((r:any)=>r.date<=today).map((r:any)=>({...r,close:r.close*10,...(r.ohlcValid?{open:r.open*10,low:r.low*10,high:r.high*10}:{}),provisional:r.date===today}));return {resource:'gold18',unit:'ریال / گرم',currency:'IRR',points:rows.map((r:any)=>({date:r.date,value:r.close,source:r.source||'TGJU',provisional:r.provisional})),rows,coverage:fullCoverage(rows),sourceStatus:data.status,sources:data.archiveSources,policy:'Independent published 18-karat market prices; toman converted to rial once. Parity is never stored as an actual market price.'};}
+ defaults(){return readPublication('iran-gold');}
+ async prepareDefault(goldReport:any,dollar:any,today=tehranDay()){
+  const [actual,gold,usd]=await Promise.all([this.prices(today),this.markets.history('gold_world'),this.markets.history('usd')]);
+  const end=dates.addMonths(today,5);
+  const goldSnapshot=goldReport,usdSnapshot=dollar;
+  const key=createHash('sha256').update(JSON.stringify([today,goldSnapshot?.snapshotId??null,usdSnapshot?.snapshotId??null,actual.points,gold.rows,usd.rows])).digest('hex');
   if(this.pending.has(key))return this.pending.get(key);
   const pending=(async()=>{
    const past=core.historical({actual:actual.rows,gold:gold.rows,usd:usd.rows.map((r:any)=>({...r,close:r.close*10})),start:actual.coverage.first||'2000-01-01',end:today,today});
    let future, futureStatus='input_forecast_unavailable';
    if(goldSnapshot&&usdSnapshot){
     try {
-     const [goldFile,dollar]=await Promise.all([this.gold.prepareHorizons(goldSnapshot.dataset_path,goldSnapshot.id),this.usd.defaults()]);
-     const g=read(goldFile),d=dollar.horizons;
+     const g=goldReport.report,d=dollar.horizons;
      future=core.future({gold:g.records,usd:d.records,goldModel:g.modelSpecifications[0].id,usdModel:d.modelIds[0],today,end});
      futureStatus=future.every((row:any)=>row.predictions[core.ID])?'available'
       :future.some((row:any)=>row.predictions[core.ID])?'partial_input_forecast':'missing_input_forecast';

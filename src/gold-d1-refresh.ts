@@ -4,6 +4,7 @@ import {spawn,type ChildProcess} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {Db} from './db';
+import {FORECAST_INTERVAL} from './forecast-publications';
 import {ModelsService} from './models';
 import {backendRoot,python,storage} from './config';
 
@@ -25,6 +26,10 @@ export class GoldD1Refresh implements OnApplicationBootstrap,OnModuleDestroy {
   const snapshot = this.models.current();
   if(!snapshot?.dataset_path)return;
   const now = Date.now();
+  let previous;
+  try {previous=JSON.parse(this.db.get('gold-d1:last-run') || 'null');} catch {}
+  const checkedAt = Date.parse(previous?.checkedAt || '');
+  if (checkedAt<=now && now-checkedAt<(previous.ok ? FORECAST_INTERVAL : MAX_RUN))return;
   const lease = this.db.sql.prepare(
    "INSERT INTO leases(key,owner,expires) VALUES('gold-d1',?,?) "+
    'ON CONFLICT(key) DO UPDATE SET owner=excluded.owner,expires=excluded.expires WHERE leases.expires<=?',

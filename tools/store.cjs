@@ -129,6 +129,11 @@ ALTER TABLE sim_wallets_v2 RENAME TO sim_wallets;`);
   if(db.pragma('foreign_key_check').length)throw Error('SIMULATOR_MIGRATION_FOREIGN_KEYS');
  }).immediate();}finally{db.pragma('foreign_keys = ON');}
 }
+db.exec(`CREATE TABLE IF NOT EXISTS forecast_selections(
+ owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ market TEXT NOT NULL CHECK(market IN ('gold','usd')),cohort TEXT NOT NULL,selection TEXT NOT NULL,
+ updated_at TEXT NOT NULL,attempted_at TEXT,failed INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(owner,market)); CREATE INDEX IF NOT EXISTS forecast_selection_cohort ON forecast_selections(market,cohort);`);
 return db;}
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function passwordHash(password){const salt=crypto.randomBytes(16).toString('hex'),value=crypto.scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex');return `scrypt$32768$${salt}$${value}`;}

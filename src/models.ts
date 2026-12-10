@@ -1,10 +1,12 @@
-import {BadRequestException,Controller,ForbiddenException,Get,Inject,Injectable,NotFoundException,OnModuleInit,OnModuleDestroy,Param,Post,Query,Req,Res,HttpException} from '@nestjs/common';
+import {BadRequestException,Controller,ForbiddenException,Get,Inject,Injectable,NotFoundException,OnModuleInit,OnModuleDestroy,Param,Post,Put,Query,Req,Res,HttpException} from '@nestjs/common';
 import type {Response} from 'express';
 import {randomUUID,createHash} from 'node:crypto';
-import {mkdirSync,readFileSync,writeFileSync,renameSync,linkSync,copyFileSync,existsSync,readdirSync,statSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,renameSync,linkSync,copyFileSync,existsSync,readdirSync,statSync,unlinkSync} from 'node:fs';
 import path from 'node:path';
 import {Worker} from 'node:worker_threads';
 import {Db} from './db';
+import {ForecastSelections,selectionRequest,type ForecastSelection} from './forecast-selections';
+import {loadPublication,publicationMetadata,publicationView,readFactorPublication,readPublication,unavailable} from './forecast-publications';
 import {MarketsService} from './markets';
 import {ForecastHistory} from './forecast-history';
 import {AuthRequest} from './auth';
@@ -16,7 +18,6 @@ const calendar=require('../engine/gold-ridge-engine.js');
 const finalModel=require('../engine/gold-v22.cjs');
 const {tehranDay}=require('../engine/live-origin.cjs');
 const {treasuryContext}=require('../engine/treasury-context.cjs');
-const intervals=require('../engine/forecast-intervals.cjs');
 const goldD1=require('../engine/gold-d1-archive.cjs');
 const dailyModel=require('../engine/gold-d1.cjs'),dailyFactors=require('../engine/gold-d1-factors.cjs');
 export const read=(file:string)=>JSON.parse(readFileSync(file,'utf8'));
@@ -42,8 +43,6 @@ export class ModelsService implements OnModuleInit,OnModuleDestroy{
  private dailyWorkers=new Set<Worker>();
  private horizonPreparing=new Map<string,Promise<void>>();private horizonControllers=new Map<string,AbortController>();private factorContexts=new Map<string,any>();private active=0;private controllers=new Map<string,AbortController>();
  private readonly history:ForecastHistory;
- private intervalCache=new Map<string,any>();
- private defaultViews=new(require('../engine/versioned-cache.cjs').VersionedCache)();
  constructor(@Inject(Db) private db:Db,@Inject(MarketsService) private markets?:MarketsService){this.history=new ForecastHistory(db);}
  async onModuleInit(){mkdirSync(path.join(storage,'snapshots'),{recursive:true});mkdirSync(path.join(storage,'jobs'),{recursive:true});this.db.sql.prepare("UPDATE jobs SET status='failed',error='سرور هنگام محاسبه دوباره راه‌اندازی شده است.' WHERE status IN ('queued','running')").run();if(!this.current()){const file=path.join(storage,'snapshots/seed.json');if(!existsSync(file)){const seed=read(path.join(backendRoot,'seed/models.json'));writeFileSync(file,JSON.stringify(seed));}const d=read(file),id='seed-'+createHash('sha256').update(readFileSync(file)).digest('hex').slice(0,12);this.db.sql.prepare('INSERT OR IGNORE INTO snapshots(id,dataset_path,created_at,status,summary) VALUES(?,?,?,?,?)').run(id,file,new Date().toISOString(),'seed',JSON.stringify({asOfDate:d.asOfDate,status:'archive',sources:[],message:'دادهٔ آرشیوی اولیه؛ دریافت زنده هنوز کامل نشده است.'}));this.db.set('active_snapshot',id);}let c=this.current();const prior=read(c.dataset_path),upgraded=require('../engine/model-history-tail.cjs').extend(finalModel.upgrade(prior,read(path.join(backendRoot,'seed/v22-inputs.json'))));if(upgraded!==prior){const bytes=JSON.stringify(upgraded),id='v22-'+createHash('sha256').update(bytes).digest('hex').slice(0,20),file=path.join(storage,'snapshots',id+'.json');if(!existsSync(file)){writeFileSync(file+'.tmp',bytes);renameSync(file+'.tmp',file);}const output=path.join(storage,'snapshots',id+'-default.json');if(!existsSync(output))await calculate(file,output,'forecast',{start:upgraded.gold[0][0],end:calendar.addMonths(upgraded.asOfDate,5)});this.db.sql.transaction(()=>{this.db.sql.prepare('INSERT OR IGNORE INTO snapshots(id,dataset_path,default_path,created_at,status,summary) VALUES(?,?,?,?,?,?)').run(id,file,output,new Date().toISOString(),c.status,c.summary);this.db.set('active_snapshot',id);})();c=this.current();}const expectedEnd=calendar.addMonths(read(c.dataset_path).asOfDate,5);if(!c.default_path||!existsSync(c.default_path)||read(c.default_path).settings?.end!==expectedEnd||read(c.default_path).settings?.start!==read(c.dataset_path).gold[0][0]||read(c.default_path).calculationRevision!=='full_history_1'){const out=path.join(storage,'snapshots',c.id+'-default.json');const d=read(c.dataset_path);await calculate(c.dataset_path,out,'forecast',{start:d.gold[0][0],end:calendar.addMonths(d.asOfDate,5)});this.db.sql.prepare('UPDATE snapshots SET default_path=? WHERE id=?').run(out,c.id);}this.importForecastHistory();}
  recordHorizons(file:string,snapshotId:string,userId?:string,provenance='live_output'){this.history.record(file,snapshotId,userId,provenance);}
@@ -56,7 +55,8 @@ export class ModelsService implements OnModuleInit,OnModuleDestroy{
  }
  predictionHistory(userId:string,targetDate:string,ids:string|undefined,excludeFlagged:string|undefined,cursor?:string){if(ids!==undefined&&(typeof ids!=='string'||ids.length>2000)||excludeFlagged!==undefined&&!['true','false'].includes(excludeFlagged))throw new BadRequestException();return this.history.query(userId,read(this.current().dataset_path),targetDate,ids===undefined?undefined:ids?ids.split(','):[],excludeFlagged==='true',cursor);}
  horizonCache(snapshotId:string,options:any){const key=createHash('sha256').update(JSON.stringify({version:4,featureIds:options.featureIds,model:options.model,live:!!options.live,originDate:options.originDate||null,excludeFlagged:!!options.excludeFlagged})).digest('hex').slice(0,20);return path.join(storage,'snapshots',snapshotId+'-horizons-'+key+'.json');}
- async prepareHorizons(dataset:string,snapshotId:string,signal?:AbortSignal){const d=read(dataset),selection=factors.resolve(d),options={model:selection.model.id,featureIds:selection.featureIds,excludeFlagged:false,live:true,originDate:tehranDay()},file=this.horizonCache(snapshotId,options);if(!existsSync(file)){let pending=this.horizonPreparing.get(file);if(!pending){const controller=new AbortController(),abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)controller.abort();this.horizonControllers.set(file,controller);pending=calculate(dataset,file,'horizons',options,()=>{},controller.signal).finally(()=>{signal?.removeEventListener('abort',abort);this.horizonPreparing.delete(file);this.horizonControllers.delete(file);});this.horizonPreparing.set(file,pending);}await pending;}this.recordHorizons(file,snapshotId);return file;}
+ private validReport(file:string){try{return typeof read(file).schemaVersion==='string';}catch{return false;}}
+ async prepareHorizons(dataset:string,snapshotId:string,signal?:AbortSignal,today=tehranDay()){const d=read(dataset),selection=factors.resolve(d),options={model:selection.model.id,featureIds:selection.featureIds,excludeFlagged:false,live:true,originDate:today},file=this.horizonCache(snapshotId,options);if(!this.validReport(file)){let pending=this.horizonPreparing.get(file);if(!pending){const controller=new AbortController(),abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)controller.abort();this.horizonControllers.set(file,controller);pending=calculate(dataset,file,'horizons',options,()=>{},controller.signal).finally(()=>{signal?.removeEventListener('abort',abort);this.horizonPreparing.delete(file);this.horizonControllers.delete(file);});this.horizonPreparing.set(file,pending);}await pending;}this.recordHorizons(file,snapshotId);return file;}
  current(){const id=this.db.get('active_snapshot');return id?this.db.sql.prepare('SELECT * FROM snapshots WHERE id=?').get(id):null;}
  dailyArchive(){
   const file=path.join(storage,goldD1.FILE);if(!existsSync(file))return null;
@@ -87,15 +87,14 @@ export class ModelsService implements OnModuleInit,OnModuleDestroy{
   let selected;try{selected=dailyModel.selection(body.featureIds);}catch{throw new BadRequestException('ترکیب عوامل یک‌سشن معتبر نیست.');}
   if(!Array.isArray(body.featureIds))throw new BadRequestException();
   const archive=this.dailyArchive();if(archive?.sourceId!==body.sourceId)throw new HttpException('ورودی‌های یک‌سشن تازه شده‌اند؛ دوباره دریافت کنید.',409);
-  if(archive.settlementOnly&&selected.featureIds.join(',')===dailyModel.DEFAULT_FEATURES.join(','))return this.dailyRetained(archive);
+  if(selected.featureIds.join(',')===dailyModel.DEFAULT_FEATURES.join(','))return this.dailyRetained(archive);
   return this.recalculateDaily(archive,selected);
  }
- async dailyChart(includeFactors=false){
-  const archive=this.dailyArchive();
-  // An imported reference without raw inputs stays an explicitly retained archive.
-  if(!archive||archive.profile!=='online_reconstruction')return this.dailyView(archive,includeFactors);
-  if(archive.settlementOnly)return this.dailyView(this.dailyRetained(archive),includeFactors);
-  return this.dailyView(await this.recalculateDaily(archive,dailyModel.selection()),includeFactors);
+ dailyChart(includeFactors=false){
+  const archive=this.dailyArchive(),retained=archive?.settlementOnly?this.dailyRetained(archive):archive;
+  const result=this.dailyView(retained,includeFactors);
+  const at=retained?.calculatedAt;
+  return at?publicationView({publishedAt:at,value:result},!!retained.settlementOnly):result;
  }
  private dailyRetained(archive:any){
   const saved=this.db.get('gold-d1:issued:'+dailyModel.DEFAULT_FEATURES.join(','));
@@ -144,16 +143,96 @@ export class ModelsService implements OnModuleInit,OnModuleDestroy{
  }
  prices(){const snap=this.current(),d=read(snap.dataset_path),cached=this.markets?.cachedHistory('gold_world'),today=tehranDay(),map=new Map<string,any>();for(const row of cached?.rows||[])if(row.date<=today)map.set(row.date,{date:row.date,value:row.close,source:row.source||'TGJU'});for(const [date,value] of d.gold)if(date<=today)map.set(date,{date,value,source:'Model input archive'});const points=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));return {snapshotId:snap.id,points,unit:'USD / اونس',coverage:require('../engine/market-archive.cjs').fullCoverage(points),sources:cached?.archiveSources||[]};}
  metadata(){const snapshot=this.current();if(!snapshot)throw new NotFoundException();const d=read(snapshot.dataset_path);const refresh=this.db.sql.prepare('SELECT * FROM refreshes ORDER BY started_at DESC, rowid DESC LIMIT 1').get();return {snapshotId:snapshot.id,asOfDate:d.asOfDate,lastGoldDate:d.gold.at(-1)?.[0],lastPublishedAt:snapshot.created_at,coefficientReferenceDate:d.coefficientReferenceDate,models:[...(d.modelArchive||[]),...d.models],activeModelId:d.models.at(-1).id,finalModel:d.v22Specification,modelInputSources:d.sources.filter((s:any)=>s.role==='v22_operational_input'),factors:factors.catalogue(d),defaultFeatureIds:d.models.at(-1).featureIds,featureIds:d.featureIds,featureGuide:Object.fromEntries(Object.entries(read(path.join(backendRoot,'engine/feature-guide.json'))).filter(([id])=>d.featureIds.includes(id)).map(([id,value])=>[id,id==='A'&&d.featureProfile==='v22'?['تورم سالانهٔ CPI با تأخیر دوماهه','آرشیو تاریخی فعلی FRED؛ در نبود ماه لازم، فقط آخرین تورم سالانهٔ معتبر قبلی']:value])),coverage:d.coverage,limitations:d.limitationsFa,policy:d.policy,sourceHealth:JSON.parse(snapshot.summary),refresh:refresh?{id:refresh.id,status:refresh.status,startedAt:refresh.started_at,finishedAt:refresh.finished_at,nextAt:refresh.next_at,result:refresh.result?JSON.parse(refresh.result):null}:null,refreshHours:refreshMs/3600000,liveForecastOriginDate:tehranDay(),fixedExample:{documentExample:d.documentExample,v17:d.v17Specification,v20:d.v20Specification,v22:d.v22Specification},latestGold:d.gold.at(-1)};}
- reportFor(file:string,snapshotId:string){let report=read(file);if(report.schemaVersion==='gold_models_run_1'){const snapshot=this.db.sql.prepare('SELECT dataset_path,default_path FROM snapshots WHERE id=?').get(snapshotId);if(!snapshot)throw new NotFoundException();const data=read(snapshot.dataset_path);report.treasuryYields=treasuryContext(data,report.settings,snapshotId);if(!report.selection&&snapshot.default_path===file)report=factors.selectReport(report,factors.resolve(data));if(report.predictionIntervalVersion!==intervals.VERSION){const stat=statSync(file),key=snapshotId+':'+file+':'+stat.mtimeMs+':'+stat.size;let built=this.intervalCache.get(key);if(!built){built=intervals.build(data,report);this.intervalCache.set(key,built);if(this.intervalCache.size>4)this.intervalCache.delete(this.intervalCache.keys().next().value!);}intervals.apply(report,built);}}return report;}
+ reportFor(file:string,snapshotId:string){let report=read(file);if(report.schemaVersion==='gold_models_run_1'){const snapshot=this.db.sql.prepare('SELECT dataset_path,default_path FROM snapshots WHERE id=?').get(snapshotId);if(!snapshot)throw new NotFoundException();const data=read(snapshot.dataset_path);report.treasuryYields=treasuryContext(data,report.settings,snapshotId);if(!report.selection&&snapshot.default_path===file)report=factors.selectReport(report,factors.resolve(data));}return report;}
  factorSeries(ids:string[],start:string,end:string,snapshotId?:string,excludeFlagged=false,profile?:string){if(profile==='daily'){if(!calendar.validDate(start)||!calendar.validDate(end)||start>end||start<'1900-01-01')throw new BadRequestException();return this.dailyFactorSeries(ids,start,end,snapshotId);}if(profile!==undefined&&!['legacy','v22'].includes(profile))throw new BadRequestException();if(!calendar.validDate(start)||!calendar.validDate(end)||start>end||start<'1900-01-01')throw new BadRequestException();const snap=snapshotId?this.db.sql.prepare('SELECT * FROM snapshots WHERE id=?').get(snapshotId):this.current();if(!snap)throw new NotFoundException();const key=snap.id+':'+excludeFlagged+':'+(profile||'default');let cached=this.factorContexts.get(key);if(!cached){let data=read(snap.dataset_path);if(profile==='legacy'&&data.modelArchive)data={...data,featureProfile:'legacy',models:data.modelArchive};else if(profile==='v22'&&data.v22Revision)data={...data,featureProfile:'v22'};cached={data,engine:new(require('../engine/gold-models-engine.js').Engine)(data,{excludeFlagged})};this.factorContexts.set(key,cached);if(this.factorContexts.size>2)this.factorContexts.delete(this.factorContexts.keys().next().value!);}const d=cached.data;if(end>calendar.addMonths(d.asOfDate,120))throw new BadRequestException();try{return factors.factorContext(d,ids,start,end,snap.id,{excludeFlagged,engine:cached.engine});}catch{throw new BadRequestException('عامل نامعتبر است.');}}
- private defaultView(file:string,snapshotId:string){const snap=this.db.sql.prepare('SELECT dataset_path,default_path FROM snapshots WHERE id=?').get(snapshotId);if(!snap)throw new NotFoundException();const source=statSync(snap.dataset_path),output=statSync(file),version=[snapshotId,snap.default_path,source.ino,source.size,source.mtimeMs,source.ctimeMs,output.ino,output.size,output.mtimeMs,output.ctimeMs].join(':'),cached=this.defaultViews.get(file,version);if(cached)return cached;const raw=this.reportFor(file,snapshotId),value={report:chartReport(raw),settings:raw.settings,calculationRevision:raw.calculationRevision};return this.defaultViews.set(file,version,value,Buffer.byteLength(JSON.stringify(value)));}
- async dailyDefaultReport(){const snap=this.current();if(!snap?.default_path)throw new NotFoundException();const saved=this.defaultView(snap.default_path,snap.id),start=read(snap.dataset_path).gold[0][0],end=calendar.addMonths(tehranDay(),5);if(saved.settings.end===end&&saved.calculationRevision==='full_history_1'&&saved.settings.start===start)return this.defaultReport();const file=path.join(storage,'snapshots',snap.id+'-full-history-display-'+end+'.json');if(!existsSync(file)){let pending=this.horizonPreparing.get(file);if(!pending){const controller=new AbortController();this.horizonControllers.set(file,controller);pending=calculate(snap.dataset_path,file,'forecast',{start,end},()=>{},controller.signal).finally(()=>{this.horizonPreparing.delete(file);this.horizonControllers.delete(file);});this.horizonPreparing.set(file,pending);}await pending;}return {snapshotId:snap.id,jobId:'default:'+snap.id,report:this.defaultView(file,snap.id).report};}
- defaultReport(){const snap=this.current();if(!snap?.default_path)throw new NotFoundException();return {snapshotId:snap.id,jobId:'default:'+snap.id,report:this.defaultView(snap.default_path,snap.id).report};}
+ async prepareDefault(snap:any,today:string,signal:AbortSignal){
+  const start=read(snap.dataset_path).gold[0][0],end=calendar.addMonths(today,5);
+  const file=path.join(storage,'snapshots',snap.id+'-full-history-display-'+end+'.json');
+  if(!this.validReport(file))await calculate(snap.dataset_path,file,'forecast',{start,end},()=>{},signal);
+  const report=chartReport(this.reportFor(file,snap.id));
+  return {snapshotId:snap.id,jobId:'default:'+snap.id+':'+end,report};
+ }
+ async prepareSelection(snap:any,origin:string,signal:AbortSignal,configuration:ForecastSelection){
+  const data=read(snap.dataset_path),selected=factors.resolve(data,configuration.featureIds);
+  const options={featureIds:selected.featureIds,excludeFlagged:!!configuration.excludeFlagged};
+  const base=path.join(storage,'snapshots','scheduled-selection-'+randomUUID());
+  try {
+   await calculate(snap.dataset_path,base,'forecast',{...options,start:data.gold[0][0],end:calendar.addMonths(origin,5)},()=>{},signal);
+   const report=chartReport(this.reportFor(base,snap.id));
+   await calculate(snap.dataset_path,base,'horizons',{...options,model:selected.model.id,live:true,originDate:origin},()=>{},signal);
+   return {snapshotId:snap.id,origin,report,horizons:read(base)};
+  } finally {for(const file of [base,base+'.tmp'])try{unlinkSync(file);}catch{}}
+ }
+ private pair(){
+  const saved=loadPublication('gold-pair');
+  return saved?publicationView(saved,saved.value.snapshotId!==this.current()?.id):null;
+ }
+ publishedPair(){
+  const pair=this.pair();
+  return pair??unavailable();
+ }
+ selectionForecast(owner:string){
+  return new ForecastSelections(this.db).read(owner,'gold',this.current()?.id);
+ }
+ configureForecast(owner:string,body:any){
+  const features=selectionRequest(body,true);
+  let selection:ForecastSelection|null=null;
+  if(features!==null){
+   const snapshot=this.current();
+   if(!snapshot)return unavailable();
+   const data=read(snapshot.dataset_path);
+   try {
+    const {featureIds}=factors.resolve(data,features),defaults=factors.resolve(data).featureIds;
+    if(body.excludeFlagged===true||featureIds.join(',')!==defaults.join(','))selection={featureIds,excludeFlagged:body.excludeFlagged===true};
+   } catch {throw new BadRequestException('عامل نامعتبر است.');}
+  }
+  new ForecastSelections(this.db).save(owner,'gold',selection);
+  return this.selectionForecast(owner);
+ }
+ dailyDefaultReport(){
+  const pair=this.pair();
+  if(pair){const {horizons,...report}=pair;return report;}
+  const saved=loadPublication('gold-default'),current=this.current();
+  if(saved)return publicationView(saved,saved.value.snapshotId!==current?.id);
+  const reports=this.db.sql.prepare('SELECT * FROM snapshots WHERE default_path IS NOT NULL ORDER BY created_at DESC LIMIT 10').all();
+  for(const snapshot of reports){
+   try{return publicationView({publishedAt:snapshot.created_at,value:{snapshotId:snapshot.id,jobId:'default:'+snapshot.id,report:chartReport(this.reportFor(snapshot.default_path,snapshot.id))}},true);}
+   catch {}
+  }
+  return unavailable();
+ }
+ publishedHorizons(){
+  const pair=this.pair();
+  if(pair)return {snapshotId:pair.snapshotId,origin:pair.origin,report:pair.horizons,publication:pair.publication};
+  const snapshot=this.current(),saved=loadPublication('gold-horizons');
+  if(saved)return publicationView(saved,saved.value.snapshotId!==snapshot?.id);
+  const previous=this.db.sql.prepare("SELECT snapshot_id,issued_at,origin_date,model_id,feature_ids FROM forecast_issues WHERE scope='global' AND exclude_flagged=0 ORDER BY issued_at DESC LIMIT 10").all();
+  for(const row of previous){
+   try{return publicationView({publishedAt:row.issued_at,value:{snapshotId:row.snapshot_id,report:read(this.horizonCache(row.snapshot_id,{featureIds:JSON.parse(row.feature_ids),model:row.model_id,live:true,originDate:row.origin_date}))}},true);}
+   catch {}
+  }
+  return unavailable();
+ }
+ forecastPublications(profile?:string){
+  if(profile==='daily'){
+   const archive=this.dailyArchive(),at=archive?.calculatedAt;
+   return {daily:at?{snapshotId:archive.sourceId,...publicationView({publishedAt:at,value:{}},!!archive.settlementOnly).publication}:null};
+  }
+  const active=this.current()?.id;
+  const pair=publicationMetadata('gold-pair',active);
+  return {default:pair||publicationMetadata('gold-default',active),horizons:pair||publicationMetadata('gold-horizons',active)};
+ }
+ publishedFactorForecast(ids:string[],snapshot?:string,excluded=false,profile?:string){
+  if(profile!==undefined&&!['legacy','v22','daily'].includes(profile))throw new BadRequestException();
+  const key=profile==='daily'?'gold-factors-daily':'gold-factors-'+(profile||'default')+(excluded?'-excluded':'');
+  return readFactorPublication(key,ids,snapshot,profile==='daily'?this.dailyArchive()?.sourceId:this.current()?.id);
+ }
+
  options(body:any,type:string){if(!body||typeof body!=='object'||Array.isArray(body))throw new BadRequestException();const settings:any={excludeFlagged:body.excludeFlagged===true};const d=read(this.current().dataset_path);if(body.featureIds!==undefined){try{const selection=factors.resolve(d,body.featureIds);settings.featureIds=selection.featureIds;if(body.mode==='reference'&&selection.custom)throw Error('NO_REFERENCE');}catch{throw new BadRequestException('ترکیب عوامل یا روش ضرایب نامعتبر است؛ ترکیب سفارشی باید بازآموزی شود.');}}if(type==='horizons'){const model=body.model||d.models.at(-1).id;if(typeof model!=='string'||![...(d.modelArchive||[]),...d.models].some((m:any)=>m.id===model))throw new BadRequestException('مدل انتخاب‌شده موجود نیست.');if(body.originDate!==undefined&&(!calendar.validDate(body.originDate)||body.originDate<'2000-01-01'||body.originDate>d.asOfDate))throw new BadRequestException('مبدأ پیش‌بینی نامعتبر است.');return {...settings,featureIds:settings.featureIds||[...(d.modelArchive||[]),...d.models].find((m:any)=>m.id===model).featureIds,model,...(body.originDate?{originDate:body.originDate}:{live:true,originDate:tehranDay()})};}if(type==='backtest'){if(!calendar.validDate(body.originDate)||body.originDate<'2000-01-01'||body.originDate>d.gold.at(-1)?.[0])throw new BadRequestException('تاریخ شروع باید بین ۲۰۰۰ و آخرین قیمت پایانی موجود باشد.');return {...settings,originDate:body.originDate};}if(type==='revision'){if(!calendar.validDate(body.targetDate)||body.targetDate<'2000-01-01'||body.targetDate>calendar.addMonths(d.asOfDate,120))throw new BadRequestException('تاریخ هدف معتبر وارد کنید.');return {...settings,targetDate:body.targetDate};}for(const key of ['start','end'])if(!calendar.validDate(body[key]))throw new BadRequestException('بازهٔ تاریخ معتبر وارد کنید.');if(body.start>body.end||body.start<'1900-01-01'||body.end>calendar.addMonths(d.asOfDate,120))throw new BadRequestException('بازه خارج از محدوده است.');settings.start=body.start;settings.end=body.end;settings.mode=body.mode==='reference'?'reference':'monthly';settings.scenarioMode=body.scenarioMode==='custom'?'custom':'flat';for(const key of ['futureY2','futureY10','silverGrowth','gldGrowth','cnyEnd','epuEnd','tpuEnd','gprEnd','oilGrowth','realYieldEnd','premiumEnd','nonCommercialEnd','receiptsGrowth','deficitRatioEnd','cpiGrowth'])if(body[key]!==undefined){if(typeof body[key]!=='number'||!Number.isFinite(body[key]))throw new BadRequestException('ورودی سناریو نامعتبر است.');const bounds:Record<string,[number,number]>={futureY2:[-5,30],futureY10:[-5,30],silverGrowth:[-90,300],gldGrowth:[-90,300],cnyEnd:[.1,100],epuEnd:[.00001,1000000],tpuEnd:[.00001,1000000],gprEnd:[.00001,1000000],oilGrowth:[-90,300],realYieldEnd:[-10,30],premiumEnd:[-100,100],nonCommercialEnd:[-100,100],receiptsGrowth:[-90,300],deficitRatioEnd:[-500,500],cpiGrowth:[-90,300]};if(body[key]<bounds[key][0]||body[key]>bounds[key][1])throw new BadRequestException('ورودی سناریو خارج از محدوده است.');settings[key]=body[key];}return settings;}
  create(userId:string,type:string,body:any,readOnlyDisplay=false){if(!['forecast','revision','backtest','horizons'].includes(type))throw new BadRequestException();const options=this.options(body,type),id=randomUUID(),snapshot=this.current(),out=path.join(storage,'jobs',id+'.json'),cache=type==='horizons'?this.horizonCache(snapshot.id,options):null;if(cache&&existsSync(cache)){if(!readOnlyDisplay)this.recordHorizons(cache,snapshot.id,userId);this.db.sql.prepare('INSERT INTO jobs(id,user_id,snapshot_id,type,status,result_path,created_at,display_only) VALUES(?,?,?,?,?,?,?,?)').run(id,userId,snapshot.id,type,'complete',cache,new Date().toISOString(),readOnlyDisplay?1:0);return {id,status:'complete',snapshotId:snapshot.id};}if(this.active>=2)throw new HttpException('دو محاسبه در حال اجراست؛ کمی بعد دوباره امتحان کنید.',429);this.db.sql.prepare('INSERT INTO jobs(id,user_id,snapshot_id,type,status,created_at,display_only) VALUES(?,?,?,?,?,?,?)').run(id,userId,snapshot.id,type,'running',new Date().toISOString(),readOnlyDisplay?1:0);this.active++;const controller=new AbortController();this.controllers.set(id,controller);void calculate(snapshot.dataset_path,out,type,options,p=>{this.db.sql.prepare('UPDATE jobs SET progress=? WHERE id=?').run(JSON.stringify(p),id);},controller.signal).then(()=>{if(cache){publishHorizonCache(out,cache,id);if(!readOnlyDisplay)this.recordHorizons(out,snapshot.id,userId);}this.db.sql.prepare("UPDATE jobs SET status='complete',result_path=? WHERE id=?").run(out,id);}).catch((error)=>{this.db.sql.prepare('UPDATE jobs SET status=?,error=? WHERE id=?').run(error.message==='CANCELLED'?'cancelled':'failed',error.message==='CANCELLED'?'محاسبه لغو شد.':'محاسبه با این ورودی‌ها کامل نشد. بازه و داده‌های موردنیاز را بررسی کنید.',id);}).finally(()=>{this.active--;this.controllers.delete(id);});return {id,status:'running',snapshotId:snapshot.id};}
  cancel(id:string,userId:string){this.owned(id,userId);this.controllers.get(id)?.abort();return {ok:true};}
  onModuleDestroy(){for(const worker of this.dailyWorkers)void worker.terminate();for(const controller of [...this.controllers.values(),...this.horizonControllers.values()])controller.abort();}
- owned(id:string,userId:string){if(id.startsWith('default:')){const sid=id.slice(8);const s=this.db.sql.prepare('SELECT * FROM snapshots WHERE id=?').get(sid);if(!s?.default_path)throw new NotFoundException();return {id,status:'complete',snapshot_id:sid,result_path:s.default_path};}const j=this.db.sql.prepare('SELECT * FROM jobs WHERE id=? AND user_id=?').get(id,userId);if(!j)throw new NotFoundException();return j;}
+ owned(id:string,userId:string){if(id.startsWith('default:')){const [,sid,end,...extra]=id.split(':');const s=this.db.sql.prepare('SELECT * FROM snapshots WHERE id=?').get(sid);if(!s||extra.length||end!==undefined&&!calendar.validDate(end))throw new NotFoundException();const file=end&&/^[a-zA-Z0-9-]+$/.test(sid)?path.join(storage,'snapshots',sid+'-full-history-display-'+end+'.json'):s.default_path;if(!file||!existsSync(file))throw new NotFoundException();return {id,status:'complete',snapshot_id:sid,result_path:file};}const j=this.db.sql.prepare('SELECT * FROM jobs WHERE id=? AND user_id=?').get(id,userId);if(!j)throw new NotFoundException();return j;}
  job(id:string,userId:string){const j=this.owned(id,userId);return {id:j.id,status:j.status,snapshotId:j.snapshot_id,progress:j.progress?JSON.parse(j.progress):null,error:j.error||null,...(j.status==='complete'?{report:chartReport(this.reportFor(j.result_path,j.snapshot_id))}:{})};}
  point(id:string,userId:string,recordId:string,version:string){const job=this.owned(id,userId);if(job.status!=='complete')throw new BadRequestException('محاسبه هنوز کامل نشده است.');const r=this.reportFor(job.result_path,job.snapshot_id),row=(r.displayRecords||r.records).find((x:any)=>(x.id||x.date)===recordId);if(!row||!r.modelSpecifications.some((m:any)=>m.id===version))throw new NotFoundException();const model=r.models.find((m:any)=>m.id===row.modelIds?.[version]);return {row,model,version,actual:r.actual};}
  download(id:string,userId:string,format:string,res:Response){const j=this.owned(id,userId);if(j.status!=='complete')throw new BadRequestException();if(format==='csv'){res.type('text/csv; charset=utf-8').attachment('gold-forecast.csv').send(csv(this.reportFor(j.result_path,j.snapshot_id)));}else res.type('application/json').attachment('gold-forecast.json').json(this.reportFor(j.result_path,j.snapshot_id));}
@@ -161,18 +240,29 @@ export class ModelsService implements OnModuleInit,OnModuleDestroy{
 @Controller('models')
 export class ModelsController{
  constructor(@Inject(ModelsService) private models:ModelsService){}
- @Require('gold.chart.read') @Get('metadata') metadata(@Req() req:AuthRequest,@Query('profile') profile?:string){if(profile!==undefined&&profile!=='daily')throw new BadRequestException();const m:any=profile==='daily'?this.models.dailyMetadata():this.models.metadata();if(can(req.user,'gold.factors.read'))return m;return {snapshotId:m.snapshotId,asOfDate:m.asOfDate,lastGoldDate:m.lastGoldDate,lastPublishedAt:m.lastPublishedAt,liveForecastOriginDate:m.liveForecastOriginDate,latestGold:m.latestGold,activeModelId:m.activeModelId};}
+ @Require('gold.chart.read') @Get('metadata') metadata(@Req() req:AuthRequest,@Query('profile') profile?:string){if(profile!==undefined&&profile!=='daily')throw new BadRequestException();const m:any=profile==='daily'?this.models.dailyMetadata():this.models.metadata();const publications=can(req.user,'gold.forecast.read')?this.models.forecastPublications(profile):undefined;if(can(req.user,'gold.factors.read'))return {...m,publications};return {publications,snapshotId:m.snapshotId,asOfDate:m.asOfDate,lastGoldDate:m.lastGoldDate,lastPublishedAt:m.lastPublishedAt,liveForecastOriginDate:m.liveForecastOriginDate,latestGold:m.latestGold,activeModelId:m.activeModelId};}
  @Require('gold.chart.read') @Get('prices') prices(){return this.models.prices();}
  @Require('gold.chart.read','gold.forecast.read') @Get('daily-close') dailyClose(@Req() req:AuthRequest){return this.models.dailyChart(can(req.user,'gold.factors.read'));}
  @Require('gold.factors.write','gold.forecast.run') @Post('daily-close') async dailySelection(@Req() req:AuthRequest){return this.models.dailyView(await this.models.dailySelection(req.body),true);}
- @Require('gold.forecast.read') @Get('horizons') async horizons(@Req() req:AuthRequest,@Query('view') view?:string){if(view!==undefined&&view!=='chart')throw new BadRequestException();const snap=this.models.current(),file=await this.models.prepareHorizons(snap.dataset_path,snap.id),report=read(file);return {snapshotId:snap.id,report:this.visible(req,view==='chart'?chartReport(report):report)};}
+ @Require('gold.forecast.read') @Get('horizons') async horizons(@Req() req:AuthRequest,@Query('view') view?:string){if(view!==undefined&&view!=='chart')throw new BadRequestException();const result=this.models.publishedHorizons();return {...result,report:this.visible(req,view==='chart'?chartReport(result.report):result.report)};}
  private visible(req:AuthRequest,report:any){return can(req.user,'gold.factors.read')?report:forecastReport(report);}
  private options(req:AuthRequest){if(!can(req.user,'gold.factors.write')){const b=req.body||{},allowed=['start','end','targetDate','originDate','excludeFlagged','mode'];if(Object.keys(b).some(key=>!allowed.includes(key))||b.mode==='reference')throw new ForbiddenException('تغییر عوامل و سناریو برای این حساب مجاز نیست.');}}
  private jobAccess(req:AuthRequest,id:string){const j=this.models.owned(id,req.user.id);demand(req.user,j.type==='backtest'?'gold.backtest.run':j.type==='revision'?'gold.forecast.run':'gold.forecast.read');return j;}
  @Require('gold.factors.read') @Get('factors') factors(@Query('ids') ids:string,@Query('start') start:string,@Query('end') end:string,@Query('snapshotId') snapshotId:string,@Query('excludeFlagged') excludeFlagged:string,@Query('profile') profile:string){return this.models.factorSeries(ids?ids.split(','):[],start,end,snapshotId,excludeFlagged==='true',profile);}
- @Require('gold.factors.read') @Get('factors/forecast') factorForecast(@Req() req:AuthRequest,@Query('ids') ids:string,@Query('snapshotId') snapshotId:string,@Query('excludeFlagged') excludeFlagged:string,@Query('profile') profile:string){demand(req.user,'gold.forecast.read');if(typeof ids!=='string'||ids.length>2000)throw new BadRequestException();const context=this.models.factorSeries(ids.split(','),'2000-01-01',tehranDay(),snapshotId,excludeFlagged==='true',profile);return require('../engine/factor-forecast.cjs').contextForecast(context,tehranDay());}
+ @Require('gold.factors.read') @Get('factors/forecast') factorForecast(@Req() req:AuthRequest,@Query('ids') ids:string,@Query('snapshotId') snapshotId:string,@Query('excludeFlagged') excludeFlagged:string,@Query('profile') profile:string){demand(req.user,'gold.forecast.read');if(typeof ids!=='string'||ids.length>2000)throw new BadRequestException();return this.models.publishedFactorForecast(ids.split(','),snapshotId,excludeFlagged==='true',profile);}
  @Require('gold.forecast.read') @Get('prediction-history') history(@Req() req:AuthRequest,@Query('targetDate') targetDate:string,@Query('featureIds') ids:string,@Query('excludeFlagged') excludeFlagged:string,@Query('cursor') cursor:string){if(ids!==undefined&&!can(req.user,'gold.factors.write'))throw new ForbiddenException();const result=this.models.predictionHistory(req.user.id,targetDate,ids,excludeFlagged,cursor);if(can(req.user,'gold.factors.read'))return result;return this.historyView(result);}
  private historyView(result:any){const point=(r:any)=>Object.fromEntries(['id','issuedAt','issuedDay','originDate','targetDate','price','lower','upper','calibrationSamples','sourceAsOfDate','inputGold'].filter(k=>r[k]!==undefined).map(k=>[k,r[k]]));return {serverNow:result.serverNow,timeZone:result.timeZone,today:result.today,currentDataDate:result.currentDataDate,firstIssuedAt:result.firstIssuedAt,lastIssuedAt:result.lastIssuedAt,targetDate:result.targetDate,actual:result.actual,nextCursor:result.nextCursor,total:result.total,daily:result.daily?.map(point),updates:result.updates?.map(point),timeline:result.timeline?.map(point),availableTargetRange:result.availableTargetRange,archiveStartedAt:result.archiveStartedAt};}
+ @Require('gold.forecast.read') @Get('forecast-publication') forecastPublication(@Req() req:AuthRequest){
+  const pair=this.models.publishedPair();
+  return {...pair,report:this.visible(req,pair.report),horizons:this.visible(req,pair.horizons)};
+ }
+ @Require('gold.forecast.read','gold.factors.read') @Get('forecast-selection') forecastSelection(@Req() req:AuthRequest){
+  return this.models.selectionForecast(req.user.id);
+ }
+ @Require('gold.forecast.read','gold.forecast.run','gold.factors.write') @Put('forecast-selection') configureForecast(@Req() req:AuthRequest){
+  if(req.user.panelView?.mode==='read')throw new ForbiddenException();
+  return this.models.configureForecast(req.user.id,req.body);
+ }
  @Require('gold.forecast.read') @Get('default') async defaults(@Req() req:AuthRequest){const result=await this.models.dailyDefaultReport();return {...result,report:this.visible(req,result.report)};}
  @Post('jobs/:type') create(@Req() req:AuthRequest,@Param('type') type:string){demand(req.user,type==='backtest'?'gold.backtest.run':'gold.forecast.run');this.options(req);return this.models.create(req.user.id,type,req.body,req.user.panelView?.mode==='read');}
  @Get('jobs/:id') job(@Req() req:AuthRequest,@Param('id') id:string){this.jobAccess(req,id);const result=this.models.job(id,req.user.id);return {...result,...(result.report?{report:this.visible(req,result.report)}:{})};}

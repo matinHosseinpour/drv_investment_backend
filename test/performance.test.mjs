@@ -11,22 +11,28 @@ test('derived cache invalidates replaced sources and bounds retained data by byt
  const c=new VersionedCache({maxEntries:2,maxBytes:10});c.set('a','1',{v:1},4);c.set('b','1',{v:2},4);assert.equal(c.get('a','1').v,1);c.set('c','1',{v:3},4);assert.equal(c.get('b','1'),undefined);assert.equal(c.get('a','2'),undefined);assert.ok(c.bytes<=10);c.set('large','1',{},11);assert.equal(c.get('large','1'),undefined);
 });
 
-test('default gold chart reuses its derived view but detects atomic source replacement and still filters each account',async()=>{
- const dir=mkdtempSync(path.join(tmpdir(),'chart-derived-')),file=path.join(dir,'report.json'),dataset=path.join(dir,'dataset.json');
- const {ModelsService,ModelsController}=require('../dist/models.js'),{tehranDay}=require('../engine/live-origin.cjs'),{addMonths}=require('../engine/gold-ridge-engine.js');
- const snap={id:'one',dataset_path:dataset,default_path:file},db={sql:{prepare:()=>({get:()=>snap})}},service=new ModelsService(db);let reads=0;
- const report=price=>({schemaVersion:'gold_models_run_1',calculationRevision:'full_history_1',settings:{start:'2000-01-01',end:addMonths(tehranDay(),5)},modelSpecifications:[{id:'V22'}],selection:{featureIds:['Y2']},fittedModels:{private:true},records:[{date:'2026-01-01',predictions:{V22:{price}}}]});
- writeFileSync(dataset,JSON.stringify({gold:[['2000-01-01',10]]}));writeFileSync(file,JSON.stringify(report(10)));service.current=()=>snap;service.reportFor=()=>{reads++;return JSON.parse(require('node:fs').readFileSync(file));};
+test('persisted gold and dollar reports detect atomic replacement without fitting or exposing restricted values',async()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),'chart-derived-'));
  try{
-  const controller=new ModelsController(service),viewer={user:{role:'user',access:{permissions:['gold.chart.read','gold.forecast.read']}}},analyst={user:{role:'admin'}};
-  const a=await controller.defaults(viewer),b=await controller.defaults(analyst);assert.equal(reads,1);assert.equal(a.report.fittedModels,undefined);assert.deepEqual(b.report.fittedModels,{private:true});assert.equal(b.report.records[0].predictions.V22.price,10);
-  writeFileSync(file+'.tmp',JSON.stringify(report(20)));renameSync(file+'.tmp',file);const fresh=await controller.defaults(viewer);assert.equal(reads,2);assert.equal(fresh.report.records[0].predictions.V22.price,20);assert.equal(fresh.report.fittedModels,undefined);
- }finally{rmSync(dir,{recursive:true,force:true});}
-});
-
-test('USD default reuse follows the active immutable snapshot without duplicating issued history writes',async()=>{
- const {UsdModelsService}=require('../dist/usd-models.js');let id='one',calculations=0,issues=0,writes=0;const service=new UsdModelsService({set:()=>writes++});service.snapshot=()=>({id});service.dataset=()=>({data:{usd:[{date:'1981-09-29',close:270}]}});service.calculate=async()=>{calculations++;return {result:{report:{snapshot:id},horizons:{}}};};service.recordIssue=()=>issues++;
- assert.equal((await service.defaults()).snapshotId,'one');await service.defaults();assert.equal(calculations,1);assert.equal(issues,1);assert.equal(writes,1);id='two';assert.equal((await service.defaults()).snapshotId,'two');assert.equal(calculations,2);assert.equal(issues,2);
+  process.env.STORAGE_DIR=dir;
+  const {ModelsService,ModelsController}=require('../dist/models.js'),{UsdModelsService}=require('../dist/usd-models.js');
+  const {savePublication}=require('../dist/forecast-publications.js');
+  const gold=new ModelsService({}),usd=new UsdModelsService({});
+  let active='one';
+  gold.current=usd.current=()=>({id:active});
+  gold.prepareDefault=usd.calculate=()=>assert.fail('GET started a fit');
+  const report=price=>({modelSpecifications:[{id:'V22'}],selection:{featureIds:['Y2']},fittedModels:{private:true},records:[{date:'2026-01-01',predictions:{V22:{price}}}]});
+  const controller=new ModelsController(gold),viewer={user:{role:'user',access:{permissions:['gold.chart.read','gold.forecast.read']}}},analyst={user:{role:'admin'}};
+  savePublication('gold-default',{snapshotId:'one',report:report(10)},Date.now());
+  savePublication('usd-default',{snapshotId:'one',report:{}},Date.now());
+  const a=await controller.defaults(viewer),b=await controller.defaults(analyst);
+  assert.equal(a.report.fittedModels,undefined);assert.deepEqual(b.report.fittedModels,{private:true});
+  active='two';
+  assert.equal(usd.defaults().snapshotId,'one');
+  assert.equal(usd.defaults().publication.status,'stale');
+  savePublication('gold-default',{snapshotId:'two',report:report(20)},Date.now());
+  const fresh=await controller.defaults(viewer);assert.equal(fresh.report.records[0].predictions.V22.price,20);assert.equal(fresh.report.fittedModels,undefined);
+ }finally{rmSync(dir,{recursive:true,force:true});delete process.env.STORAGE_DIR;}
 });
 
 test('quote clock does not walk hourly archives; independent history clock retains warm-up and shutdown fences',async()=>{

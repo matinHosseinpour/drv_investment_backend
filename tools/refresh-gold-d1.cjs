@@ -64,6 +64,10 @@ function main(snapshot, output, python) {
  const identity = createHash('sha256').update(JSON.stringify([REVISION,featureRows, spotCloses, eligibleDates, venues, nextSessionDate,spotCandles])).digest('hex');
  if (identity === previous.identity && !onlineArchive?.settlementOnly && archive?.specificationRevision===REVISION && archive.factorSeries && existsSync(path.join(directory,'input-'+identity+'.json'))) {
   const unchanged = {...status, identity, condition: previous.condition, adjusted: previous.adjusted, predictions: previous.predictions};
+  if (!archive.calculatedAt) {
+   const savedArchive=path.join(output,FILE);
+   write(savedArchive,{...archive,calculatedAt:statSync(savedArchive).mtime.toISOString()});
+  }
   write(statusFile, unchanged);
   return unchanged;
  }
@@ -90,6 +94,7 @@ function main(snapshot, output, python) {
  write(path.join(directory,'input-'+identity+'.json'),{...forecast,issued:[],sourceId:identity});
  outputArchive.profile = 'online_reconstruction';
  outputArchive.sourceId=identity;
+ outputArchive.calculatedAt=status.checkedAt;
  for (const row of outputArchive.records) {
   if (row.actual === null && !row.issuedAt) row.issuedAt = status.checkedAt;
  }

@@ -28,6 +28,18 @@ export async function preview({backend,front,build=true}){
    await writeFile(path.join(directory,'gold-d1-online','status.json'),JSON.stringify(status));
    if(archive.sourceId){const name='input-'+archive.sourceId+'.json';await copyFile(path.join(source,'gold-d1-online',name),path.join(directory,'gold-d1-online',name));}
   }
+  // Prime the same server publication job against disposable repository archives.
+  // This is a separate step, so no browser request can trigger a model fit.
+  await run(process.execPath,['-e',`
+   const {NestFactory}=require('@nestjs/core');
+   const {AppModule}=require('./dist/main.js');
+   const {ForecastScheduler}=require('./dist/forecast-scheduler.js');
+   (async()=>{
+    const app=await NestFactory.createApplicationContext(AppModule,{logger:false});
+    try { await app.get(ForecastScheduler).publishDue(); }
+    finally { await app.close(); }
+   })().catch(()=>{process.exitCode=1;});
+  `],backend);
   start(process.execPath,['dist/main.js'],backend);await wait(api+'/api/health');
   const r=await fetch(api+'/api/auth/setup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'نمایش آزمایشی انتشار',username:'release_preview',password,bootstrapToken:token})});if(!r.ok)throw Error('PREVIEW_AUTH_FAILED');
   // Reuse the repository's published historical USD archive in the isolated market chart.

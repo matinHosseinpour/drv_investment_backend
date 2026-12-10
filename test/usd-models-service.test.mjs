@@ -19,15 +19,22 @@ service.fetchJSON=async url=>{
  return {meta:{unit:'toman',symbol:key==='usd'?'USD_IRR_FREE':'AED_IRR_FREE',next_cursor:null},data:data[key].map(r=>({t_tehran:r.date+'T00:00:00+03:30',close:r.close/10,origin:'source'}))};
 };
 after(async()=>{service.calculate=original;await service.onModuleDestroy();db.onApplicationShutdown();rmSync(dir,{force:true,recursive:true});});
-test('failed candidate calculation keeps the published dollar snapshot and issued history intact',async()=>{
- const old=service.current().id;service.calculate=async()=>{throw Error('private worker failure');};
- await assert.rejects(service.refresh(),e=>e.getStatus()===400&&!e.message.includes('private'));
- assert.equal(service.current().id,old);assert.equal(service.status().status,'failed');assert.equal(db.sql.prepare('SELECT count(*) n FROM usd_issues').get().n,0);
-});
-test('successful refresh activates the calculated candidate and archives only its real live output',async()=>{
- const old=service.current().id;service.calculate=original;const state=await service.refresh();
- assert.equal(state.status,'complete');assert.equal(service.current().id,state.snapshotId);assert.notEqual(state.snapshotId,old);assert.equal(service.prices().points.at(-1).value,data.usd.at(-1).close);
- const count=db.sql.prepare('SELECT count(*) n FROM usd_issues').get().n;assert.equal(count,1);await service.defaults();assert.equal(db.sql.prepare('SELECT count(*) n FROM usd_issues').get().n,1);
+test('source refresh activates its input without fitting; scheduled publication is read without a worker',async()=>{
+ const old=service.current().id;
+ service.calculate=async()=>{throw Error('unexpected source-refresh calculation');};
+ const state=await service.refresh();
+ assert.equal(state.status,'complete');assert.equal(service.current().id,state.snapshotId);assert.notEqual(state.snapshotId,old);
+ assert.equal(service.prices().points.at(-1).value,data.usd.at(-1).close);
+ assert.throws(()=>service.defaults(),e=>e.getStatus()===503);
+ service.calculate=original;
+ const issued=await service.prepareDefault(),today=require('../engine/live-origin.cjs').tehranDay();
+ service.recordDefault(issued,today);
+ const {savePublication}=require('../dist/forecast-publications.js');
+ savePublication('usd-default',issued,Date.now());
+ service.calculate=async()=>{throw Error('unexpected GET calculation');};
+ assert.equal(service.defaults().snapshotId,state.snapshotId);
+ assert.equal(db.sql.prepare('SELECT count(*) n FROM usd_issues').get().n,1);
+ service.calculate=original;
 });
 
 test('all attempted dollar sources failing keeps the snapshot and issues, while skipped sources are not failures',async t=>{

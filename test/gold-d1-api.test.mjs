@@ -31,7 +31,7 @@ test('custom daily request rejects forged coefficients, unknown factors and stal
  await assert.rejects(service.dailySelection({featureIds:['Y2'],sourceId}),e=>e.getStatus()===503);
 });
 
-test('every chart load recalculates the pointwise default while simultaneous readers share only an in-flight replay',async t=>{
+test('chart reads the same persisted default without recalculating it',async t=>{
  const {FEATURES}=require('../engine/gold-d1.cjs'),{build}=require('../engine/gold-d1-archive.cjs');
  const dates=[];
  for(let stamp=Date.UTC(2018,0,1);dates.length<790;stamp+=86400000){const day=new Date(stamp);if(day.getUTCDay()%6)dates.push(day.toISOString().slice(0,10));}
@@ -40,7 +40,7 @@ test('every chart load recalculates the pointwise default while simultaneous rea
   spotCloses:dates.map((date,i)=>({date,price:1800+i/10})),venues:[]};
  mkdirSync(path.join(directory,'gold-d1-online'),{recursive:true});
  writeFileSync(path.join(directory,'gold-d1-online','input-'+sourceId+'.json'),JSON.stringify(input));
- writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify({...build(input),sourceId,profile:'online_reconstruction'}));
+ writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify({...build(input),sourceId,profile:'online_reconstruction',calculatedAt:'2026-01-01T10:00:00Z'}));
  t.after(()=>writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify(archive)));
  const [first,shared]=await Promise.all([service.dailyChart(true),service.dailyChart(false)]);
  assert.ok(first.records.length>0);
@@ -49,11 +49,11 @@ test('every chart load recalculates the pointwise default while simultaneous rea
  assert.ok(!('factors' in shared)&&!('selection' in shared));
  assert.ok(shared.records.every(r=>!('featureDate' in r)&&!('trainingCutoff' in r)));
  const reloaded=await service.dailyChart(true);
- assert.notEqual(reloaded.calculation.calculatedAt,first.calculation.calculatedAt);
+ assert.equal(reloaded.calculation.calculatedAt,first.calculation.calculatedAt);
  assert.deepEqual(reloaded.records,first.records);
 });
 
-test('a chart-issued live price survives a new source snapshot and keeps its first issue time',async t=>{
+test('an explicitly requested live price survives a new source snapshot and keeps its first issue time',async t=>{
  const {FEATURES}=require('../engine/gold-d1.cjs'),{build}=require('../engine/gold-d1-archive.cjs');
  const {addDays}=require('../engine/gold-ridge-engine.js');
  const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
@@ -65,10 +65,10 @@ test('a chart-issued live price survives a new source snapshot and keeps its fir
   spotCloses:dates.map((date,i)=>({date,price:1800+i/10})),venues:[]};
  const publish=value=>{writeFileSync(path.join(directory,'gold-d1-online','input-'+value.sourceId+'.json'),JSON.stringify(value));writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify({...build(value),sourceId:value.sourceId,profile:'online_reconstruction'}));};
  t.after(()=>writeFileSync(path.join(directory,'gold-d1.json'),JSON.stringify(archive)));
- publish(input);const first=await service.dailyChart(true),forecast=first.records.find(r=>r.actual===null);assert.ok(forecast);
- const key='gold-d1:issued:'+FEATURES.concat('PHILC').join(','),issued=JSON.parse(db.prepare('SELECT value FROM settings WHERE key=?').get(key).value).at(-1);
+ publish(input);const first=service.dailyView(await service.dailySelection({sourceId,featureIds:['S']}),true),forecast=first.records.find(r=>r.actual===null);assert.ok(forecast);
+ const key='gold-d1:issued:S',issued=JSON.parse(db.prepare('SELECT value FROM settings WHERE key=?').get(key).value).at(-1);
  publish({...input,sourceId:'c'.repeat(64),spotCloses:input.spotCloses.map(r=>r.date===origin?{...r,price:r.price+1000}:r)});
- const refreshed=(await service.dailyChart(true)).records.find(r=>r.actual===null);
+ const refreshed=service.dailyView(await service.dailySelection({sourceId:'c'.repeat(64),featureIds:['S']}),true).records.find(r=>r.actual===null);
  assert.equal(refreshed.price,forecast.price);
  const retained=JSON.parse(db.prepare('SELECT value FROM settings WHERE key=?').get(key).value).at(-1);
  assert.equal(retained.issuedAt,issued.issuedAt);

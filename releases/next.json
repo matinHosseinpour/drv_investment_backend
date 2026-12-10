@@ -1,110 +1,233 @@
 {
-  "version": "1.6.2",
-  "title": "مدیریت مستقیم دسترسی کاربران",
+  "version": "1.6.3",
+  "title": "پیش‌بینی آماده و حفظ نمای نمودار",
   "base": {
-    "front": "eeae305396b1374f613bcbee277a8319af25b302",
-    "backend": "784c6435b334f2700c2e395d61bae4d39ace6cab"
+    "front": "b4eccf3d2ea71212d82d48c675877fc350d1e012",
+    "backend": "feeae24a0f36e75ba7c38a330247787e6f6eac41"
   },
   "changes": [
     {
-      "target": "users",
-      "summary": "از فهرست کاربران، حساب موردنظر را باز کنید تا مستقیم به دسترسی‌های همان کاربر برسید."
+      "target": "chart",
+      "summary": "نمودار اونس با همان بازه و مقیاس آخر در این مرورگر باز می‌شود. داده‌های جدید حین کار روی همان نمودار اعمال می‌شوند."
     },
     {
-      "target": "user-access",
-      "summary": "دسترسی‌های هر کاربر در فهرست‌های عنوان‌دار نمایش داده می‌شوند. هر سوییچ را جداگانه روشن یا خاموش کنید و تغییرات را ذخیره کنید. تنظیم پیش‌نیازها خودکار است و ذخیره، نشست‌های همان کاربر را پایان می‌دهد."
+      "target": "horizons",
+      "summary": "پیش‌بینی آمادهٔ اونس از خروجی ذخیره‌شدهٔ سرور بارگیری می‌شود. انتشار پیش‌بینی به‌صورت زمان‌بندی‌شده هر 12 ساعت انجام می‌شود."
     },
     {
-      "target": "user-create",
-      "summary": "هنگام افزودن کاربر، دسترسی‌های اولیه را مستقیماً از همان فهرست انتخاب کنید."
+      "target": "usd",
+      "summary": "نمودار دلار زوم ذخیره‌شده را بازیابی می‌کند و پیش‌بینی آمادهٔ سرور را نمایش می‌دهد."
     },
     {
-      "target": "user-profile",
-      "summary": "اطلاعات هویتی و تماس در بخش اطلاعات حساب و تنظیم دسترسی‌ها در بخش دسترسی‌ها قرار دارند."
+      "target": "iran-gold",
+      "summary": "پیش‌بینی طلای 18 عیار از خروجی‌های آمادهٔ اونس و دلار محاسبه و روی سرور ذخیره می‌شود. به‌روزرسانی داده، نمودار فعال را از ابتدا باز نمی‌کند."
     },
     {
-      "target": "navigation",
-      "summary": "صفحهٔ کاربران از منوی سامانه برای حساب‌های دارای مجوز مشاهدهٔ کاربران در دسترس است."
+      "target": "factors",
+      "summary": "تغییر ترکیب عوامل برای محاسبهٔ زمان‌بندی‌شده ثبت می‌شود. تا آماده‌شدن نتیجه، آخرین پیش‌بینی آماده روی نمودار می‌ماند."
+    },
+    {
+      "target": "dataset-chart",
+      "summary": "در نمودار داده‌ها، آخرین محدودهٔ دید و مقیاس دستی با بازگشایی در همان مرورگر حفظ می‌شوند."
+    },
+    {
+      "target": "backtest",
+      "summary": "نمودار بک‌تست نیز محدودهٔ دید آخر را هنگام بازگشایی در همان مرورگر بازیابی می‌کند."
+    },
+    {
+      "target": "usd-revision",
+      "summary": "نمودار بازنگری دلار آخرین بازهٔ دید را در همان مرورگر نگه می‌دارد."
+    },
+    {
+      "target": "simulator",
+      "summary": "نمودار معاملات آزمایشی هنگام دریافت داده‌های جدید بازهٔ دید را حفظ می‌کند."
+    },
+    {
+      "target": "usd-simulator",
+      "summary": "معاملات آزمایشی دلار از پیش‌بینی‌های آمادهٔ سرور استفاده می‌کند و محدودهٔ نمودار را در همان مرورگر نگه می‌دارد."
+    },
+    {
+      "target": "sources",
+      "summary": "گردآوری داده‌ها جدا از محاسبهٔ زمان‌بندی‌شدهٔ پیش‌بینی انجام می‌شود."
     },
     {
       "target": "changes",
-      "summary": "نسخهٔ جدید مدیریت دسترسی کاربران با تصاویر موبایل در تغییرات نرم‌افزار ثبت شده است."
+      "summary": "تغییرات بارگذاری پیش‌بینی و حفظ نمای نمودار در این نسخه ثبت شده‌اند."
     }
   ],
   "coverageOverrides": {
-    "backend/engine/release-targets.json": [
-      "users"
+    "front/src/components/Chart.tsx": [
+      "backtest",
+      "usd-revision",
+      "simulator",
+      "usd-simulator"
     ],
-    "backend/tools/store.cjs": [
-      "user-access"
+    "front/src/components/FactorOverlays.tsx": [
+      "factors",
+      "horizons",
+      "usd"
     ],
-    "backend/test/access.test.mjs": [
-      "user-access"
+    "front/src/components/Dashboard.tsx": [
+      "sources",
+      "chart",
+      "backtest"
     ],
-    "backend/test/users-browser.mjs": [
-      "users",
-      "user-access",
-      "user-create",
-      "user-profile"
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd",
+      "usd-revision"
     ],
-    "backend/test/releases-browser.mjs": [
-      "users"
+    "front/src/components/ModelChart.tsx": [
+      "chart",
+      "horizons",
+      "usd",
+      "factors",
+      "simulator",
+      "usd-simulator"
     ],
-    "backend/tools/capture-release.mjs": [
-      "users",
-      "user-access",
-      "user-create",
-      "user-profile"
+    "front/src/components/IranGoldChart.tsx": [
+      "iran-gold"
     ],
-    "front/src/app/user-management.css": [
-      "user-access",
-      "user-create"
-    ],
-    "front/src/components/AccessSettings.tsx": [
-      "user-access",
-      "user-create"
-    ],
-    "front/src/components/UsersPanel.tsx": [
-      "users",
-      "user-access",
-      "user-profile"
-    ],
-    "front/src/components/CreateUserDialog.tsx": [
-      "user-create"
-    ],
-    "front/src/components/ReleaseFocus.tsx": [
-      "users"
-    ],
-    "front/src/lib/access-editor.mjs": [
-      "user-access",
-      "user-create"
-    ],
-    "front/test/access-editor.test.mjs": [
-      "user-access"
+    "front/src/components/useTechnicalHistory.ts": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
+    "backend/src/models.ts": [
+      "chart",
+      "horizons",
+      "factors"
+    ],
+    "backend/src/usd-models.ts": [
+      "usd",
+      "usd-simulator"
+    ],
+    "backend/src/iran-gold.ts": [
+      "iran-gold"
+    ],
+    "backend/src/refresh.ts": [
+      "sources"
+    ],
+    "backend/src/simulator.ts": [
+      "simulator",
+      "usd-simulator"
+    ],
+    "backend/tools/release-preview.mjs": [
+      "changes"
+    ],
+    "backend/test/native-viewport-browser.mjs": [
+      "chart",
+      "usd"
+    ],
+    "backend/src/forecast-selections.ts": [
+      "factors",
+      "usd"
+    ],
+    "front/src/modules/financial-chart/native-viewport.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "chart",
+      "usd",
+      "iran-gold",
+      "dataset-chart"
+    ],
+    "front/test/native-datafeed.test.mjs": [
+      "changes"
+    ],
+    "backend/src/forecast-publications.ts": [
+      "chart",
+      "horizons"
+    ],
+    "backend/src/forecast-scheduler.ts": [
+      "chart",
+      "horizons"
+    ],
+    "backend/test/forecast-publications.test.mjs": [
+      "changes"
+    ],
+    "backend/test/forecast-selections.test.mjs": [
+      "changes"
+    ],
+    "backend/src/forecast-history.ts": [
+      "chart",
+      "horizons"
+    ],
+    "backend/src/gold-d1-refresh.ts": [
+      "chart",
+      "horizons"
+    ],
+    "backend/src/main.ts": [
+      "changes"
+    ],
+    "backend/test/forecast-history.test.mjs": [
+      "changes"
+    ],
+    "backend/test/forecast-intervals.test.mjs": [
+      "changes"
+    ],
+    "backend/test/gold-d1-api.test.mjs": [
+      "changes"
+    ],
+    "backend/test/iran-gold.test.mjs": [
+      "changes"
+    ],
+    "backend/test/performance.test.mjs": [
+      "changes"
+    ],
+    "backend/test/refresh-schedule.test.mjs": [
+      "changes"
+    ],
+    "backend/test/simulator.test.mjs": [
+      "changes"
+    ],
+    "backend/test/usd-models-service.test.mjs": [
+      "changes"
+    ],
+    "backend/tools/refresh-gold-d1.cjs": [
+      "chart",
+      "horizons"
+    ],
+    "backend/tools/store.cjs": [
+      "changes"
+    ],
+    "backend/workers/calculate.cjs": [
+      "changes"
+    ],
     "front/src/components/AccessWorkspace.tsx": [
-      "navigation"
+      "chart",
+      "factors",
+      "backtest"
     ],
-    "front/src/components/Dashboard.tsx": [
-      "navigation"
+    "front/src/components/useDailyGold.ts": [
+      "horizons"
     ],
-    "front/src/components/DesktopWorkspace.tsx": [
-      "navigation"
+    "front/src/lib/simulator-prices.mjs": [
+      "chart",
+      "usd",
+      "simulator",
+      "usd-simulator"
     ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "navigation"
+    "backend/docs/development-delivery.md": [
+      "changes"
     ],
-    "front/src/components/Workspace.tsx": [
-      "navigation"
+    "front/test/simulator-prices.test.mjs": [
+      "changes"
     ],
-    "front/src/components/WorkspaceMore.tsx": [
-      "navigation"
-    ],
-    "backend/tools/verify-actions-auth.cjs": [
-      "user-access"
+    "backend/releases/next.json": [
+      "changes"
     ]
   }
 }

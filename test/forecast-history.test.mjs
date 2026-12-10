@@ -47,3 +47,10 @@ test('history uses an explicit Tehran server clock; future issues and unclosed t
  const afterMidnight=history.query('member',data,'2026-12-09',undefined,false,undefined,new Date('2026-12-02T21:15:00Z'));assert.equal(afterMidnight.today,'2026-12-03');assert.equal(afterMidnight.actual,null);
  const flagged=history.query('member',{...data,goldFlaggedDates:['2026-12-09']},'2026-12-09',undefined,false,undefined,new Date('2026-12-10T12:00:00Z'));assert.equal(flagged.actual,null);
 });
+
+test('an explicit job with the default factors is private until a server publication exists',()=>{
+ const before=query('other-account').total;
+ save('2026-12-04T10:00:00Z',4900,{owner:'request-owner'});
+ assert.equal(query('request-owner').updates[0].price,4900);
+ assert.equal(query('other-account').total,before);
+});
