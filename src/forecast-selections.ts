@@ -1,4 +1,4 @@
-import {BadRequestException, HttpException} from '@nestjs/common';
+import {BadRequestException} from '@nestjs/common';
 import {createHash} from 'node:crypto';
 import {Db} from './db';
 import {FORECAST_INTERVAL,loadPublication,publicationView} from './forecast-publications';
@@ -6,7 +6,6 @@ import {FORECAST_INTERVAL,loadPublication,publicationView} from './forecast-publ
 export type ForecastMarket = 'gold'|'usd';
 export type ForecastSelection = {featureIds:string[];excludeFlagged?:boolean};
 export const SELECTION_NEXT = 'forecast-selections:next';
-const MAX_SELECTIONS_PER_MARKET = 4;
 const RETENTION = 2*FORECAST_INTERVAL;
 const prefix='selection-';
 export const selectionPublication = (key:string)=>prefix+key;
@@ -34,10 +33,6 @@ export class ForecastSelections {
     return;
    }
    const input=JSON.stringify(selection),cohort=createHash('sha256').update(JSON.stringify([1,market,selection])).digest('hex');
-   const others=this.db.sql.prepare('SELECT DISTINCT cohort FROM forecast_selections JOIN users ON users.id=owner WHERE owner<>? AND market=? AND users.disabled=0').all(owner,market);
-   if(others.length>=MAX_SELECTIONS_PER_MARKET&&!others.some((row:{cohort:string})=>row.cohort===cohort)){
-    throw new HttpException({code:'FORECAST_SELECTION_CAPACITY',message:'ظرفیت ترکیب‌های زمان‌بندی‌شدهٔ این بازار پر است.'},429);
-   }
    this.db.sql.prepare(`INSERT INTO forecast_selections(owner,market,cohort,selection,updated_at) VALUES(?,?,?,?,?)
     ON CONFLICT(owner,market) DO UPDATE SET cohort=excluded.cohort,selection=excluded.selection,updated_at=excluded.updated_at,attempted_at=NULL,failed=0
     WHERE forecast_selections.cohort<>excluded.cohort`).run(owner,market,cohort,input,new Date().toISOString());
@@ -45,9 +40,8 @@ export class ForecastSelections {
  }
 
  groups(){
-  const query=this.db.sql.prepare(`SELECT market,cohort,selection FROM forecast_selections JOIN users ON users.id=owner
-   WHERE market=? AND users.disabled=0 GROUP BY cohort ORDER BY MIN(updated_at),cohort LIMIT ?`);
-  return (['gold','usd'] as const).flatMap(market=>query.all(market,MAX_SELECTIONS_PER_MARKET)) as
+  return this.db.sql.prepare(`SELECT market,cohort,selection FROM forecast_selections JOIN users ON users.id=owner
+   WHERE users.disabled=0 GROUP BY market,cohort ORDER BY market,MIN(updated_at),cohort`).all() as
    {market:ForecastMarket;cohort:string;selection:string}[];
  }
 
@@ -57,7 +51,7 @@ export class ForecastSelections {
  }
 
  stillActive(cohort:string){
-  return !!this.db.sql.prepare('SELECT 1 FROM forecast_selections WHERE cohort=? LIMIT 1').get(cohort);
+  return !!this.db.sql.prepare('SELECT 1 FROM forecast_selections JOIN users ON users.id=owner WHERE cohort=? AND users.disabled=0 LIMIT 1').get(cohort);
  }
 
  prune(now:number,remove:(active:Set<string>,cutoff:number)=>void){

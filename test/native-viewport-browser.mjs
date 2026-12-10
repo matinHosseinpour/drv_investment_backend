@@ -1,10 +1,64 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import {randomBytes} from 'node:crypto';
 import {chromium,webkit} from 'playwright';
 import {preview} from '../tools/release-preview.mjs';
 
 const session=await preview({backend:process.cwd(),front:path.resolve('../front'),build:!process.argv.includes('--reuse-build')});
 console.log('Isolated forecast viewport preview ready');
+const addCookie=async(context,cookie)=>{
+ const i=cookie.indexOf('=');
+ await context.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
+};
+
+async function sharedViewport(browser,engine,cookie){
+ const context=await browser.newContext({viewport:{width:engine==='chromium'?1280:390,height:900},timezoneId:'Asia/Tehran',serviceWorkers:'block'});
+ try{
+  await addCookie(context,cookie);
+  const page=await context.newPage(),host=page.locator('.access-workspace .chart-canvas[data-ready=true]').first();
+  await page.goto(session.origin+'/?view=sources',{waitUntil:'domcontentloaded'});
+  await host.waitFor({timeout:30000});
+  await page.locator('.app-splash').waitFor({state:'hidden',timeout:30000});
+  await host.evaluate(element=>{
+   const chart=element.financialChart.nativeChart;
+   chart.timeScale().setVisibleRange({from:'2025-02-01',to:'2025-04-01'});
+   const scale=chart.panes()[0].priceScale(chart.options().leftPriceScale.visible?'left':'right');
+   const old=scale.getVisibleRange();
+   scale.setVisibleRange({from:old.from-40,to:old.to+80});
+   window.originalChart=chart;
+  });
+  const viewport=()=>host.evaluate(element=>{
+   const chart=element.financialChart.nativeChart,scale=chart.panes()[0].priceScale(chart.options().leftPriceScale.visible?'left':'right');
+   return [chart.timeScale().getVisibleRange(),chart.timeScale().getVisibleLogicalRange(),scale.getVisibleRange(),scale.options().autoScale];
+  });
+  // The library applies its programmatic range on the next render. Wait
+  // until the zoom is visible and the app has persisted it before reopening.
+  await page.waitForFunction(()=>{
+   const chart=document.querySelector('.access-workspace .chart-canvas')?.financialChart?.nativeChart;
+   const range=chart?.timeScale().getVisibleRange();
+   return range?.from==='2025-02-01'&&range.to==='2025-04-01'&&Object.keys(localStorage)
+    .filter(key=>key.startsWith('gpp-lightweight-viewport-v1:'))
+    .some(key=>JSON.parse(localStorage.getItem(key))?.anchor===range.to);
+  });
+  const before=await viewport();
+  const polled=page.waitForResponse(response=>response.url().endsWith('/api/models/prices')&&response.ok());
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await polled;
+  await page.waitForTimeout(350);
+  assert.deepEqual(await viewport(),before);
+  assert.ok(await host.evaluate(element=>element.financialChart.nativeChart===window.originalChart));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await host.waitFor({timeout:30000});
+  await page.waitForFunction(()=>{
+   const chart=document.querySelector('.access-workspace .chart-canvas')?.financialChart?.nativeChart;
+   const range=chart?.timeScale().getVisibleRange();
+   return range?.from==='2025-02-01'&&range.to==='2025-04-01';
+  },null,{timeout:6000});
+  assert.deepEqual(await viewport(),before);
+  console.log('PASS '+engine+': the limited account chart keeps its viewport through background refresh and reopening.');
+ }finally{await context.close();}
+}
+
 try{
  const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
  const board=async operation=>{
@@ -16,13 +70,20 @@ try{
  };
  for(const row of (await board()).sections)await board({type:'removeSection',sectionId:row.id});
  await board({type:'addSection',columns:1,resource:'gold'});
+ const username='viewport_fixture',password=randomBytes(24).toString('base64url');
+ const created=await fetch(session.origin+'/api/admin/users',{method:'POST',headers,
+  body:JSON.stringify({username,password,name:'Viewport fixture',permissions:['gold.chart.read','gold.forecast.read']})});
+ assert.ok(created.ok);
+ const login=await fetch(session.origin+'/api/auth/login',{method:'POST',headers:{Origin:session.origin,'Content-Type':'application/json'},
+  body:JSON.stringify({username,password})});
+ assert.ok(login.ok);
+ const limitedCookie=login.headers.get('set-cookie').split(';')[0];
  for(const engine of (process.env.VIEWPORT_BROWSER?[process.env.VIEWPORT_BROWSER]:['chromium','webkit'])){
   const browser=engine==='webkit'?await webkit.launch():await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
   console.log('Checking '+engine);
   try{
    const context=await browser.newContext({viewport:{width:engine==='webkit'?390:1440,height:940},timezoneId:'Asia/Tehran',serviceWorkers:'block'});
-   const i=session.cookie.indexOf('=');
-   await context.addCookies([{name:session.cookie.slice(0,i),value:session.cookie.slice(i+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);
+   await addCookie(context,session.cookie);
    const page=await context.newPage(),host=page.locator('.native-chart-host');
    page.setDefaultTimeout(45000);
    const ready=async()=>{
@@ -143,6 +204,8 @@ try{
    },{day:correctedDay,close,range:before.range});
    assert.equal(await host.evaluate(element=>element.parentElement.getAttribute('aria-busy')),'false');
    console.log('PASS '+engine+': forecast repaint preserves widget, visible range, spacing, offset and manual price scale after reopening.');
+   await context.close();
+   await sharedViewport(browser,engine,limitedCookie);
   }finally{await browser.close();}
  }
 }finally{await session.stop();}

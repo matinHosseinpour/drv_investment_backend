@@ -19,7 +19,7 @@ for(const owner of ['one','two','three','four','five','six']){
 }
 after(()=>{db.onApplicationShutdown();rmSync(dir,{recursive:true,force:true});});
 
-test('registration is canonical and read-only, scoped by owner and market, with a bounded cohort count',()=>{
+test('registration is canonical and read-only, scoped by owner and market, and queues every active cohort',()=>{
  const snapshot={id:'gold-fixture',dataset_path:path.resolve('seed/models.json')};
  const gold=new ModelsService(db),usd=new UsdModelsService(db);
  gold.current=()=>snapshot;usd.current=()=>({id:'usd-fixture'});
@@ -36,13 +36,17 @@ test('registration is canonical and read-only, scoped by owner and market, with 
  assert.throws(()=>uc.configureForecast(req('one',{featureIds:[],excludeFlagged:true})),e=>e.getStatus()===400);
  assert.throws(()=>uc.configureForecast({user:{id:'one',panelView:{mode:'read'}},body:{featureIds:[]}}),e=>e.getStatus()===403);
  assert.equal(uc.configureForecast(req('one',{featureIds:[]})).status,'pending');
- for(const [i,id] of ['three','four','five'].entries())store.save(id,'gold',{featureIds:['valid-'+i]});
- assert.throws(()=>store.save('one','gold',{featureIds:['new']}),e=>e.getStatus()===429);
+ for(const [i,id] of ['three','four','five','six'].entries())store.save(id,'gold',{featureIds:['valid-'+i]});
  assert.equal(gc.forecastSelection(req('one')).configuration.id,first.configuration.id);
+ assert.equal(store.groups().filter(group=>group.market==='gold').length,5);
+ db.sql.prepare('UPDATE users SET disabled=1 WHERE id=?').run('six');
+ assert.equal(store.groups().filter(group=>group.market==='gold').length,4);
+ assert.equal(store.stillActive(gc.forecastSelection(req('six')).configuration.id),false);
+ db.sql.prepare('UPDATE users SET disabled=0 WHERE id=?').run('six');
  assert.equal(gc.configureForecast(req('three',{featureIds:null})).status,'default');
  store.save('one','gold',{featureIds:['Y2']});
  assert.equal(gc.forecastSelection(req('one')).result,null);
- for(const owner of ['one','two','three','four','five'])for(const market of ['gold','usd'])store.save(owner,market,null);
+ for(const owner of ['one','two','three','four','five','six'])for(const market of ['gold','usd'])store.save(owner,market,null);
 });
 
 test('cold explicit precompute prepares once per cohort, atomically pairs gold, and retains the prior private result on failure',async t=>{
