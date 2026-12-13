@@ -32,6 +32,14 @@
     "selector": ".workspace-detail[data-chart-detail=usd]"
   },
   {
+    "id": "native-chart-tools",
+    "name": "ابزارهای TradingView روی موبایل",
+    "href": "/data/gold",
+    "permissions": ["gold.chart.read"],
+    "selector": ".workspace-detail[data-chart-detail=gold] .native-tradingview",
+    "action": "native-chart-tools"
+  },
+  {
     "id": "workspace-jump",
     "name": "پرش بین نمودارهای من",
     "href": "/",

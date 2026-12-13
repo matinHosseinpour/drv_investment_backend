@@ -180,6 +180,15 @@ export async function capture({planFile,out,working=false,build=true}){
     await page.waitForFunction(end=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().overlays.some(s=>s.source.semanticRole==='prediction'&&!s.source.forecastBandBoundary&&s.bars.some(p=>new Date(p.time).toISOString().slice(0,10)===end)),end,{timeout:120000});
     await page.locator('.native-chart-host').evaluate(async(el,{today,end})=>{const h=el.financialChart;await h.setVisibleRange({from:Date.parse(today)/1000-60*86400,to:Date.parse(end)/1000});h.selectDay(end);},{today,end});
    }
+   if(target.action==='native-chart-tools'){
+    await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:60000});
+    const frame=page.frameLocator('.native-chart-host iframe');
+    const showDrawings=frame.getByRole('button',{name:'Show drawings toolbar',exact:true});
+    if(await showDrawings.isVisible())await showDrawings.click();
+    await frame.getByRole('button',{name:'Hide drawings toolbar',exact:true}).waitFor();
+    await frame.getByRole('button',{name:/^trend ?line$|^brush$/i}).first().waitFor();
+    await frame.locator(':is([data-name="date-ranges-menu"],[data-name="date-ranges-tabs"]):visible').first().waitFor();
+   }
    if(target.action==='native-candle-styles'){
     const host=page.locator('.native-chart-host[data-ready=true]');
     await host.evaluate(async el=>{const h=el.financialChart,c=h.nativeWidget.activeChart(),bars=h.datafeed.describe().main.bars;if(!h.datafeed.describe().main.ohlc||bars.length<30)throw Error('GENUINE_CANDLES_REQUIRED');await c.setChartType(1);await h.setVisibleRange({from:bars.at(-30).time/1000,to:bars.at(-1).time/1000+86400});});

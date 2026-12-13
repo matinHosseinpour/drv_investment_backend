@@ -1,73 +1,62 @@
 {
-  "version": "1.6.5",
-  "title": "دسترسی سریع به نمودارها و پرتفوی آزمایشی",
+  "version": "1.6.6",
+  "title": "ابزارهای اصلی TradingView در نمودارهای قیمت",
   "base": {
-    "front": "948bb35ede140bd2fcc58e53e25cee9993fb7416",
-    "backend": "1e6038b84fe331191c447af9b80563ab19ffbf25"
+    "front": "8525877e2276e49be0374c4743d78ccf40482a10",
+    "backend": "7ae6949e0c3a96e69150ec2a42485b60e443ef1c"
   },
   "changes": [
-    {"target": "navigation", "summary": "ناوبری دسکتاپ به نوار بالایی منتقل شد و منوی موبایل بخش‌های بازار و معاملات، ابزارهای تحلیل و حساب را جدا نشان می‌دهد. پرتفوی آزمایشی از بخش بازار و معاملات باز می‌شود."},
-    {"target": "workspace-search", "summary": "از هر صفحهٔ داخلی نماد یا داده را جست‌وجو کنید و با انتخاب نتیجه به نمودار همان داده بروید. فهرست مطابق دسترسی حساب نمایش داده می‌شود."},
-    {"target": "workspace-detail", "summary": "نمودار هر نماد در صفحهٔ مستقل با فضای بیشتر برای TradingView باز می‌شود. از کارت نمودار هم می‌توانید همان صفحه را باز کنید."},
-    {"target": "chart", "summary": "کارت نمودار، پیوند مستقیم به صفحهٔ مستقل نماد دارد."},
-    {"target": "factors", "summary": "کلید عوامل کنار قیمت واقعی، پیش‌بینی و هاله مستقیماً فهرست عوامل اونس را باز می‌کند. نمایش روی نمودار و اعمال در فرمول برای هر عامل جداگانه تنظیم می‌شوند."},
-    {"target": "usd-factors", "summary": "کلید عوامل مستقیماً فهرست عوامل دلار را باز می‌کند. هر ردیف دو سوییچ مستقل برای نمایش روی نمودار و اعمال در فرمول دارد."},
-    {"target": "gold-funds", "summary": "نمودار مقایسهٔ صندوق‌ها بدون درخواست چیدمان شخصیِ نامرتبط باز می‌شود."},
-    {"target": "paper-portfolio", "summary": "صفحهٔ پرتفوی آزمایشی از منوی اصلی باز می‌شود. سود و زیان تحقق‌یافته و باز، ماندهٔ آزاد، دارایی‌ها و گردش حساب به تفکیک ریال و دلار نمایش داده می‌شوند."},
-    {"target": "paper-portfolio-capital", "summary": "افزایش سرمایهٔ مجازی از بخش سرمایهٔ پرتفوی انجام می‌شود و به همان حسابی می‌رسد که سفارش‌ها از آن استفاده می‌کنند. افزایش سرمایه در سود و زیان محاسبه نمی‌شود."},
-    {"target": "simulator", "summary": "دکمه‌های خرید و فروش از روی نمودار اونس برداشته شدند. سفارش جدید از بخش معاملهٔ آزمایشی باز می‌شود و سرمایه در پرتفوی همان حساب مدیریت می‌شود."},
-    {"target": "usd-simulator", "summary": "دکمه‌های خرید و فروش از روی نمودار دلار برداشته شدند. سفارش جدید از بخش معاملهٔ آزمایشی باز می‌شود و سرمایه در حساب ریالی پرتفوی مدیریت می‌شود."},
-    {"target": "simulator-leverage", "summary": "سرمایهٔ موقعیت‌های اهرمی اونس از پرتفوی آزمایشی مدیریت می‌شود و سود و زیان پس از هزینه‌ها نمایش داده می‌شود."},
-    {"target": "usd-simulator-leverage", "summary": "سرمایه و عملکرد موقعیت‌های اهرمی دلار در حساب ریالی پرتفوی آزمایشی دیده می‌شود."},
-    {"target": "gold-funds-paper", "summary": "اعتبار و دارایی‌های صندوق‌های طلا از همان دفتر خریدوفروش در پرتفوی آزمایشی قابل مشاهده‌اند. سرمایه به حساب ریالی صندوق‌ها افزوده می‌شود."},
-    {"target": "changes", "summary": "راهنمای تصویری پرتفوی و مدیریت سرمایهٔ آزمایشی به تغییرات نرم‌افزار اضافه شد."}
+    {
+      "target": "native-chart-tools",
+      "summary": "روی موبایل، ابزارهای رسم TradingView از لبهٔ نمودار باز می‌شوند و نوار بازهٔ زمانی در پایین نمودار در دسترس است. نوار رسم در حالت تمام‌صفحه هم در دسترس است."
+    },
+    {
+      "target": "usd",
+      "summary": "نمای اصلی قیمت دلار از ابزارهای بومی TradingView برای تغییر تایم‌فریم، اندیکاتورها و رسم استفاده می‌کند."
+    },
+    {
+      "target": "workspace-detail",
+      "summary": "نماهای قیمت و پیش‌بینی طلا و قیمت بازارها در صفحات قدیمی هم با موتور اصلی TradingView باز می‌شوند. گزینه‌های دانلود و تاریخچهٔ قبلی در دسترس‌اند."
+    },
+    {
+      "target": "changes",
+      "summary": "راهنمای تصویری ابزارهای TradingView روی موبایل به تغییرات نرم‌افزار اضافه شد."
+    }
   ],
   "coverageOverrides": {
-    "front/src/app/paper-portfolio/page.tsx": ["paper-portfolio"],
-    "front/src/components/DesktopWorkspace.tsx": ["navigation", "paper-portfolio"],
-    "front/src/components/ChartTrading.tsx": ["simulator", "usd-simulator"],
-    "front/src/components/SimulatorTradingDesk.tsx": ["simulator", "usd-simulator"],
-    "front/src/components/SimulatorLeveragePanel.tsx": ["simulator-leverage", "usd-simulator-leverage"],
-    "front/src/components/GoldFundPaperDesk.tsx": ["gold-funds-paper"],
-    "front/src/components/PaperCapitalForm.tsx": ["paper-portfolio-capital"],
-    "front/src/components/PaperPortfolio.tsx": ["paper-portfolio"],
-    "front/src/components/PaperPortfolioActivity.tsx": ["paper-portfolio"],
-    "front/src/components/PaperPortfolio.module.css": ["paper-portfolio", "paper-portfolio-capital"],
-    "front/src/lib/paper-portfolio.ts": ["paper-portfolio"],
-    "front/src/lib/paper-portfolio-data.ts": ["paper-portfolio"],
-    "front/src/lib/app-version.json": ["changes"],
-    "backend/engine/gold-funds-paper.cjs": ["gold-funds-paper", "paper-portfolio"],
-    "backend/engine/simulator.cjs": ["paper-portfolio"],
-    "backend/src/gold-funds-paper.ts": ["gold-funds-paper", "paper-portfolio"],
-    "backend/src/leverage.ts": ["paper-portfolio"],
-    "backend/src/simulator.ts": ["paper-portfolio"],
-    "backend/docs/chart-trading.md": ["simulator", "usd-simulator"],
-    "backend/tools/capture-release.mjs": ["changes"],
-    "backend/test/iran-market-browser.mjs": ["usd-factors"],
-    "front/src/app/compact-workspace.css": ["navigation", "factors", "usd-factors"],
-    "front/src/app/desktop-workspace.css": ["navigation", "workspace-detail", "workspace-search"],
-    "front/src/app/panel-session.css": ["navigation"],
-    "front/src/components/DatasetDetail.tsx": ["workspace-detail"],
-    "front/src/components/PersonalAssetChart.tsx": ["workspace-detail"],
-    "front/src/components/PersonalCharts.tsx": ["chart"],
-    "front/src/components/ReleaseFocus.tsx": ["navigation", "workspace-search"],
-    "front/src/components/Workspace.tsx": ["navigation", "workspace-detail"],
-    "front/src/components/WorkspaceSearch.tsx": ["workspace-search"],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": ["gold-funds", "factors", "usd-factors", "simulator", "usd-simulator"],
-    "front/src/modules/financial-chart/NativeTradeQuotes.tsx": ["simulator", "usd-simulator"],
-    "front/src/app/chart-trading.css": ["simulator", "usd-simulator"],
-    "front/src/components/ChartOrderLayer.tsx": ["simulator", "usd-simulator"],
-    "front/src/components/ChartReadout.tsx": ["factors", "usd-factors"],
-    "front/src/modules/financial-chart/financial-chart.css": ["factors", "usd-factors"],
-    "front/src/app/chart-toolbar.css": ["factors", "usd-factors"],
-    "front/src/app/globals.css": ["factors", "usd-factors"],
-    "front/src/components/FactorControls.tsx": ["factors", "usd-factors"],
-    "front/src/components/ChartPopover.tsx": ["factors", "usd-factors"],
-    "front/src/components/ChartDisplayControls.tsx": ["factors", "usd-factors"],
-    "front/src/components/Chart.tsx": ["factors", "usd-factors"],
-    "front/src/components/Dashboard.tsx": ["factors"],
-    "front/src/components/AccessWorkspace.tsx": ["factors"],
-    "front/src/components/UsdWorkspace.tsx": ["usd-factors"],
-    "backend/engine/release-targets.json": ["navigation", "workspace-search", "workspace-detail"]
+    "front/src/components/AccessWorkspace.tsx": [
+      "workspace-detail"
+    ],
+    "front/src/components/Chart.tsx": [
+      "native-chart-tools",
+      "usd",
+      "workspace-detail"
+    ],
+    "front/src/components/Dashboard.tsx": [
+      "workspace-detail"
+    ],
+    "front/src/components/MarketCards.tsx": [
+      "workspace-detail"
+    ],
+    "front/src/components/UsdWorkspace.tsx": [
+      "usd"
+    ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "native-chart-tools",
+      "usd",
+      "workspace-detail"
+    ],
+    "front/src/lib/app-version.json": [
+      "changes"
+    ],
+    "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/engine/release-targets.json": [
+      "native-chart-tools"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "native-chart-tools"
+    ]
   }
 }
