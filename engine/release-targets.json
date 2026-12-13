@@ -17,6 +17,21 @@
     "action": "more"
   },
   {
+    "id": "workspace-search",
+    "name": "جست‌وجوی سراسری نماد و داده",
+    "href": "/?section=workspace-search",
+    "permissions": ["gold.chart.read"],
+    "selector": ".workspace-search-dialog[open]",
+    "action": "workspace-search"
+  },
+  {
+    "id": "workspace-detail",
+    "name": "صفحهٔ مستقل نمودار",
+    "href": "/data/usd",
+    "permissions": ["usd.chart.read"],
+    "selector": ".workspace-detail[data-chart-detail=usd]"
+  },
+  {
     "id": "workspace-jump",
     "name": "پرش بین نمودارهای من",
     "href": "/",

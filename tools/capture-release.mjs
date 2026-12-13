@@ -104,6 +104,13 @@ export async function capture({planFile,out,working=false,build=true}){
    }
    if(Object.hasOwn(boardResources,target.id)){await page.locator('[data-board-ready=true]').waitFor();for(const asset of boardResources[target.id]){const card=page.locator('[data-board-chart][data-resource='+asset+']');await card.scrollIntoViewIfNeeded();if(['gold','usd'].includes(asset)){await card.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});await page.waitForFunction(asset=>{const c=document.querySelector('[data-board-chart][data-resource='+asset+'] [data-sim-chart=main] > .financial-chart-module > .native-tradingview > .native-chart-stage > .native-chart-host');return c?.dataset.ready==='true'&&c?.financialChart?.getState().series.some(s=>s.semanticRole==='target'&&!s.colorKey&&s.data.some(p=>Number.isFinite(p.value??p.close)));},asset,{timeout:60000});}else if(asset==='gold18'){await card.locator('[data-iran-gold-ready=true] .native-chart-host[data-ready=true]').waitFor({timeout:120000});}else await card.locator('[data-observed-ready=true]').waitFor({timeout:30000});}}
    if(target.id.includes('simulator')){await page.locator('[data-trading-account]').waitFor({timeout:120000});await page.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});await page.waitForFunction(()=>[...document.querySelectorAll('.sim-trading-desk .chart-canvas')].every(c=>c.financialChart?.getState().series.length),null,{timeout:60000});}
+   if(['simulator','usd-simulator'].includes(target.id)&&changed.some(file=>file.repo==='front'&&file.path==='src/modules/financial-chart/NativeTradeQuotes.tsx')){
+    const account=page.locator(target.selector);
+    const close=account.getByRole('button',{name:'بستن پنل سفارش',exact:true});
+    await close.click();
+    await close.waitFor({state:'hidden'});
+    await account.locator('.native-chart-host[data-ready=true]').waitFor();
+   }
    if(target.id==='chat')await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
    if(target.action==='more'){
     const menu=page.locator('.mobile-menu-dialog[open]');
@@ -111,6 +118,19 @@ export async function capture({planFile,out,working=false,build=true}){
     // with showModal and is blocked by the newly inert page underneath.
     const opened=await menu.waitFor({timeout:3500}).then(()=>true,()=>false);
     if(!opened&&!await menu.count())await page.getByRole('button',{name:'بازکردن منوی اصلی',exact:true}).click();
+   }
+   if(target.action==='workspace-search'){
+    const search=page.getByRole('dialog',{name:'جست‌وجوی نماد و داده',exact:true});
+    await search.getByRole('combobox',{name:'گروه داده'}).selectOption('بازارها');
+    await search.getByRole('searchbox',{name:'نام نماد یا داده'}).fill('اونس');
+    await search.locator('a[href="/data/gold"]').waitFor();
+   }
+   if(target.id==='workspace-detail'){
+    const main=page.locator(target.selector+' [data-sim-chart=main] .native-chart-host[data-ready=true]');
+    await main.waitFor({timeout:120000});
+    await page.waitForFunction(selector=>document.querySelector(selector)?.financialChart?.getState().series.some(series=>
+     series.semanticRole==='target'&&!series.colorKey&&series.data.some(point=>Number.isFinite(point.value??point.close))
+    ),target.selector+' [data-sim-chart=main] .native-chart-host[data-ready=true]');
    }
    if(target.action==='workspace-jump')await page.getByRole('button',{name:'پرش به نمودار',exact:true}).click();
    if(target.action?.startsWith('paper-orders-'))await page.locator('.chart-paper-account').evaluate(el=>{el.open=true;});
@@ -130,17 +150,19 @@ export async function capture({planFile,out,working=false,build=true}){
    if(['archive-coverage','daily-model-settings'].includes(target.action))await page.locator('[data-sim-forecast-ready=true]').waitFor({timeout:120000});
    if(target.id==='markets')await page.waitForFunction(()=>document.querySelector('[data-board-chart][data-resource=silver] .native-chart-host')?.financialChart?.datafeed.describe().main.bars.length>30,null,{timeout:60000});
    if(target.action==='daily-picker'){if(!await page.locator('.personal-picker[open]').count())await page.getByRole('button',{name:'افزودن اولین نمودار',exact:true}).click();await page.getByRole('textbox',{name:'جست‌وجوی داده و عامل',exact:true}).fill('یک‌سشن');await page.locator('.series-picker').waitFor();}
-   if(target.action==='factors'){
-    await page.locator('.chart-factor-switches').waitFor();
-    if(changed.some(f=>f.path==='engine/gold-d1-factors.cjs')){
-     await page.getByRole('button',{name:'نمایش نمودار PHILC',exact:true}).scrollIntoViewIfNeeded();
-     await page.getByRole('button',{name:'استفاده از PHILC در فرمول',exact:true}).scrollIntoViewIfNeeded();
+   if(['factors','usd-factors'].includes(target.action)){
+    const trigger=page.getByRole('button',{name:'عوامل نمودار',exact:true});
+    const menu=page.getByRole('dialog',{name:'عوامل نمودار',exact:true});
+    await trigger.scrollIntoViewIfNeeded();
+    if(await trigger.getAttribute('aria-expanded')!=='true')await trigger.click();
+    await menu.waitFor();
+    if(target.action==='factors'&&changed.some(f=>f.path==='engine/gold-d1-factors.cjs')){
+     await menu.getByRole('switch',{name:'نمایش نمودار PHILC',exact:true}).scrollIntoViewIfNeeded();
     }
    }
    if(target.action==='forecast-halo'){if(!await page.locator('.chart-popover.halo-settings').count())await page.getByRole('button',{name:'هالهٔ پیش‌بینی',exact:true}).click();const menu=page.getByRole('dialog',{name:'هالهٔ پیش‌بینی',exact:true});await menu.getByLabel('روش هاله',{exact:true}).selectOption('manual');await menu.getByLabel('فاصلهٔ پایین هاله',{exact:true}).fill(target.id==='usd-halo'?'30000':'30');await menu.getByLabel('فاصلهٔ بالای هاله',{exact:true}).fill(target.id==='usd-halo'?'70000':'70');}
    if(target.action==='usd-backtest')await page.getByRole('button',{name:'اجرای بک‌تست',exact:true}).click();
    if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
-   if(target.action==='usd-factors')await page.locator('.chart-factor-switches').waitFor();
    if(['gold-history','usd-history'].includes(target.action))await page.locator('.prediction-history-modal[open]').waitFor({state:'visible',timeout:120000});
    if(target.action==='market-chart')await page.getByRole('button',{name:'نمودار تاریخچهٔ دلار',exact:true}).click();
    if(target.action==='workbench-studies')await page.locator('[data-board-chart][data-resource=gold]').getByRole('button',{name:'اندیکاتورها',exact:true}).click();
@@ -188,7 +210,7 @@ export async function capture({planFile,out,working=false,build=true}){
     }
    }
    if(adviceAsset){await page.locator('.sim-ideas-dialog[open]').waitFor();await page.locator('[data-ideas-ready=true]').waitFor({timeout:30000});}
-   if(!adviceAsset)await area.scrollIntoViewIfNeeded();if(target.action==='gold-options')await area.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   if(!adviceAsset&&!['factors','usd-factors'].includes(target.action))await area.scrollIntoViewIfNeeded();if(target.action==='gold-options')await area.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
    if(target.id.includes('simulator'))await page.locator('.paper-ticket-scroll').evaluateAll(elements=>elements.forEach(el=>{el.scrollTop=0;}));
    await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}[data-capture-private]{visibility:hidden!important}'+(captureReportMove||keepSupportButton?'':'.bug-float{visibility:hidden!important}')});
    // Wait for plotted content when a chart is part of the selected area; never photograph its skeleton.

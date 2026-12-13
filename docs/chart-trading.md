@@ -1,17 +1,18 @@
 # Paper trading on the native chart
 
-Gold and USD/IRR charts expose Sell/Buy quote buttons. An optional order ticket
-opens beside the same chart on desktop, with matching height; on narrow screens
-it opens within that chart's bounds. The chart stays mounted while account data,
+On gold and USD/IRR charts, open the paper trading section below the plot and
+select New Order. Choose Buy or Sell in the order ticket. The ticket opens
+beside the same chart on desktop, with matching height. On narrow screens it
+opens within that chart's bounds. The chart stays mounted while account data,
 orders and the ticket change. The former simulator route redirects to the
-corresponding chart, and navigation no longer exposes a separate simulator page.
+corresponding chart.
 
 The existing server-owned paper wallets, FIFO inventory, decimal strings, quote
 confirmation, request IDs, reservation accounting, order revisions, OCO exits and
 asset-specific grants are unchanged. Gold settles in USD and dollar trades in
 whole IRR. There is no leverage, real brokerage connection or implicit currency
-conversion. Displayed bid/ask values apply the account's explicitly configured
-simulation spread to the published source quote; they are not exchange quotes.
+conversion. The bid and ask shown in the ticket apply the account's configured
+simulation spread to the published source quote.
 Market execution still requires the server's fresh, unexpired confirmation.
 
 Orders, positions and draft levels use native unsaved horizontal drawings.
