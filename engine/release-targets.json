@@ -714,6 +714,22 @@
     "action": "support-report"
   },
   {
+    "id": "paper-portfolio",
+    "name": "پرتفوی آزمایشی",
+    "href": "/paper-portfolio",
+    "permissions": ["gold.simulator.read"],
+    "selector": "[data-paper-portfolio-ready=true] [data-paper-portfolio-overview]",
+    "action": "paper-portfolio"
+  },
+  {
+    "id": "paper-portfolio-capital",
+    "name": "سرمایهٔ پرتفوی آزمایشی",
+    "href": "/paper-portfolio?account=gold",
+    "permissions": ["gold.simulator.trade"],
+    "selector": "[data-paper-capital]",
+    "action": "paper-portfolio"
+  },
+  {
     "id": "gold-funds",
     "name": "تحلیل صندوق‌های طلا",
     "href": "/gold-funds",

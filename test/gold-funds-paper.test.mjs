@@ -60,6 +60,7 @@ async function fixture(t) {
   const refreshedQuotes = new Map();
   const market = {
     paperQuote: fund => quotes.get(fund),
+    latestMarketQuote: () => null,
     async refreshPaperQuote(fund) {
       refreshes.push(fund);
       if (refreshedQuotes.has(fund)) {
@@ -155,6 +156,38 @@ test('only a permitted request for a listed fund awaits the targeted refresh', a
   f.quotes.delete('ayar');
   assert.deepEqual(await f.success(owner, '/orders', body), settled);
   assert.deepEqual(f.refreshes, ['ayar']);
+});
+
+test('portfolio funding is atomic, private and separate from realized and open fund profit', async t => {
+  const f = await fixture(t);
+  const owner = f.user('fund_portfolio_owner', [trade]);
+  const reader = f.user('fund_portfolio_reader', [read]);
+  const other = f.user('fund_portfolio_other', [trade]);
+  const credit = {amountRial: '100000', clientId: randomUUID()};
+  error(await f.send(reader, '/credit', credit), 403);
+  error(await f.send(reader, '/portfolio'), 403);
+  const stored = await f.success(owner, '/credit', credit);
+  assert.deepEqual(await f.success(owner, '/credit', credit), stored);
+  error(await f.send(owner, '/credit', {...credit, amountRial: '200000'}), 409, 'IDEMPOTENCY_CONFLICT');
+  const initial = await f.success(owner, '/portfolio');
+  assert.equal(stored.wallet.cashRial, '1000100000');
+  assert.equal(initial.wallet.totalPnlRial, '0');
+  assert.equal((await f.success(other, '/portfolio')).wallet.depositsRial, '1000000000');
+  const offer = (await f.success(owner, '?fund=ayar')).quote;
+  await f.success(owner, '/orders', requestOrder(offer, 'buy', '10000'));
+  f.quotes.set('ayar', quote('120001'));
+  const marked = await f.success(owner, '/portfolio');
+  assert.equal(marked.wallet.cashRial, '90000');
+  assert.equal(marked.wallet.unrealizedPnlRial, '200000000');
+  assert.equal(marked.wallet.totalPnlRial, '200000000');
+  const current = (await f.success(owner, '?fund=ayar')).quote;
+  await f.success(owner, '/orders', requestOrder(current, 'sell', '10000'));
+  const liquid = await f.success(owner, '/portfolio');
+  assert.equal(liquid.wallet.realizedPnlRial, '200000000');
+  assert.equal(liquid.wallet.unrealizedPnlRial, '0');
+  assert.equal(liquid.wallet.totalPnlRial, marked.wallet.totalPnlRial);
+  assert.deepEqual((await f.success(owner, '/activity')).events.map(event => event.kind ?? event.side), ['sell', 'buy', 'deposit']);
+  assert.deepEqual((await f.success(owner)).events.map(event => event.side), ['sell', 'buy']);
 });
 
 test('only registered whole units use fresh bound TSETMC quotes', async t => {

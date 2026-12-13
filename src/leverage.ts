@@ -176,7 +176,7 @@ export class LeverageService {
     return user.panelView?.contextId ?? 'own';
   }
 
-  private marketQuote(asset: Asset, side: Side, previewId: string, now: number): MarketQuote {
+  private marketState(asset: Asset, now: number) {
     const market = MARKETS[asset];
     const cached = this.markets.cachedQuote(market.cacheKey);
     const raw = cached?.quote;
@@ -186,7 +186,12 @@ export class LeverageService {
     if (!raw || cached.derived || raw.derived ||
         (raw.source != null && raw.source !== 'TGJU') ||
         (raw.sourceUrl != null && raw.sourceUrl !== sourceUrl)) fail('QUOTE_UNAVAILABLE');
-    const state = quoteState(asset === 'usd' ? rialQuote(cached) : cached, now, asset);
+    return quoteState(asset === 'usd' ? rialQuote(cached) : cached, now, asset);
+  }
+
+  private marketQuote(asset: Asset, side: Side, previewId: string, now: number): MarketQuote {
+    const market = MARKETS[asset];
+    const state = this.marketState(asset, now);
     if (state.reason === 'QUOTE_STALE') fail('QUOTE_STALE');
     if (!state.executable) fail('QUOTE_UNAVAILABLE');
     const observed = Date.parse(state.observedAt);
@@ -242,6 +247,71 @@ export class LeverageService {
         asset, currency: MARKETS[asset].currency, account, ...page,
         positions: page.positions.map((position: { status?: string }) => ({ status: 'open', ...position })),
       };
+    })());
+  }
+
+  portfolio(user: Person, requestedAsset: string) {
+    const asset = this.authorize(user, requestedAsset);
+    return this.run(() => this.db.sql.transaction(() => {
+      const account = this.ledger.findAccount(user.id, asset);
+      if (!account) return {account: null, positions: [], valuation: null};
+      const deposits = this.db.sql.prepare(
+        "SELECT cash_delta_minor FROM paper_leverage_entries WHERE account_id = ? AND kind = 'credit'",
+      ).all(account.id).reduce((sum: bigint, row: {cash_delta_minor: string}) => sum + BigInt(row.cash_delta_minor), 0n);
+      const realized = this.db.sql.prepare('SELECT payload FROM paper_leverage_settlements WHERE account_id = ?')
+        .all(account.id).reduce((sum: bigint, row: {payload: string}) => sum + BigInt(JSON.parse(row.payload).accountPnlMinor), 0n);
+      const open = this.db.sql.prepare(`
+        SELECT p.payload FROM paper_leverage_positions p
+        LEFT JOIN paper_leverage_settlements s ON s.position_id = p.id
+        WHERE p.account_id = ? AND s.position_id IS NULL ORDER BY p.rowid DESC
+      `).all(account.id);
+
+      const now = Date.now();
+      let mark: {price: string; observedAt: string; source: string; executable: boolean} | null = null;
+      if (open.length) {
+        try {
+          const state = this.marketState(asset, now);
+          const observed = Date.parse(state.observedAt);
+          const retrieved = Date.parse(state.retrievedAt);
+          if (state.value && Number.isFinite(observed) && observed <= retrieved && retrieved <= now &&
+              state.value.toFixed(6) !== '0.000000') {
+            mark = {price: state.value.toFixed(6), observedAt: state.observedAt, source: state.source, executable: state.executable};
+          }
+        } catch (error) {
+          if (!(error instanceof HttpException) || error.getStatus() !== 409) throw error;
+        }
+      }
+
+      let margin = 0n;
+      let openEquity: bigint | null = 0n;
+      let unrealized: bigint | null = 0n;
+      const positions = open.map(({payload}: {payload: string}) => {
+        const position = JSON.parse(payload);
+        margin += BigInt(position.initialMarginMinor);
+        const eligible = mark && Date.parse(mark.observedAt) >= Date.parse(position.quote.observedAt);
+        if (!eligible) {
+          openEquity = unrealized = null;
+          return {...position, marketValueMinor: null, unrealizedPnlMinor: null};
+        }
+        const valued = valueLeveragedPosition(position.terms, mark!.price);
+        const equity = BigInt(valued.isolatedEquityMinor);
+        const cashCredit = equity > 0n ? equity : 0n;
+        const pnl = cashCredit - BigInt(position.requiredOpenCashMinor);
+        if (openEquity !== null) openEquity += cashCredit;
+        if (unrealized !== null) unrealized += pnl;
+        return {...position, marketValueMinor: String(cashCredit), unrealizedPnlMinor: String(pnl)};
+      });
+      // These totals reconcile to account cash, including opening fees and the
+      // isolated margin floor used by the settlement ledger.
+      const equity = openEquity === null ? null : BigInt(account.availableMinor) + openEquity;
+      return {account, positions, valuation: {
+        depositsMinor: String(deposits), marginMinor: String(margin), realizedPnlMinor: String(realized),
+        unrealizedPnlMinor: unrealized === null ? null : String(unrealized),
+        equityMinor: equity === null ? null : String(equity),
+        totalPnlMinor: equity === null ? null : String(equity - deposits),
+        status: equity === null ? 'unavailable' : !open.length ? 'cash_only' : mark?.executable ? 'live' : 'stale',
+        mark,
+      }};
     })());
   }
 
@@ -330,6 +400,10 @@ export class LeverageController {
 
   @Get() summary(@Req() req: AuthRequest, @Param('asset') asset: string, @Query('before') before?: string) {
     return this.service.summary(req.user, asset, before);
+  }
+
+  @Get('portfolio') portfolio(@Req() req: AuthRequest, @Param('asset') asset: string) {
+    return this.service.portfolio(req.user, asset);
   }
 
   @Post('credit') credit(@Req() req: AuthRequest, @Param('asset') asset: string) {

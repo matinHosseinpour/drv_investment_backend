@@ -54,6 +54,17 @@ export async function capture({planFile,out,working=false,build=true}){
      if(!credit.ok)throw Error('LEVERAGE_PREVIEW_CREDIT_FAILED');
     }
    }
+   if(target.action==='paper-portfolio'){
+    const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
+    for(const [asset,initialCash] of [['gold','10000'],['usd','1000000000']]){
+     const current=await fetch(session.origin+'/api/simulator/portfolio?asset='+asset,{headers});
+     if(!current.ok)throw Error('PAPER_PORTFOLIO_PREVIEW_FAILED');
+     if((await current.json()).wallet)continue;
+     const setup=await fetch(session.origin+'/api/simulator/wallet?asset='+asset,{method:'POST',headers,
+      body:JSON.stringify({initialCash,feeBps:10,spreadBps:5,clientId:randomUUID()})});
+     if(!setup.ok)throw Error('PAPER_PORTFOLIO_PREVIEW_SETUP_FAILED');
+    }
+   }
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
    const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:['silver'],commodities:[],'market-chart':[]};
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];

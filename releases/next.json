@@ -1,233 +1,40 @@
 {
-  "version": "1.6.3",
-  "title": "پیش‌بینی آماده و حفظ نمای نمودار",
+  "version": "1.6.4",
+  "title": "پرتفوی و سرمایهٔ معاملات آزمایشی",
   "base": {
-    "front": "b4eccf3d2ea71212d82d48c675877fc350d1e012",
-    "backend": "feeae24a0f36e75ba7c38a330247787e6f6eac41"
+    "front": "948bb35ede140bd2fcc58e53e25cee9993fb7416",
+    "backend": "1e6038b84fe331191c447af9b80563ab19ffbf25"
   },
   "changes": [
-    {
-      "target": "chart",
-      "summary": "نمودار اونس با همان بازه و مقیاس آخر در این مرورگر باز می‌شود. داده‌های جدید حین کار روی همان نمودار اعمال می‌شوند."
-    },
-    {
-      "target": "horizons",
-      "summary": "پیش‌بینی آمادهٔ اونس از خروجی ذخیره‌شدهٔ سرور بارگیری می‌شود. انتشار پیش‌بینی به‌صورت زمان‌بندی‌شده هر 12 ساعت انجام می‌شود."
-    },
-    {
-      "target": "usd",
-      "summary": "نمودار دلار زوم ذخیره‌شده را بازیابی می‌کند و پیش‌بینی آمادهٔ سرور را نمایش می‌دهد."
-    },
-    {
-      "target": "iran-gold",
-      "summary": "پیش‌بینی طلای 18 عیار از خروجی‌های آمادهٔ اونس و دلار محاسبه و روی سرور ذخیره می‌شود. به‌روزرسانی داده، نمودار فعال را از ابتدا باز نمی‌کند."
-    },
-    {
-      "target": "factors",
-      "summary": "تغییر ترکیب عوامل برای محاسبهٔ زمان‌بندی‌شده ثبت می‌شود. تا آماده‌شدن نتیجه، آخرین پیش‌بینی آماده روی نمودار می‌ماند."
-    },
-    {
-      "target": "dataset-chart",
-      "summary": "در نمودار داده‌ها، آخرین محدودهٔ دید و مقیاس دستی با بازگشایی در همان مرورگر حفظ می‌شوند."
-    },
-    {
-      "target": "backtest",
-      "summary": "نمودار بک‌تست نیز محدودهٔ دید آخر را هنگام بازگشایی در همان مرورگر بازیابی می‌کند."
-    },
-    {
-      "target": "usd-revision",
-      "summary": "نمودار بازنگری دلار آخرین بازهٔ دید را در همان مرورگر نگه می‌دارد."
-    },
-    {
-      "target": "simulator",
-      "summary": "نمودار معاملات آزمایشی هنگام دریافت داده‌های جدید بازهٔ دید را حفظ می‌کند."
-    },
-    {
-      "target": "usd-simulator",
-      "summary": "معاملات آزمایشی دلار از پیش‌بینی‌های آمادهٔ سرور استفاده می‌کند و محدودهٔ نمودار را در همان مرورگر نگه می‌دارد."
-    },
-    {
-      "target": "sources",
-      "summary": "گردآوری داده‌ها جدا از محاسبهٔ زمان‌بندی‌شدهٔ پیش‌بینی انجام می‌شود."
-    },
-    {
-      "target": "changes",
-      "summary": "تغییرات بارگذاری پیش‌بینی و حفظ نمای نمودار در این نسخه ثبت شده‌اند."
-    }
+    {"target": "navigation", "summary": "گزینهٔ پرتفوی آزمایشی برای حساب‌های دارای دسترسی به منوی اصلی اضافه شد."},
+    {"target": "paper-portfolio", "summary": "صفحهٔ پرتفوی آزمایشی از منوی اصلی باز می‌شود. سود و زیان تحقق‌یافته و باز، ماندهٔ آزاد، دارایی‌ها و گردش حساب به تفکیک ریال و دلار نمایش داده می‌شوند."},
+    {"target": "paper-portfolio-capital", "summary": "افزایش سرمایهٔ مجازی از بخش سرمایهٔ پرتفوی انجام می‌شود و به همان حسابی می‌رسد که سفارش‌ها از آن استفاده می‌کنند. افزایش سرمایه در سود و زیان محاسبه نمی‌شود."},
+    {"target": "simulator", "summary": "میز معاملهٔ اونس به مانده و افزایش سرمایهٔ همان حساب در پرتفوی آزمایشی پیوند دارد."},
+    {"target": "usd-simulator", "summary": "میز معاملهٔ دلار به حساب ریالی پرتفوی آزمایشی پیوند دارد."},
+    {"target": "simulator-leverage", "summary": "سرمایهٔ موقعیت‌های اهرمی اونس از پرتفوی آزمایشی مدیریت می‌شود و سود و زیان پس از هزینه‌ها نمایش داده می‌شود."},
+    {"target": "usd-simulator-leverage", "summary": "سرمایه و عملکرد موقعیت‌های اهرمی دلار در حساب ریالی پرتفوی آزمایشی دیده می‌شود."},
+    {"target": "gold-funds-paper", "summary": "اعتبار و دارایی‌های صندوق‌های طلا از همان دفتر خریدوفروش در پرتفوی آزمایشی قابل مشاهده‌اند. سرمایه به حساب ریالی صندوق‌ها افزوده می‌شود."},
+    {"target": "changes", "summary": "راهنمای تصویری پرتفوی و مدیریت سرمایهٔ آزمایشی به تغییرات نرم‌افزار اضافه شد."}
   ],
   "coverageOverrides": {
-    "front/src/components/Chart.tsx": [
-      "backtest",
-      "usd-revision",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/components/FactorOverlays.tsx": [
-      "factors",
-      "horizons",
-      "usd"
-    ],
-    "front/src/components/Dashboard.tsx": [
-      "sources",
-      "chart",
-      "backtest"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "usd",
-      "usd-revision"
-    ],
-    "front/src/components/ModelChart.tsx": [
-      "chart",
-      "horizons",
-      "usd",
-      "factors",
-      "simulator",
-      "usd-simulator"
-    ],
-    "front/src/components/IranGoldChart.tsx": [
-      "iran-gold"
-    ],
-    "front/src/components/useTechnicalHistory.ts": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/src/lib/app-version.json": [
-      "changes"
-    ],
-    "backend/src/models.ts": [
-      "chart",
-      "horizons",
-      "factors"
-    ],
-    "backend/src/usd-models.ts": [
-      "usd",
-      "usd-simulator"
-    ],
-    "backend/src/iran-gold.ts": [
-      "iran-gold"
-    ],
-    "backend/src/refresh.ts": [
-      "sources"
-    ],
-    "backend/src/simulator.ts": [
-      "simulator",
-      "usd-simulator"
-    ],
-    "backend/tools/release-preview.mjs": [
-      "changes"
-    ],
-    "backend/test/native-viewport-browser.mjs": [
-      "chart",
-      "usd"
-    ],
-    "backend/src/forecast-selections.ts": [
-      "factors",
-      "usd"
-    ],
-    "front/src/modules/financial-chart/native-viewport.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "chart",
-      "usd",
-      "iran-gold",
-      "dataset-chart"
-    ],
-    "front/test/native-datafeed.test.mjs": [
-      "changes"
-    ],
-    "backend/src/forecast-publications.ts": [
-      "chart",
-      "horizons"
-    ],
-    "backend/src/forecast-scheduler.ts": [
-      "chart",
-      "horizons"
-    ],
-    "backend/test/forecast-publications.test.mjs": [
-      "changes"
-    ],
-    "backend/test/forecast-selections.test.mjs": [
-      "changes"
-    ],
-    "backend/src/forecast-history.ts": [
-      "chart",
-      "horizons"
-    ],
-    "backend/src/gold-d1-refresh.ts": [
-      "chart",
-      "horizons"
-    ],
-    "backend/src/main.ts": [
-      "changes"
-    ],
-    "backend/test/forecast-history.test.mjs": [
-      "changes"
-    ],
-    "backend/test/forecast-intervals.test.mjs": [
-      "changes"
-    ],
-    "backend/test/gold-d1-api.test.mjs": [
-      "changes"
-    ],
-    "backend/test/iran-gold.test.mjs": [
-      "changes"
-    ],
-    "backend/test/performance.test.mjs": [
-      "changes"
-    ],
-    "backend/test/refresh-schedule.test.mjs": [
-      "changes"
-    ],
-    "backend/test/simulator.test.mjs": [
-      "changes"
-    ],
-    "backend/test/usd-models-service.test.mjs": [
-      "changes"
-    ],
-    "backend/tools/refresh-gold-d1.cjs": [
-      "chart",
-      "horizons"
-    ],
-    "backend/tools/store.cjs": [
-      "changes"
-    ],
-    "backend/workers/calculate.cjs": [
-      "changes"
-    ],
-    "front/src/components/AccessWorkspace.tsx": [
-      "chart",
-      "factors",
-      "backtest"
-    ],
-    "front/src/components/useDailyGold.ts": [
-      "horizons"
-    ],
-    "front/src/lib/simulator-prices.mjs": [
-      "chart",
-      "usd",
-      "simulator",
-      "usd-simulator"
-    ],
-    "backend/docs/development-delivery.md": [
-      "changes"
-    ],
-    "front/test/simulator-prices.test.mjs": [
-      "changes"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ]
+    "front/src/app/paper-portfolio/page.tsx": ["paper-portfolio"],
+    "front/src/components/DesktopWorkspace.tsx": ["navigation", "paper-portfolio"],
+    "front/src/components/ChartTrading.tsx": ["simulator", "usd-simulator"],
+    "front/src/components/SimulatorTradingDesk.tsx": ["simulator", "usd-simulator"],
+    "front/src/components/SimulatorLeveragePanel.tsx": ["simulator-leverage", "usd-simulator-leverage"],
+    "front/src/components/GoldFundPaperDesk.tsx": ["gold-funds-paper"],
+    "front/src/components/PaperCapitalForm.tsx": ["paper-portfolio-capital"],
+    "front/src/components/PaperPortfolio.tsx": ["paper-portfolio"],
+    "front/src/components/PaperPortfolioActivity.tsx": ["paper-portfolio"],
+    "front/src/components/PaperPortfolio.module.css": ["paper-portfolio", "paper-portfolio-capital"],
+    "front/src/lib/paper-portfolio.ts": ["paper-portfolio"],
+    "front/src/lib/paper-portfolio-data.ts": ["paper-portfolio"],
+    "front/src/lib/app-version.json": ["changes"],
+    "backend/engine/gold-funds-paper.cjs": ["gold-funds-paper", "paper-portfolio"],
+    "backend/engine/simulator.cjs": ["paper-portfolio"],
+    "backend/src/gold-funds-paper.ts": ["gold-funds-paper", "paper-portfolio"],
+    "backend/src/leverage.ts": ["paper-portfolio"],
+    "backend/src/simulator.ts": ["paper-portfolio"],
+    "backend/tools/capture-release.mjs": ["changes"]
   }
 }

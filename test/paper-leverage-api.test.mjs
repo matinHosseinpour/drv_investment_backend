@@ -148,10 +148,16 @@ test('gold credit, preview, open and full close use bound request terms and repl
   assert.equal(opened.availableMinor, '49500');
   assert.equal(opened.position.terms.direction, 'long');
   assert.equal(opened.position.terms.quantity, '2.5');
+  const marked = await f.success(accountOwner, 'gold/portfolio');
+  assert.equal(marked.valuation.depositsMinor, '150000');
+  assert.equal(marked.valuation.unrealizedPnlMinor, '-1000');
+  assert.equal(marked.valuation.totalPnlMinor, '-1000');
+  assert.equal(marked.positions[0].marketValueMinor, '99500');
   const anotherPreview = await f.success(accountOwner, 'gold/preview', openTerms);
   error(await f.send(accountOwner, 'gold/open', { ...confirmation, previewId: anotherPreview.previewId }), 409, 'IDEMPOTENCY_CONFLICT');
   f.sql.prepare('UPDATE paper_leverage_previews SET expires_at = 0 WHERE id = ?').run(preview.previewId);
   f.quotes.gold_world = null;
+  assert.equal((await f.success(accountOwner, 'gold/portfolio')).valuation.totalPnlMinor, null);
   assert.deepEqual(await f.success(accountOwner, 'gold/open', confirmation), opened);
   error(await f.send(accountOwner, 'gold/open', { ...confirmation, clientId: closeClientId }), 409, 'PREVIEW_USED');
   f.quotes.gold_world = snapshot(2120);
@@ -170,6 +176,11 @@ test('gold credit, preview, open and full close use bound request terms and repl
   const summary = await f.success(accountOwner, 'gold');
   assert.equal(summary.account.availableMinor, '178970');
   assert.deepEqual(summary.positions.map(p => p.status), ['closed']);
+  const portfolio = await f.success(accountOwner, 'gold/portfolio');
+  assert.equal(portfolio.valuation.realizedPnlMinor, '28970');
+  assert.equal(portfolio.valuation.unrealizedPnlMinor, '0');
+  assert.equal(portfolio.valuation.totalPnlMinor, '28970');
+  assert.deepEqual(portfolio.positions, []);
   assert.deepEqual(f.sql.prepare("SELECT action FROM audit WHERE action LIKE 'leverage_%' ORDER BY id").all(), [
     { action: 'leverage_credit' }, { action: 'leverage_open' }, { action: 'leverage_close' },
   ]);

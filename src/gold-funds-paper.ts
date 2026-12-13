@@ -15,6 +15,8 @@ const messages: Record<string, string> = {
   INVALID_PAPER_CURSOR: 'نشانهٔ صفحهٔ تاریخچه معتبر نیست.',
   INVALID_PAPER_ORDER: 'اطلاعات سفارش صندوق معتبر نیست.',
   INVALID_PAPER_QUANTITY: 'تعداد واحد صندوق باید عدد صحیح مثبت باشد.',
+  INVALID_PAPER_CREDIT: 'مبلغ اعتبار صندوق را به ریال و به‌صورت عدد صحیح مثبت وارد کنید.',
+  PAPER_BALANCE_LIMIT: 'موجودی ریالی از سقف حساب بیشتر می‌شود.',
   QUOTE_UNAVAILABLE: 'نرخ معتبر برای معاملهٔ آزمایشی این صندوق در دسترس نیست.',
   QUOTE_STALE: 'نرخ صندوق به‌روز نیست. پس از دریافت نرخ تازه تلاش کنید.',
   PRICE_CHANGED: 'مظنهٔ صندوق تغییر کرده است. قیمت تازه را بررسی کنید.',
@@ -35,8 +37,21 @@ export class GoldFundsPaperService {
   ) {
     this.ledger = createGoldFundsPaperLedger(db.sql, {
       getQuote: (fund: string) => funds.paperQuote(fund),
+      getMark: (fund: string, now: number) => {
+        const fresh = funds.paperQuote(fund, now);
+        const last = funds.latestMarketQuote(fund, now);
+        if (fresh && (!last?.marketAt || Date.parse(fresh.observedAt) >= Date.parse(last.marketAt))) return {...fresh, status: 'live'};
+        if (!last?.marketAt) return null;
+        const price = Math.round(last.closeToman * 10);
+        return Number.isSafeInteger(price) && price > 0 ? {
+          instrument: last.instrument, priceRial: String(price), source: 'TSETMC', sourceUrl: last.sourceUrl,
+          observedAt: last.marketAt, status: 'last',
+        } : null;
+      },
       recordOrder: (ownerId: string, event: {id: string; fund: string; side: string}) =>
         auth.audit(ownerId, ownerId, 'gold_fund_paper_order', {id: event.id, fund: event.fund, side: event.side}),
+      recordCredit: (ownerId: string, event: {id: string; amountRial: string}) =>
+        auth.audit(ownerId, ownerId, 'gold_fund_paper_credit', {id: event.id, amountRial: event.amountRial}),
     });
   }
 
@@ -67,6 +82,27 @@ export class GoldFundsPaperService {
     }
     return this.run(() => this.ledger.order(user.id, body));
   }
+
+  portfolio(user: Person) {
+    demand(user, READ);
+    demand(user, TRADE);
+    return this.run(() => this.ledger.portfolio(user.id));
+  }
+
+  activity(user: Person, cursor?: unknown) {
+    demand(user, READ);
+    demand(user, TRADE);
+    return this.run(() => this.ledger.portfolioActivity(user.id, cursor));
+  }
+
+  credit(user: Person, body: unknown) {
+    demand(user, READ);
+    demand(user, TRADE);
+    if (user.panelView?.mode === 'read') {
+      throw new ForbiddenException({code: 'PANEL_READ_ONLY', message: 'این پنل فقط خواندنی است.'});
+    }
+    return this.run(() => this.ledger.credit(user.id, body));
+  }
 }
 
 @Controller('gold-funds/paper')
@@ -83,5 +119,21 @@ export class GoldFundsPaperController {
   @Require(READ, TRADE)
   order(@Req() req: AuthRequest) {
     return this.service.order(req.user, req.body);
+  }
+
+  @Get('portfolio')
+  portfolio(@Req() req: AuthRequest) {
+    return this.service.portfolio(req.user);
+  }
+
+  @Get('activity')
+  activity(@Req() req: AuthRequest, @Query('cursor') cursor?: unknown) {
+    return this.service.activity(req.user, cursor);
+  }
+
+  @Post('credit')
+  @Require(READ, TRADE)
+  credit(@Req() req: AuthRequest) {
+    return this.service.credit(req.user, req.body);
   }
 }

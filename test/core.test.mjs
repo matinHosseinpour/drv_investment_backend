@@ -17,8 +17,10 @@ test('publishing is atomic, refreshes are locked, and failure preserves the last
 
 // Compute this explicitly before the scheduler test starts background prewarming.
 test('precomputed horizon cache matches the default applied factor selection',async()=>{
- const snapshot=models.current(),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')),features=dataset.models.at(-1).featureIds,options=models.options({featureIds:features},'horizons');
- const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
+ // Use the fixture's published date so the seven-day live price fence is deterministic.
+ const snapshot=models.current(),dataset=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')),features=dataset.models.at(-1).featureIds;
+ const originDate=dataset.asOfDate,options={...models.options({featureIds:features},'horizons'),originDate};
+ const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id,undefined,originDate);assert.equal(file,models.horizonCache(snapshot.id,options));const report=JSON.parse(readFileSync(file,'utf8'));assert.deepEqual(report.selection.featureIds,features);assert.equal(report.modelSpecifications.length,1);assert.equal(report.horizons.length,6);
 });
 
 test('the persisted hourly schedule recovers an interrupted run after its lease expires',async()=>{const previous=collectorCalls;db.sql.prepare("UPDATE refreshes SET status='running',next_at=? WHERE id=(SELECT id FROM refreshes ORDER BY started_at DESC, rowid DESC LIMIT 1)").run(new Date(Date.now()+3600000).toISOString());db.sql.prepare('INSERT OR REPLACE INTO leases(key,owner,expires) VALUES(?,?,?)').run('refresh','crashed',Date.now()-1);process.env.AUTO_REFRESH='true';await refresh.tick();process.env.AUTO_REFRESH='false';assert.equal(collectorCalls,previous+1);assert.equal(refresh.status().status,'partial');});
@@ -70,12 +72,13 @@ test('live horizons use the server Tehran day and a separate daily cache without
 });
 
 test('automatic published horizon outputs enter the persistent history without needing a browser or another fit',async()=>{
- const snapshot=models.current(),file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id),report=JSON.parse(readFileSync(file,'utf8')),target=report.horizons[0].targetDate;
+ const snapshot=models.current(),originDate=JSON.parse(readFileSync(snapshot.dataset_path,'utf8')).asOfDate;
+ const file=await models.prepareHorizons(snapshot.dataset_path,snapshot.id,undefined,originDate),report=JSON.parse(readFileSync(file,'utf8')),target=report.horizons[0].targetDate;
  const before=models.predictionHistory(member.id,target,undefined,'false');assert.ok(before.total>=1);assert.equal(before.daily.at(-1).price,report.horizons[0].endpoint.price);
  const issued=before.daily.at(-1),endpoint=report.horizons[0].endpoint;
  assert.equal(issued.snapshotId,snapshot.id);assert.equal(issued.originDate,report.settings.start);assert.equal(issued.maxTrainingTarget,endpoint.training?.maxTargetDate??null);
  if(endpoint.training)assert.ok(issued.maxTrainingTarget<report.settings.start);
  else{assert.equal(issued.price,null);assert.equal(issued.reason,endpoint.reason);assert.ok(issued.reason,'Unavailable forecasts must retain their source reason without inventing training');}
- await models.prepareHorizons(snapshot.dataset_path,snapshot.id);assert.equal(models.predictionHistory(member.id,target,undefined,'false').total,before.total);
+ await models.prepareHorizons(snapshot.dataset_path,snapshot.id,undefined,originDate);assert.equal(models.predictionHistory(member.id,target,undefined,'false').total,before.total);
  const frozen=models.options({originDate:'2024-02-01'},'horizons');assert.equal(frozen.live,undefined);
 });

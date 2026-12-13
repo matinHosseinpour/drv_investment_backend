@@ -4,8 +4,9 @@ const {createHash} = require('node:crypto');
 const {decimal, SimulationError} = require('./simulator.cjs');
 const {items} = require('../seed/gold-funds-list.json');
 
-const funds = new Set(items.map(item => item.slug));
+const funds = new Map(items.map(item => [item.slug, item.symbol]));
 const initialCash = '1000000000';
+const maxCredit = 999_999_999_999_999n;
 const pageSize = 50;
 const maxObservationAge = 120_000;
 const maxRetrievalAge = 90_000;
@@ -31,6 +32,15 @@ CREATE TABLE IF NOT EXISTS gold_fund_paper_orders (
   sequence INTEGER NOT NULL,
   client_id TEXT NOT NULL,
   request_hash TEXT NOT NULL,
+  result TEXT NOT NULL,
+  PRIMARY KEY (owner_id, sequence),
+  UNIQUE (owner_id, client_id)
+);
+CREATE TABLE IF NOT EXISTS gold_fund_paper_credits (
+  owner_id TEXT NOT NULL REFERENCES gold_fund_paper_wallets(owner_id) ON DELETE CASCADE,
+  sequence INTEGER NOT NULL,
+  client_id TEXT NOT NULL,
+  amount_rial TEXT NOT NULL,
   result TEXT NOT NULL,
   PRIMARY KEY (owner_id, sequence),
   UNIQUE (owner_id, client_id)
@@ -110,7 +120,7 @@ function walletView(row) {
   };
 }
 
-function createGoldFundsPaperLedger(db, {getQuote, now = Date.now, recordOrder = () => {}}) {
+function createGoldFundsPaperLedger(db, {getQuote, getMark = () => null, now = Date.now, recordOrder = () => {}, recordCredit = () => {}}) {
   db.transaction(() => db.exec(schema)).immediate();
   const enabledOwner = db.prepare('SELECT 1 FROM users WHERE id = ? AND disabled = 0');
   const wallet = db.prepare('SELECT * FROM gold_fund_paper_wallets WHERE owner_id = ?');
@@ -124,6 +134,16 @@ function createGoldFundsPaperLedger(db, {getQuote, now = Date.now, recordOrder =
     WHERE owner_id = ? AND (? IS NULL OR sequence < ?) ORDER BY sequence DESC LIMIT ?
   `);
   const retry = db.prepare('SELECT request_hash, result FROM gold_fund_paper_orders WHERE owner_id = ? AND client_id = ?');
+  const retryCredit = db.prepare('SELECT amount_rial, result FROM gold_fund_paper_credits WHERE owner_id = ? AND client_id = ?');
+  const credits = db.prepare('SELECT amount_rial FROM gold_fund_paper_credits WHERE owner_id = ?');
+  const activity = db.prepare(`
+    SELECT sequence, result FROM (
+      SELECT sequence, result FROM gold_fund_paper_orders WHERE owner_id = @owner
+      UNION ALL
+      SELECT sequence, result FROM gold_fund_paper_credits WHERE owner_id = @owner
+    ) WHERE sequence < @before ORDER BY sequence DESC LIMIT @limit
+  `);
+  const saveCredit = db.prepare('INSERT INTO gold_fund_paper_credits VALUES (?, ?, ?, ?, ?)');
   const saveWallet = db.prepare(`
     INSERT INTO gold_fund_paper_wallets (owner_id, cash_rial, initial_cash_rial, realized_rial, sequence)
     VALUES (?, ?, ?, ?, ?)
@@ -170,6 +190,7 @@ function createGoldFundsPaperLedger(db, {getQuote, now = Date.now, recordOrder =
     authorizeOwner(ownerId);
     const terms = orderTerms(body);
     const {clientId, fund, side, quantity, quoteId} = terms;
+    if (retryCredit.get(ownerId, clientId)) fail('IDEMPOTENCY_CONFLICT', 409);
     const requestHash = digest(terms);
     const previous = retry.get(ownerId, clientId);
     if (previous) {
@@ -218,7 +239,72 @@ function createGoldFundsPaperLedger(db, {getQuote, now = Date.now, recordOrder =
     return result;
   });
 
-  return {summary, order: order.immediate};
+  const credit = db.transaction((ownerId, body) => {
+    authorizeOwner(ownerId);
+    if (!body || typeof body !== 'object' || Object.keys(body).length !== 2 ||
+        typeof body.clientId !== 'string' || !/^[a-zA-Z0-9_-]{16,80}$/.test(body.clientId)) fail('INVALID_PAPER_CREDIT');
+    let amount;
+    try { amount = decimal(body.amountRial, 0, maxCredit); }
+    catch (error) {
+      if (!(error instanceof SimulationError)) throw error;
+      fail('INVALID_PAPER_CREDIT');
+    }
+    const old = retryCredit.get(ownerId, body.clientId);
+    if (old) {
+      if (old.amount_rial !== body.amountRial) fail('IDEMPOTENCY_CONFLICT', 409);
+      return JSON.parse(old.result);
+    }
+    if (retry.get(ownerId, body.clientId)) fail('IDEMPOTENCY_CONFLICT', 409);
+    const account = wallet.get(ownerId);
+    const current = walletView(account);
+    const cash = BigInt(current.cashRial) + amount;
+    if (cash > maxCredit) fail('PAPER_BALANCE_LIMIT', 409);
+    const sequence = (account?.sequence ?? 0) + 1;
+    const event = {id: String(sequence), kind: 'deposit', amountRial: String(amount), createdAt: new Date(now()).toISOString()};
+    const result = {event, wallet: {...current, cashRial: String(cash)}};
+    saveWallet.run(ownerId, String(cash), current.initialCashRial, current.realizedPnlRial, sequence);
+    saveCredit.run(ownerId, sequence, body.clientId, String(amount), JSON.stringify(result));
+    recordCredit(ownerId, event);
+    return result;
+  }).immediate;
+
+  const portfolio = db.transaction(ownerId => {
+    authorizeOwner(ownerId);
+    const account = walletView(wallet.get(ownerId));
+    const deposits = credits.all(ownerId).reduce((total, row) => total + BigInt(row.amount_rial), BigInt(account.initialCashRial));
+    const valued = positions.all(ownerId).map(position => {
+      const {fund, instrument, quantity, costBasisRial} = position;
+      const mark = getMark(fund, now());
+      const quote = mark?.instrument === instrument && /^[1-9]\d{0,14}$/.test(mark.priceRial) ? mark : null;
+      const value = quote ? BigInt(quote.priceRial) * BigInt(quantity) : null;
+      return {...position, symbol: funds.get(fund) || fund, quote,
+        marketValueRial: value?.toString() ?? null,
+        unrealizedPnlRial: value === null ? null : String(value - BigInt(costBasisRial))};
+    });
+    const marketValue = valued.some(position => position.marketValueRial === null) ? null :
+      valued.reduce((total, position) => total + BigInt(position.marketValueRial), 0n);
+    const equity = marketValue === null ? null : BigInt(account.cashRial) + marketValue;
+    return {
+      currency: 'IRR', positions: valued,
+      wallet: {...account, depositsRial: String(deposits), equityRial: equity?.toString() ?? null,
+        unrealizedPnlRial: marketValue === null ? null : String(marketValue - valued.reduce((total, position) => total + BigInt(position.costBasisRial), 0n)),
+        totalPnlRial: equity === null ? null : String(equity - deposits)},
+    };
+  });
+
+  function portfolioActivity(ownerId, cursor) {
+    authorizeOwner(ownerId);
+    if (cursor !== undefined && (typeof cursor !== 'string' || !/^[1-9]\d{0,15}$/.test(cursor) ||
+        !Number.isSafeInteger(Number(cursor)))) fail('INVALID_PAPER_CURSOR');
+    const rows = activity.all({owner: ownerId, before: cursor ? Number(cursor) : Number.MAX_SAFE_INTEGER, limit: pageSize + 1});
+    const page = rows.slice(0, pageSize);
+    return {events: page.map(row => {
+      const event = JSON.parse(row.result).event;
+      return event.fund ? {...event, symbol: funds.get(event.fund) || event.fund} : event;
+    }), nextCursor: rows.length > pageSize ? String(page.at(-1).sequence) : null};
+  }
+
+  return {summary, order: order.immediate, credit, portfolio, portfolioActivity};
 }
 
 module.exports = {createGoldFundsPaperLedger, isListedFund};

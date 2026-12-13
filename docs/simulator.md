@@ -165,3 +165,13 @@ price/forecast charts and server-matched conditional orders. The older immediate
 `quotes`/`orders` API remains supported; available cash/inventory now excludes
 pending-order reservations. New automated permissions are opt-in. The portfolio,
 funding, FIFO ledger and frozen-forecast assessment remain independently available.
+
+## Paper portfolio
+
+The right navigation opens `/paper-portfolio`. Each account uses the balance and positions recorded by its trading ledger. The dashboard adds visible accounts in the same currency using exact minor units. A missing valuation leaves the affected total unknown. The account detail shows the market source and observation time for available marks.
+
+- `GET /api/simulator/portfolio?asset=gold|usd` returns the user’s cash account, available and reserved holdings, cost basis, market and estimated exit values, and valuation status. It requires the asset's simulator read permission. Funding and withdrawal use the existing `/api/simulator/funds` write contract. Account creation uses `/api/simulator/wallet`.
+- `GET /api/gold-funds/paper/portfolio` values held units from eligible TSETMC observations for the same instrument. `GET /api/gold-funds/paper/activity?cursor=...` pages trades and credits together. `POST /api/gold-funds/paper/credit` takes `{ "amountRial": "100000000", "clientId": "paper-credit-example" }` and requires fund trading access in a writable panel. The wallet update and new credit record commit in one SQLite transaction. Existing fund wallets retain their original capital, and the ledger adds the credit table on startup. A replay returns the original result, and a conflicting reuse returns `409`.
+- `GET /api/leverage/gold/portfolio` and `GET /api/leverage/usd/portfolio` require explicit leverage access. Open position value is estimated cash after exit costs and the isolated margin floor. Realized profit uses the amount actually booked at settlement, including fees. Funding uses each asset's existing `/credit` route in cents or whole rials.
+
+Deposits and withdrawals change net contributed capital. Total profit is marked equity minus net contributed capital. Open spot profit uses market value less FIFO cost and shows estimated liquidation value separately. Fund profit uses weighted-average cost. Stale marks are labelled and kept out of order execution.
