@@ -4,12 +4,12 @@ import {readFileSync,statSync} from 'node:fs';
 import {Db} from './db';
 const {tehranDay}=require('../engine/live-origin.cjs');
 const calendar=require('../engine/gold-ridge-engine.js');
-const factors=require('../engine/factor-selection.cjs');
+const factors=require('../engine/gold-v24-report.cjs');
 const digest=(value:any)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Bump this identity when the daily-horizon fitting method changes. Refit
 // coefficients and data vintages are revisions within the same method.
-const method='direct_daily_ridge_v1';
-function selectionKey(model:string,features:string[],profile:string,excludeFlagged:boolean){return digest({method,model,features:[...features].sort(),profile,excludeFlagged});}
+const methodFor=(profile:string)=>profile==='v24'?factors.ID:'direct_daily_ridge_v1';
+function selectionKey(model:string,features:string[],profile:string,excludeFlagged:boolean){return digest({method:methodFor(profile),model,features:[...features].sort(),profile,excludeFlagged});}
 const finite=(value:any)=>typeof value==='number'&&Number.isFinite(value)?value:null;
 
 function inputGold(row:any){const basis=JSON.parse(row.origin_basis)?.gold||{},value=finite(row.origin_gold)??finite(basis.value);return value===null?null:{date:basis.date||null,value,status:basis.status||'unknown',observedAtUTC:basis.observedAtUTC||null};}
@@ -43,7 +43,7 @@ export class ForecastHistory{
    if(!added.changes)return;
    const models=new Map((report.models||[]).map((model:any)=>[model.id,model]));
    for(const row of report.records||[]){
-    if(!calendar.validDate(row.targetDate)||row.targetDate<=report.settings.start)continue;
+    if(!calendar.validDate(row.targetDate)||row.targetDate<=report.settings.start||profile==='v24'&&row.targetDate<issuedDay)continue;
     const model:any=models.get(row.modelIds?.[spec.id]);
     value.run(id,row.targetDate,row.horizonDays,finite(row.predictions?.[spec.id]?.price),finite(row.lower),finite(row.upper),row.calibration?.n||0,row.trainingCutoff||null,model?.maxTargetDate||null,row.reasons?.[spec.id]||null);
    }
@@ -66,6 +66,6 @@ export class ForecastHistory{
   const available=this.db.sql.prepare("SELECT MIN(v.target_date) start,MAX(v.target_date) end,MIN(i.issued_at) firstIssuedAt FROM forecast_issues i JOIN forecast_values v ON v.issue_id=i.id WHERE i.selection_key=? AND (i.scope='global' OR i.scope=?) AND i.issued_at<=? AND i.calculated_at<=? AND i.origin_date<=?").get(key,userId,serverNow,serverNow,today);
   const item=(r:any)=>({id:r.id,snapshotId:r.snapshot_id,issuedAt:r.issued_at,issuedDay:r.issued_day,calculatedAtUTC:r.calculated_at,originDate:r.origin_date,targetDate:r.target_date,horizonDays:r.horizon_days,price:r.price,lower:r.lower_value,upper:r.upper_value,calibrationSamples:r.calibration_samples,trainingCutoff:r.training_cutoff,maxTrainingTarget:r.max_training_target,sourceAsOfDate:r.source_as_of_date,originGold:r.origin_gold,inputGold:inputGold(r),originBasis:JSON.parse(r.origin_basis),inputAudit:JSON.parse(r.input_audit),provenance:r.provenance,reason:r.reason});
   const hasMore=updates.length>100,page=updates.slice(0,100),last=page.at(-1),actual=targetDate<today&&!(data.goldFlaggedDates||[]).includes(targetDate)?data.gold.find((p:any)=>p[0]===targetDate):null;
-  return {schemaVersion:'gold_issued_forecast_history_1',serverNow,timeZone:'Asia/Tehran',today,currentDataDate:data.gold?.filter(([d]:any)=>d<today&&!(data.goldFlaggedDates||[]).includes(d)).at(-1)?.[0]||null,targetDate,selection:{...selection,method,profile,excludeFlagged},daily:daily.map(item),timeline,updates:page.map(item),nextCursor:hasMore?Buffer.from(JSON.stringify({at:last.issued_at,id:last.id})).toString('base64url'):null,total:stats.total,firstIssuedAt:stats.first,lastIssuedAt:stats.last,availableTargetRange:available.start?{start:available.start,end:available.end}:null,archiveStartedAt:available.firstIssuedAt,actual:actual?{date:actual[0],value:actual[1],status:'observed'}:null,policy:'Actual stored live outputs only; latest issue per Tehran day on the chart. All intra-day issues are retained. Historical refits are never presented as issued forecasts. Actual target closes are a comparison only.'};
+  return {schemaVersion:'gold_issued_forecast_history_1',serverNow,timeZone:'Asia/Tehran',today,currentDataDate:data.gold?.filter(([d]:any)=>d<today&&!(data.goldFlaggedDates||[]).includes(d)).at(-1)?.[0]||null,targetDate,selection:{...selection,method:methodFor(profile),profile,excludeFlagged},daily:daily.map(item),timeline,updates:page.map(item),nextCursor:hasMore?Buffer.from(JSON.stringify({at:last.issued_at,id:last.id})).toString('base64url'):null,total:stats.total,firstIssuedAt:stats.first,lastIssuedAt:stats.last,availableTargetRange:available.start?{start:available.start,end:available.end}:null,archiveStartedAt:available.firstIssuedAt,actual:actual?{date:actual[0],value:actual[1],status:'observed'}:null,policy:'Actual stored live outputs only; latest issue per Tehran day on the chart. All intra-day issues are retained. Historical refits are never presented as issued forecasts. Actual target closes are a comparison only.'};
  }
 }

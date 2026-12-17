@@ -16,7 +16,7 @@ const goldD1=require('../engine/gold-d1-archive.cjs');
 const POLL = 60_000;
 const RETRY = 5 * POLL;
 const LEASE = 'published-forecasts-v1';
-const NEXT = 'published-forecasts-v2:next';
+const NEXT = 'published-forecasts-v24:next';
 
 @Injectable()
 export class ForecastScheduler implements OnApplicationBootstrap,OnModuleDestroy {
@@ -86,18 +86,23 @@ export class ForecastScheduler implements OnApplicationBootstrap,OnModuleDestroy
    }
   };
 
-  const goldPair=await publish('gold-pair',async()=>{
+  await publish('gold-pair',async()=>{
    if(!gold)return null;
    const {report,jobId}=await this.gold.prepareDefault(gold,origin,signal);
    const file=await this.gold.prepareHorizons(gold.dataset_path,gold.id,signal,origin);
    return {snapshotId:gold.id,origin,jobId,report,horizons:read(file)};
-  });
+  },undefined,value=>!!value?.report?.selection&&value.report.selection.modelId!==require('../engine/gold-v24.cjs').ID);
   const dollar=await publish('usd-default',async()=>usd?{...await this.usd.prepareDefault(usd,origin),origin}:null,
    value=>this.usd.recordDefault(value,origin));
-  const hasPair=!!(goldPair&&dollar&&goldPair.origin===dollar.origin);
+  const hasPair=!!(gold&&dollar&&dollar.origin===origin);
   await publish('iran-gold',async()=>{
-   // Only the scheduled public pair feeds gold18; owner selections cannot change it.
-   if(hasPair)return this.iran.prepareDefault({snapshotId:goldPair.snapshotId,report:goldPair.horizons},dollar,goldPair.origin);
+   // gold18 has a separate V22 input even when the XAU/USD report is unavailable.
+   if(hasPair){
+    try{
+     const input=await this.gold.prepareIranHorizons(gold,origin,signal);
+     return this.iran.prepareDefault(input,dollar,origin);
+    }catch(error){if(loadPublication('iran-gold')||signal.aborted)throw error;}
+   }
    if(loadPublication('iran-gold'))return null;
    const historical=await this.iran.prepareDefault(null,null,origin);
    return historical.coverage.last?historical:null;
@@ -105,7 +110,7 @@ export class ForecastScheduler implements OnApplicationBootstrap,OnModuleDestroy
 
   const daily=this.gold.dailyArchive();
   const factorJobs=[
-   ...['default','legacy','v22'].flatMap(profile=>[false,true].map(exclude=>({
+   ...['v24','legacy','v22'].flatMap(profile=>[false,true].map(exclude=>({
     key:'gold-factors-'+profile+(exclude?'-excluded':''),market:'gold',dataset:gold?.dataset_path,id:gold?.id,profile,exclude,
    }))),
    {key:'usd-factors',market:'usd',dataset:usd?.dataset_path,id:usd?.id},

@@ -14,7 +14,7 @@ try{
  const change=async operation=>board=await api('/chart-board',{expectedRevision:board.revision,requestId:crypto.randomUUID(),operation});
  const usd=(await api('/usd-models/default')).report;
  assert.equal(usd.settings.start,'1981-09-29');assert.equal(usd.calculationRevision,'full_history_1');
- assert.equal(usd.records.find(r=>r.predictions.USD_V4)?.targetDate,'1981-12-08');const gold=(await api('/models/default')).report,iran=await api('/iran-gold/default');assert.equal(gold.settings.start,'1979-12-26');assert.ok(gold.records.some(r=>r.targetDate<'2015-01-01'&&r.predictions.V22));assert.equal(iran.settings.start,'2008-01-21');assert.ok(iran.records.filter(r=>r.actual!==null&&r.predictions.IRAN_GOLD_V1).length>5200);
+ assert.equal(usd.records.find(r=>r.predictions.USD_V4)?.targetDate,'1981-12-08');const gold=(await api('/models/default')).report,iran=await api('/iran-gold/default');assert.equal(gold.settings.start,'1979-12-26');assert.ok(gold.records.some(r=>r.targetDate<'2015-01-01'&&r.predictions['GPP-V24.0-8F']));assert.equal(iran.settings.start,'2008-01-21');assert.ok(iran.records.filter(r=>r.actual!==null&&r.predictions.IRAN_GOLD_V1).length>5200);
  const early=usd.records.filter(r=>r.originDate<'2023-01-01'&&r.predictions.USD_V4);
  assert.ok(early.length>100);assert.ok(early.every(r=>r.predictions.USD_V4.maxTrainingTarget<r.originDate));
  for(const id of ['eur','aed','usd_aed']){const result=await api('/markets/'+id+'/history');assert.equal(result.coverage.first,'2008-01-21');assert.equal(result.coverage.status,'partial');}

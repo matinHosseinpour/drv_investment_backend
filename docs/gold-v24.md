@@ -1,0 +1,11 @@
+# GPP-V24.0-8F for XAU/USD
+
+The main gold report and scheduled projections use the 17 December 2026 specification. The 18-karat parity service requests the original V22 projection separately. USD, the archived V23-D1 experiment and previously issued forecasts keep their identities.
+
+The worker selects retained weekday closes from 1 December 2004, omits 1 January and 25 December and rejects gaps over seven days. The project keeps intraday quotes outside the completed gold array. Joint DGS2 and DGS10 observations have a two-weekday cutoff and a seven-day age limit. EXCHUS must match month minus two. The archive is a retrieved series, with no complete first-release history. Inputs are never seeded from the example tables.
+
+Each horizon has an expanding monthly fit from February 2007, with at least 1,000 matured targets strictly before the origin month. Standardization uses population variance. The unpenalized mean and standardized slopes use decimal log returns with a mean-loss penalty of 0.25. Only prediction rows are clipped. Calibration needs 504 to 1,260 matured, volatility-normalized absolute errors at the respective horizon. Both endpoint intervals are stored. The chart halo remains a separate display of historical absolute error.
+
+The main chart combines a rolling one-close history and a direct path of 63 future sessions. Session dates are estimates until the feed supplies the closes. A fixed-origin replay compares the kth prediction with the kth retained close. Calendar anniversaries have independent fits and appear in the model guide. They are separate from the chart series even when two horizons share a date. The daily issue history is indexed by projected date. The full per-snapshot horizon file also retains the three calendar records, model parameters and both interval levels.
+
+Run `npm run build` and `node --test test/gold-v24.test.mjs test/core.test.mjs` in the backend. Run `node test/gold-v24-browser.mjs` with the local TradingView runtime to exercise an isolated publication and mobile guide. The December test fixture contains rounded parameters for the worked examples. Reproducing the reference fit and published performance would require the original input snapshots.

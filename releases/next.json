@@ -1,62 +1,80 @@
 {
-  "version": "1.6.6",
-  "title": "ابزارهای اصلی TradingView در نمودارهای قیمت",
+  "version": "1.7.0",
+  "title": "پیش‌بینی اونس جهانی با GPP V24 و نمایش تاریخچه در TradingView",
   "base": {
-    "front": "8525877e2276e49be0374c4743d78ccf40482a10",
-    "backend": "7ae6949e0c3a96e69150ec2a42485b60e443ef1c"
+    "front": "12ddcfc0d6c216dea503e8c258c1b59819af40a3",
+    "backend": "c4998f7c26307f387a833114c07ddc4f68b1e536"
   },
   "changes": [
     {
+      "target": "chart",
+      "summary": "نمودار اونس جهانی از مدل V24 استفاده می‌کند. مسیر تاریخی پیش‌بینی یک جلسه جلوتر را نشان می‌دهد و مسیر آینده از آخرین قیمت پایانی شروع می‌شود."
+    },
+    {
+      "target": "horizons",
+      "summary": "برای هر یک از 63 جلسهٔ آینده برازش جداگانه انجام می‌شود. در تاریخچه، پیش‌بینی‌های V24 جدا از نسخه‌های قبلی نگهداری می‌شوند."
+    },
+    {
+      "target": "models",
+      "summary": "راهنمای مدل، برآورد 1 و 5 جلسه و 1 تا 3 ماه آینده را همراه بازه‌های 80 و 95 درصدی و تاریخ مبنا نشان می‌دهد."
+    },
+    {
+      "target": "factors",
+      "summary": "مدل اونس با 8 عامل از قیمت پایانی طلا، بازده اوراق آمریکا و میانگین ماهانهٔ نرخ یوان محاسبه می‌شود. عوامل V24 در جست‌وجو هم در دسترس‌اند."
+    },
+    {
+      "target": "backtest",
+      "summary": "بک‌تست اونس، 63 پیش‌بینی را از یک تاریخ ثابت با قیمت‌های پایانی واقعی مقایسه می‌کند. برازش فقط از نتایج قطعی تا پایان ماه قبل استفاده می‌کند."
+    },
+    {
       "target": "native-chart-tools",
-      "summary": "روی موبایل، ابزارهای رسم TradingView از لبهٔ نمودار باز می‌شوند و نوار بازهٔ زمانی در پایین نمودار در دسترس است. نوار رسم در حالت تمام‌صفحه هم در دسترس است."
+      "summary": "نمودارهای اصلی، بک‌تست و تاریخچه از ابزارهای مشترک TradingView استفاده می‌کنند. خروجی تصویر و داده برای کاربران دارای مجوز در دسترس است."
+    },
+    {
+      "target": "gold-history",
+      "summary": "می‌توانید تغییر برآورد اونس برای یک تاریخ هدف را در دو نمای روزانه و همهٔ به‌روزرسانی‌ها دنبال کنید. تاریخچهٔ هر فرمول جدا می‌ماند."
+    },
+    {
+      "target": "usd-history",
+      "summary": "در نمای همهٔ به‌روزرسانی‌های دلار، نمودار آخرین مقدار هر ثانیه را نشان می‌دهد. جدول همهٔ ثبت‌ها را نگه می‌دارد."
     },
     {
       "target": "usd",
-      "summary": "نمای اصلی قیمت دلار از ابزارهای بومی TradingView برای تغییر تایم‌فریم، اندیکاتورها و رسم استفاده می‌کند."
+      "summary": "کنترل‌های نمودار دلار و نمای تمام‌صفحه در همان نوار بالای نمودار قرار دارند. فرمول دلار تغییری نکرده است."
     },
     {
-      "target": "workspace-detail",
-      "summary": "نماهای قیمت و پیش‌بینی طلا و قیمت بازارها در صفحات قدیمی هم با موتور اصلی TradingView باز می‌شوند. گزینه‌های دانلود و تاریخچهٔ قبلی در دسترس‌اند."
+      "target": "iran-gold",
+      "summary": "نمودار طلای 18 عیار از کنترل‌های مشترک TradingView استفاده می‌کند. محاسبهٔ قیمت همچنان از مدل قبلی اونس و پیش‌بینی دلار استفاده می‌کند."
+    },
+    {
+      "target": "financial-silver",
+      "summary": "نمودار دارایی‌هایی مانند نقره با همان ابزارهای نمودارهای اصلی نمایش داده می‌شود. در این نمودارها فقط داده‌های ثبت‌شدهٔ بازار رسم می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "راهنمای تصویری ابزارهای TradingView روی موبایل به تغییرات نرم‌افزار اضافه شد."
+      "summary": "نسخهٔ 1.7.0 فرمول اونس جهانی را به V24 تغییر می‌دهد و نمایش نمودارهای تاریخچه و بک‌تست را با نمودارهای اصلی هماهنگ می‌کند."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/AccessWorkspace.tsx": [
-      "workspace-detail"
-    ],
-    "front/src/components/Chart.tsx": [
-      "native-chart-tools",
-      "usd",
-      "workspace-detail"
-    ],
-    "front/src/components/Dashboard.tsx": [
-      "workspace-detail"
-    ],
-    "front/src/components/MarketCards.tsx": [
-      "workspace-detail"
-    ],
-    "front/src/components/UsdWorkspace.tsx": [
-      "usd"
-    ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "native-chart-tools",
-      "usd",
-      "workspace-detail"
-    ],
-    "front/src/lib/app-version.json": [
-      "changes"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "backend/engine/release-targets.json": [
-      "native-chart-tools"
-    ],
-    "backend/tools/capture-release.mjs": [
-      "native-chart-tools"
-    ]
+    "backend/releases/next.json": ["changes"],
+    "backend/tools/capture-release.mjs": ["backtest", "chart", "horizons", "gold-history", "usd-history"],
+    "front/src/components/Dashboard.tsx": ["models", "backtest", "chart"],
+    "front/src/components/Chart.tsx": ["native-chart-tools", "gold-history", "usd-history", "backtest"],
+    "front/src/components/IranGoldChart.tsx": ["iran-gold"],
+    "front/src/components/ModelChart.tsx": ["chart", "horizons", "gold-history", "usd-history"],
+    "front/src/components/PersonalAssetChart.tsx": ["financial-silver"],
+    "front/src/modules/financial-chart/FinancialChart.tsx": ["chart", "usd", "iran-gold", "financial-silver"],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": ["native-chart-tools", "chart", "gold-history", "usd-history", "backtest"],
+    "front/src/modules/financial-chart/financial-chart.css": ["gold-history", "usd-history", "backtest"],
+    "front/src/modules/financial-chart/native-datafeed.mjs": ["chart", "horizons", "gold-history", "usd-history"],
+    "front/src/modules/financial-chart/native-selection-points.mjs": ["chart", "gold-history", "usd-history"],
+    "front/src/components/FactorControls.tsx": ["factors"],
+    "front/src/components/FactorHistory.tsx": ["factors"],
+    "front/src/components/FinalGoldModel.tsx": ["models"],
+    "front/src/app/factors/[id]/page.tsx": ["factors"],
+    "front/src/lib/app-version.json": ["changes"],
+    "backend/src/series.ts": ["factors"],
+    "backend/engine/series-catalogue.cjs": ["factors"],
+    "backend/src/forecast-history.ts": ["horizons", "gold-history"]
   }
 }

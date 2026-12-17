@@ -56,12 +56,13 @@ test('cold explicit precompute prepares once per cohort, atomically pairs gold, 
  const gold={current:()=>({id:'gold-s1'}),dailyArchive:()=>null,
   prepareDefault:async()=>({report:{records:[]},jobId:'default:gold-s1'}),
   prepareHorizons:async()=>{if(publicFailed)throw Error('fixture');return quote;},
+  prepareIranHorizons:async()=>{if(publicFailed)throw Error('fixture');return {snapshotId:'gold-s1',report:{settings:{model:'V22'}}};},
   prepareSelection:async(snap,today,signal,selection)=>{goldRuns++;return {snapshotId:snap.id,origin:today,report:{selection},horizons:{selection}};}
  };
  const usd={current:()=>({id:'usd-s1'}),prepareDefault:async()=>({snapshotId:'usd-s1',horizons:{}}),recordDefault(){},
   prepareSelection:async(snap,origin,features)=>{usdRuns++;if(usdRuns>1)throw Error('fixture');return {snapshotId:snap.id,origin,report:{features},horizons:{}};}
  };
- const iran={prepareDefault:async(g,d)=>({futureStatus:g&&d?'partial_input_forecast':'input_forecast_unavailable',coverage:{last:'2026-01-01'}})};
+ const iran={prepareDefault:async(g,d)=>({futureStatus:g?.report?.settings?.model==='V22'&&d?'partial_input_forecast':'input_forecast_unavailable',coverage:{last:'2026-01-01'}})};
  const config={featureIds:['Y2']};
  store.save('one','gold',config);store.save('two','gold',config);
  store.save('one','usd',{featureIds:[]});

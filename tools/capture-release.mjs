@@ -163,7 +163,15 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.action==='forecast-halo'){if(!await page.locator('.chart-popover.halo-settings').count())await page.getByRole('button',{name:'هالهٔ پیش‌بینی',exact:true}).click();const menu=page.getByRole('dialog',{name:'هالهٔ پیش‌بینی',exact:true});await menu.getByLabel('روش هاله',{exact:true}).selectOption('manual');await menu.getByLabel('فاصلهٔ پایین هاله',{exact:true}).fill(target.id==='usd-halo'?'30000':'30');await menu.getByLabel('فاصلهٔ بالای هاله',{exact:true}).fill(target.id==='usd-halo'?'70000':'70');}
    if(target.action==='usd-backtest')await page.getByRole('button',{name:'اجرای بک‌تست',exact:true}).click();
    if(target.action==='usd-revision')await page.getByRole('button',{name:'نمایش بازنگری‌ها',exact:true}).click();
-   if(['gold-history','usd-history'].includes(target.action))await page.locator('.prediction-history-modal[open]').waitFor({state:'visible',timeout:120000});
+   if(['gold-history','usd-history'].includes(target.action)){
+    const history=page.locator('.prediction-history-modal[open]');
+    await history.waitFor({state:'visible',timeout:35000});
+    await history.locator('.prediction-history-summary, .empty, [role=alert]').first().waitFor();
+    if(await history.locator('.prediction-history-summary').count()){
+     await history.getByRole('button',{name:'همهٔ به‌روزرسانی‌ها',exact:true}).click();
+     await history.locator('.native-chart-host[data-ready=true]').waitFor({timeout:60000});
+    }
+   }
    if(target.action==='market-chart')await page.getByRole('button',{name:'نمودار تاریخچهٔ دلار',exact:true}).click();
    if(target.action==='workbench-studies')await page.locator('[data-board-chart][data-resource=gold]').getByRole('button',{name:'اندیکاتورها',exact:true}).click();
    if(target.action==='workbench-drawings'){
@@ -174,7 +182,22 @@ export async function capture({planFile,out,working=false,build=true}){
    const keepSupportButton=['support-button','support-report','navigation'].includes(target.id);
    const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
-   if(target.id==='backtest'){await page.getByRole('button',{name:'اجرای بک‌تست 5ماهه',exact:true}).click();await page.locator('.backtest-panel .chart-canvas[data-ready=true]').waitFor({timeout:120000});}
+   if(target.id==='backtest'){
+    await page.getByRole('button',{name:'اجرای بک‌تست 63 جلسه‌ای',exact:true}).click();
+    await page.locator('.backtest-panel [data-backtest-result]').waitFor({timeout:120000});
+    await page.locator('.backtest-panel :is(.chart-canvas,.native-chart-host)[data-ready=true]').first().waitFor({timeout:120000});
+   }
+   if(['chart','horizons'].includes(target.id)&&changed.some(f=>f.path==='engine/gold-v24.cjs')){
+    const host=page.locator('.native-chart-host[data-ready=true]').first();
+    await host.waitFor({timeout:60000});
+    await page.waitForFunction(()=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().overlays
+     .some(s=>s.source.name==='پیش‌بینی آینده'&&s.bars.length),null,{timeout:60000});
+    if(target.id==='horizons')await host.evaluate(async el=>{
+     const h=el.financialChart,series=h.datafeed.describe().overlays.find(s=>s.source.name==='پیش‌بینی آینده');
+     const end=series.bars.at(-1).time/1000;
+     await h.setVisibleRange({from:end-155*86400,to:end});
+    });
+   }
    if(['chart','usd','iran-gold'].includes(target.id)&&changed.some(f=>f.repo==='front'&&f.path==='src/lib/forecast-display.mjs')){
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),{fiveMonthEnd}=await import('../../front/src/lib/forecast-display.mjs'),end=fiveMonthEnd(today);
     await page.waitForFunction(end=>document.querySelector('.native-chart-host')?.financialChart?.datafeed.describe().overlays.some(s=>s.source.semanticRole==='prediction'&&!s.source.forecastBandBoundary&&s.bars.some(p=>new Date(p.time).toISOString().slice(0,10)===end)),end,{timeout:120000});
@@ -263,7 +286,12 @@ export async function capture({planFile,out,working=false,build=true}){
   if(sourceDigests.front!==fingerprint(front)||sourceDigests.backend!==fingerprint(backend))throw Error('SOURCE_CHANGED_DURING_CAPTURE');
   if(!working){if(source(front,plan.base.front).head!==a.head||source(backend,plan.base.backend).head!==b.head)throw Error('SOURCE_CHANGED_DURING_CAPTURE');}
   const bundle={manifest,images};engine.validate(bundle);await mkdir(path.dirname(out),{recursive:true,mode:0o700});await writeFile(out+'.tmp',JSON.stringify(bundle),{mode:0o600});await rename(out+'.tmp',out);console.log('Release bundle prepared:',out);return bundle;
- }finally{try{await browser?.close();}finally{await session?.stop();await rm(out+'.tmp',{force:true});}}
+ }finally{
+  try {
+   if(browser)await Promise.all(browser.contexts().map(c=>c.close().catch(()=>{})));
+   await browser?.close();
+  }finally{await session?.stop();await rm(out+'.tmp',{force:true});}
+ }
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);function value(flag,fallback){const i=args.indexOf(flag);return i<0?fallback:args[i+1];}
