@@ -1,80 +1,82 @@
 {
-  "version": "1.7.0",
-  "title": "پیش‌بینی اونس جهانی با GPP V24 و نمایش تاریخچه در TradingView",
+  "version": "1.8.0",
+  "title": "دیده‌بان بازار، جست‌وجوی سریع و فضای بیشتر برای نمودارها",
   "base": {
-    "front": "12ddcfc0d6c216dea503e8c258c1b59819af40a3",
-    "backend": "c4998f7c26307f387a833114c07ddc4f68b1e536"
+    "front": "1b516381c3a5dd63a6d57a4232680c39fa8866f4",
+    "backend": "908bc38249348a546ccefbf34c1e99873873a4bf"
   },
   "changes": [
     {
-      "target": "chart",
-      "summary": "نمودار اونس جهانی از مدل V24 استفاده می‌کند. مسیر تاریخی پیش‌بینی یک جلسه جلوتر را نشان می‌دهد و مسیر آینده از آخرین قیمت پایانی شروع می‌شود."
+      "target": "personal-charts",
+      "summary": "در میز کار خالی، با انتخاب نام نماد نمودار را ببینید یا با دکمهٔ + آن را مستقیم به میز کار خود اضافه کنید."
     },
     {
-      "target": "horizons",
-      "summary": "برای هر یک از 63 جلسهٔ آینده برازش جداگانه انجام می‌شود. در تاریخچه، پیش‌بینی‌های V24 جدا از نسخه‌های قبلی نگهداری می‌شوند."
+      "target": "workspace-watch",
+      "summary": "دیده‌بان را کنار نمودار یا در پنجرهٔ موبایل باز کنید. ستاره‌ها برای هر حساب در همین مرورگر ذخیره می‌شوند. بخش اخیر، نمودارهای مستقلی را که در همین زبانه دیده‌اید نگه می‌دارد."
     },
     {
-      "target": "models",
-      "summary": "راهنمای مدل، برآورد 1 و 5 جلسه و 1 تا 3 ماه آینده را همراه بازه‌های 80 و 95 درصدی و تاریخ مبنا نشان می‌دهد."
+      "target": "workspace-search",
+      "summary": "با / یا Ctrl+K و در مک با Cmd+K جست‌وجو را باز کنید. با کلیدهای بالا و پایین و Enter به نماد، داده یا ابزار دلخواه بروید. نتیجه‌ها به دسترسی حساب محدودند."
     },
     {
-      "target": "factors",
-      "summary": "مدل اونس با 8 عامل از قیمت پایانی طلا، بازده اوراق آمریکا و میانگین ماهانهٔ نرخ یوان محاسبه می‌شود. عوامل V24 در جست‌وجو هم در دسترس‌اند."
+      "target": "chart-picker",
+      "summary": "با نوشتن نام یا نماد، انتخاب پنجرهٔ افزودن نمودار با فهرست نتیجه‌ها هماهنگ می‌شود. در جست‌وجوی بی‌نتیجه، افزودن غیرفعال است."
     },
     {
-      "target": "backtest",
-      "summary": "بک‌تست اونس، 63 پیش‌بینی را از یک تاریخ ثابت با قیمت‌های پایانی واقعی مقایسه می‌کند. برازش فقط از نتایج قطعی تا پایان ماه قبل استفاده می‌کند."
+      "target": "workspace-detail",
+      "summary": "در نمای مستقل می‌توانید نماد را ستاره‌دار کنید، به نمودار دیگری بروید یا به چیدمان شخصی خود برگردید. برای نمودارهای طلا و دلار بدون نمای ذخیره‌شده، بازهٔ اولیه یک سال است."
     },
     {
-      "target": "native-chart-tools",
-      "summary": "نمودارهای اصلی، بک‌تست و تاریخچه از ابزارهای مشترک TradingView استفاده می‌کنند. خروجی تصویر و داده برای کاربران دارای مجوز در دسترس است."
+      "target": "chart-sections",
+      "summary": "کنترل‌های هر نمودار در یک نوار قرار گرفته‌اند. از منوی چیدمان، جای بخش را تغییر دهید. پیش از حذف یک نمودار یا بخش، برنامه از شما تأیید می‌گیرد."
     },
     {
-      "target": "gold-history",
-      "summary": "می‌توانید تغییر برآورد اونس برای یک تاریخ هدف را در دو نمای روزانه و همهٔ به‌روزرسانی‌ها دنبال کنید. تاریخچهٔ هر فرمول جدا می‌ماند."
+      "target": "workspace-jump",
+      "summary": "در موبایل از دکمهٔ کنار افزودن نمودار و در دسکتاپ از نام هر نمودار در بالای میز کار به آن بروید."
     },
     {
-      "target": "usd-history",
-      "summary": "در نمای همهٔ به‌روزرسانی‌های دلار، نمودار آخرین مقدار هر ثانیه را نشان می‌دهد. جدول همهٔ ثبت‌ها را نگه می‌دارد."
+      "target": "calendar",
+      "summary": "در دسکتاپ تقویم و فهرست رویدادها کنار هم قرار دارند. می‌توانید همهٔ فیلترها را با هم پاک کنید و روز انتخاب‌شده را نگه دارید."
     },
     {
-      "target": "usd",
-      "summary": "کنترل‌های نمودار دلار و نمای تمام‌صفحه در همان نوار بالای نمودار قرار دارند. فرمول دلار تغییری نکرده است."
+      "target": "navigation",
+      "summary": "نوار بالای سامانه فشرده‌تر شده است. در موبایل، تغییر ظاهر و خروج از میز کار در منوی اصلی در دسترس‌اند."
     },
     {
-      "target": "iran-gold",
-      "summary": "نمودار طلای 18 عیار از کنترل‌های مشترک TradingView استفاده می‌کند. محاسبهٔ قیمت همچنان از مدل قبلی اونس و پیش‌بینی دلار استفاده می‌کند."
+      "target": "login",
+      "summary": "فرم ورود با ظاهر تازهٔ میز کار هماهنگ شده و در موبایل مستقیماً زیر نشان برنامه قرار دارد."
     },
     {
-      "target": "financial-silver",
-      "summary": "نمودار دارایی‌هایی مانند نقره با همان ابزارهای نمودارهای اصلی نمایش داده می‌شود. در این نمودارها فقط داده‌های ثبت‌شدهٔ بازار رسم می‌شوند."
+      "target": "registration",
+      "summary": "فرم ثبت‌نام با دعوت هم از چیدمان و رنگ‌بندی جدید صفحهٔ ورود استفاده می‌کند."
     },
     {
       "target": "changes",
-      "summary": "نسخهٔ 1.7.0 فرمول اونس جهانی را به V24 تغییر می‌دهد و نمایش نمودارهای تاریخچه و بک‌تست را با نمودارهای اصلی هماهنگ می‌کند."
+      "summary": "نسخهٔ 1.8.0 دیده‌بان، منتخب‌ها و جست‌وجوی ابزارها را به میز کار اضافه می‌کند."
     }
   ],
   "coverageOverrides": {
     "backend/releases/next.json": ["changes"],
-    "backend/tools/capture-release.mjs": ["backtest", "chart", "horizons", "gold-history", "usd-history"],
-    "front/src/components/Dashboard.tsx": ["models", "backtest", "chart"],
-    "front/src/components/Chart.tsx": ["native-chart-tools", "gold-history", "usd-history", "backtest"],
-    "front/src/components/IranGoldChart.tsx": ["iran-gold"],
-    "front/src/components/ModelChart.tsx": ["chart", "horizons", "gold-history", "usd-history"],
-    "front/src/components/PersonalAssetChart.tsx": ["financial-silver"],
-    "front/src/modules/financial-chart/FinancialChart.tsx": ["chart", "usd", "iran-gold", "financial-silver"],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": ["native-chart-tools", "chart", "gold-history", "usd-history", "backtest"],
-    "front/src/modules/financial-chart/financial-chart.css": ["gold-history", "usd-history", "backtest"],
-    "front/src/modules/financial-chart/native-datafeed.mjs": ["chart", "horizons", "gold-history", "usd-history"],
-    "front/src/modules/financial-chart/native-selection-points.mjs": ["chart", "gold-history", "usd-history"],
-    "front/src/components/FactorControls.tsx": ["factors"],
-    "front/src/components/FactorHistory.tsx": ["factors"],
-    "front/src/components/FinalGoldModel.tsx": ["models"],
-    "front/src/app/factors/[id]/page.tsx": ["factors"],
+    "backend/engine/release-targets.json": ["workspace-watch"],
+    "backend/test/workspace-navigation-browser.mjs": ["workspace-search", "workspace-watch", "chart-picker", "calendar", "personal-charts"],
+    "backend/test/personal-board-browser.mjs": ["chart-sections"],
+    "front/src/app/analysis-desk.css": ["navigation", "workspace-search", "workspace-watch", "personal-charts", "workspace-detail", "chart-sections", "chart-picker", "login", "registration", "calendar"],
+    "front/src/components/CalendarWorkspace.tsx": ["calendar"],
+    "front/src/app/layout.tsx": ["navigation", "workspace-detail"],
+    "front/src/components/DatasetDetail.tsx": ["workspace-detail"],
+    "front/src/components/DesktopWorkspace.tsx": ["navigation", "workspace-search", "workspace-watch"],
+    "front/src/components/FloatingBugButton.tsx": ["workspace-detail", "chart-sections"],
+    "front/src/components/Login.tsx": ["login", "registration"],
+    "front/src/components/MarketWatch.tsx": ["workspace-watch"],
+    "front/src/components/ModelChart.tsx": ["workspace-detail", "chart-sections"],
+    "front/src/modules/financial-chart/native-range.mjs": ["workspace-detail", "chart-sections"],
+    "front/src/components/PersonalCharts.tsx": ["personal-charts", "chart-sections", "workspace-jump"],
+    "front/src/components/ReleaseFocus.tsx": ["workspace-watch"],
+    "front/src/components/SeriesPicker.tsx": ["chart-picker"],
+    "front/src/components/Workspace.tsx": ["personal-charts", "workspace-detail", "workspace-watch"],
+    "front/src/components/WorkspaceSearch.tsx": ["workspace-search"],
+    "front/src/components/WorkspaceSymbols.tsx": ["workspace-watch", "workspace-search", "chart-picker"],
     "front/src/lib/app-version.json": ["changes"],
-    "backend/src/series.ts": ["factors"],
-    "backend/engine/series-catalogue.cjs": ["factors"],
-    "backend/src/forecast-history.ts": ["horizons", "gold-history"]
+    "front/src/lib/workspace-search.mjs": ["workspace-search", "chart-picker"]
   }
 }

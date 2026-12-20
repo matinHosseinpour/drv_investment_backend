@@ -17,6 +17,13 @@
     "action": "more"
   },
   {
+    "id": "workspace-watch",
+    "name": "دیده‌بان بازار",
+    "href": "/?section=workspace-watch",
+    "permissions": ["gold.chart.read","usd.chart.read","silver.chart.read","copper.chart.read","gold18.chart.read","usd_istanbul.chart.read","usd_aed.chart.read","aed.chart.read","eur.chart.read","usdt.chart.read","mithqal.chart.read","rebar.chart.read","zinc.chart.read"],
+    "selector": ".watch-dialog[open] .watch-rows"
+  },
+  {
     "id": "workspace-search",
     "name": "جست‌وجوی سراسری نماد و داده",
     "href": "/?section=workspace-search",

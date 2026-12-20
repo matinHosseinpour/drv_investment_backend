@@ -34,7 +34,7 @@ async function newContext(browser, cookie, width, mobile = false) {
 
 async function goto(page, route) {
   await page.goto(session.origin + route);
-  await page.locator('[data-screen-ready=true]').waitFor({timeout: 30000});
+  await page.locator('[data-screen-ready=true]').first().waitFor({timeout: 30000});
   await page.locator('.app-splash').waitFor({state: 'hidden'});
 }
 const search = page => page.getByRole('dialog', {name: 'جست‌وجوی نماد و داده', exact: true});
@@ -111,13 +111,35 @@ try {
     await page.keyboard.press('Escape');
     await page.getByRole('dialog', {name: 'بازار و معاملات'}).waitFor({state: 'hidden'});
 
+    const watch=page.getByRole('complementary',{name:'دیده‌بان بازار'});
+    await watch.locator('a[href="/data/gold"]').waitFor();
+    await watch.getByRole('button',{name:'افزودن به منتخب‌ها، اونس طلا',exact:true}).click();
+    await watch.getByRole('button',{name:'منتخب‌ها',exact:true}).click();
+    assert.equal(await watch.locator('li').count(),1);
+    await page.getByRole('button',{name:'جمع کردن دیده‌بان'}).click();
+    await watch.waitFor({state:'hidden'});
+    await page.reload();
+    await page.locator('[data-board-ready=true]').waitFor();
+    assert.equal(await watch.count(),0);
+    await page.locator('.watch-trigger').click();
+    await watch.locator('button[aria-pressed=true].symbol-star').waitFor();
+    await page.keyboard.press('Control+k');
+    await searchInput(page).fill('XAUUSD');
+    await search(page).locator('a[href="/data/gold"]').waitFor();
+    await searchInput(page).fill('تقویم');
+    await search(page).locator('a[href="/calendar"]').waitFor();
+    await page.keyboard.press('Escape');
     await page.keyboard.press('/');
     await searchInput(page).fill('جستجوی بدون نتیجه 83945');
     await search(page).getByText('داده‌ای مطابق جست‌وجو پیدا نشد.').waitFor();
     await searchInput(page).fill('USD');
     const exactDollar = search(page).locator('a[href="/data/usd"]');
     await exactDollar.waitFor();
-    await exactDollar.click();
+    assert.equal(await search(page).locator('li[data-selected=true] a').getAttribute('href'),'/data/usd');
+    await page.keyboard.press('ArrowDown');
+    assert.notEqual(await search(page).locator('li[data-selected=true] a').getAttribute('href'),'/data/usd');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
     await page.waitForURL('**/data/usd');
     const detail = page.locator('[data-chart-detail=usd]');
     await detail.locator('[data-sim-chart=main] .native-chart-host[data-ready=true]').waitFor({timeout: 90000});
@@ -126,11 +148,21 @@ try {
     ));
     assert(await noOverflow(page));
     if (capture) await page.screenshot({path: path.join(capture, 'Chart-desktop.png'), animations: 'disabled'});
+    await watch.getByRole('button',{name:'اخیر',exact:true}).click();
+    await watch.locator('a[href="/data/usd"]').waitFor();
     await detail.getByRole('link', {name: 'نمودارهای من', exact: true}).click();
     await page.locator('[data-board-ready=true]').waitFor();
     await page.locator('[data-board-chart][data-resource=usd] a[href="/data/usd"]').click();
     await page.waitForURL('**/data/usd');
     assert.deepEqual((await request('/chart-board')).body, board, 'Opening a detail chart must not edit the saved chart board');
+    await goto(page, '/calendar');
+    await page.getByRole('button',{name:'امروز',exact:true}).click();
+    await page.getByLabel('جست‌وجوی رویداد').fill('ناشناخته 7465');
+    await page.getByRole('button',{name:'پاک کردن فیلترها'}).click();
+    assert.equal(await page.getByLabel('جست‌وجوی رویداد').inputValue(), '');
+    assert.equal(await page.locator('.calendar-month button[aria-pressed=true]').count(),1);
+    await page.getByRole('button',{name:'نمایش کل ماه'}).click();
+    assert(await noOverflow(page));
     await context.close();
   } finally {
     await desktop.close();
@@ -152,6 +184,19 @@ try {
     await search(page).waitFor({state: 'hidden'});
     await page.setViewportSize({width: 320, height: 740});
     assert(await noOverflow(page));
+    await page.locator('.watch-trigger').tap();
+    const sheet=page.locator('.watch-dialog[open]');
+    await sheet.locator('a[href="/data/usd"]').waitFor();
+    assert(await noOverflow(page));
+    await sheet.getByRole('button',{name:'بستن دیده‌بان بازار'}).tap();
+    await page.locator('.personal-board-header .primary').tap();
+    const picker=page.locator('.personal-picker[open]');
+    await picker.getByRole('textbox').fill('ناشناخته 7465');
+    assert(await picker.locator('button[type=submit]').isDisabled());
+    await picker.getByRole('textbox').fill('طلا ۱۸');
+    assert.equal(await picker.locator('input[name=resource]:checked').inputValue(),'gold18');
+    assert(await picker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'mobile picker fits horizontally');
+    await picker.getByRole('button',{name:'انصراف'}).tap();
     await page.setViewportSize({width: 980, height: 844});
     await goto(page, '/?section=more');
     await page.locator('.mobile-menu-dialog[open]').waitFor();
@@ -169,11 +214,21 @@ try {
     assert.equal(await search(limitedPage).locator('a[href="/data/usd"]').count(), 0);
     await searchInput(limitedPage).fill('USD');
     await search(limitedPage).getByText('داده‌ای مطابق جست‌وجو پیدا نشد.').waitFor();
+    await searchInput(limitedPage).fill('مدیریت کاربران');
+    assert.equal(await search(limitedPage).locator('a[href*="view=users"]').count(),0);
     await limitedPage.goto(session.origin + '/data/usd');
     await limitedPage.getByText('داده موجود نیست یا دسترسی آن برای شما فعال نیست', {exact: true}).waitFor();
     assert.equal(await limitedPage.locator('.native-chart-host').count(), 0);
     await goto(limitedPage, '/data/gold');
     await verifyMobileViewport(limitedPage);
+    await goto(limitedPage,'/');
+    await limitedPage.locator('.start-list button').first().tap();
+    const card=limitedPage.locator('[data-board-chart][data-resource=gold]');
+    await card.getByRole('button',{name:'گزینه‌های نمودار',exact:true}).tap();
+    await limitedPage.getByRole('button',{name:'حذف نمودار',exact:true}).tap();
+    await limitedPage.getByRole('dialog',{name:'حذف نمودار'}).getByRole('button',{name:'انصراف'}).tap();
+    assert.equal(await card.count(),1);
+    assert.equal((await request('/chart-board',{cookie:limited.cookie})).body.sections[0].charts[0].resource,'gold');
     await limitedContext.close();
   } finally {
     await mobile.close();
