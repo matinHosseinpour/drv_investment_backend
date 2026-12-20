@@ -1,78 +1,86 @@
 {
-  "version": "1.11.2",
-  "title": "حفظ زوم نمودار و تنظیم خودکار محور قیمت",
+  "version": "1.12.0",
+  "title": "هشدار پیامکی روی نمودار قیمت",
   "base": {
-    "front": "c7a175265767f35b8045f0ac01740465bc012f06",
-    "backend": "12c1d643d1cfc2f18cbc201899956ddf3c98e51a"
+    "front": "76df47d732c7a5a94960ad4b72ec55272b926bb5",
+    "backend": "8c495e1ffd3c12aec899de015fdf3df50389f3d9"
   },
   "changes": [
     {
-      "target": "workspace-detail",
-      "summary": "نمودار در اولین بازدید از یک ماه شمسی قبل تا 14 روز بعد از امروز باز می‌شود. در آرشیوهای قدیمی یا کم‌تعداد آخرین مشاهدات موجود را می‌بینید."
+      "target": "price-alert-pick",
+      "summary": "زنگ بالای نمودار را بزنید و «انتخاب روی نمودار» را انتخاب کنید. روی سطح دلخواه بزنید تا قیمت وارد فرم شود. روی رایانه با راست‌کلیک هم می‌توانید سطح را انتخاب کنید."
     },
     {
-      "target": "chart",
-      "summary": "پس از تغییر زوم یا جابه‌جایی، بازهٔ زمانی و مقیاس قیمت هر نمودار در همان مرورگر حفظ می‌شود. تنظیم دستی محور قیمت هم پس از بستن و باز کردن برنامه برمی‌گردد."
-    },
-    {
-      "target": "dashboard-usd",
-      "summary": "مقیاس خودکار قیمت با داده‌های داخل بازه تنظیم می‌شود. زوم کارت‌های داشبورد مستقل از صفحهٔ اصلی نمودار است."
-    },
-    {
-      "target": "iran-fund-flow",
-      "summary": "در نمودار جریان پول صندوق‌های ایران، بازهٔ آماده فقط با انتخاب خودتان اعمال می‌شود تا زوم ذخیره‌شده تغییر نکند."
-    },
-    {
-      "target": "global-fund-flow",
-      "summary": "در نمودارهای ماهانه و فصلی صندوق‌های جهانی، وقتی ماه اخیر دادهٔ کافی ندارد، نمودار چند مشاهدهٔ آخر را نمایش می‌دهد."
+      "target": "price-alert",
+      "summary": "قیمت هدف، جهت و مدت اعتبار را مشخص کنید. میان‌برهای 1 و 5 درصد بر اساس آخرین قیمت نمایش‌داده‌شده هستند. پس از تأیید شمارهٔ حساب با کد پیامکی، هر هشدار با رسیدن نرخ تازه به سطح تعیین‌شده یک بار برای ارسال ثبت می‌شود."
     },
     {
       "target": "changes",
-      "summary": "تنظیمات زوم هر حساب، نماد و دورهٔ زمانی جداگانه در این مرورگر ذخیره می‌شود. اگر زوم را تغییر ندهید، بازهٔ اولیه با تاریخ امروز به‌روز می‌ماند."
+      "summary": "از «هشدارهای من» هشدارها را ویرایش، متوقف، دوباره فعال یا حذف کنید و وضعیت ارسال را ببینید. بررسی هشدارها پس از بستن صفحه ادامه دارد و به زمان انتشار نرخ هر بازار وابسته است."
     }
   ],
   "coverageOverrides": {
+    "front/src/app/layout.tsx": [
+      "price-alert",
+      "price-alert-pick"
+    ],
+    "front/src/app/price-alerts.css": [
+      "price-alert",
+      "price-alert-pick"
+    ],
+    "front/src/components/PriceAlerts.tsx": [
+      "price-alert",
+      "price-alert-pick"
+    ],
     "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "workspace-detail",
-      "chart",
-      "dashboard-usd"
+      "price-alert",
+      "price-alert-pick"
     ],
-    "front/src/modules/financial-chart/native-viewport.mjs": [
-      "workspace-detail",
-      "chart",
-      "dashboard-usd"
+    "backend/.env.example": [
+      "price-alert"
     ],
-    "front/src/modules/financial-chart/opening-range.mjs": [
-      "workspace-detail",
-      "chart",
-      "dashboard-usd"
+    "backend/compose.yml": [
+      "price-alert"
     ],
-    "front/test/opening-viewport.test.mjs": [
-      "workspace-detail",
-      "chart",
-      "dashboard-usd"
+    "backend/src/config.ts": [
+      "price-alert"
     ],
-    "backend/test/chart-zoom-browser.mjs": [
-      "workspace-detail",
-      "chart",
-      "dashboard-usd"
+    "backend/src/dashboard.ts": [
+      "price-alert"
     ],
-    "front/src/components/FundFlowChart.tsx": [
-      "iran-fund-flow",
-      "global-fund-flow"
+    "backend/src/main.ts": [
+      "price-alert"
     ],
-    "backend/docs/performance.md": [
+    "backend/src/price-alerts.ts": [
+      "price-alert"
+    ],
+    "backend/src/sms.ts": [
+      "price-alert"
+    ],
+    "backend/test/alert-preview.cjs": [
+      "price-alert"
+    ],
+    "backend/test/price-alerts.test.mjs": [
+      "price-alert"
+    ],
+    "backend/test/price-alerts-browser.mjs": [
+      "price-alert",
+      "price-alert-pick"
+    ],
+    "backend/engine/release-targets.json": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "front/src/lib/app-version.json": [
+    "backend/tools/capture-release.mjs": [
       "changes"
     ],
-    "backend/tools/capture-release.mjs": [
-      "iran-fund-flow",
-      "global-fund-flow"
+    "backend/tools/release-preview.mjs": [
+      "changes"
+    ],
+    "front/src/lib/app-version.json": [
+      "changes"
     ]
   }
 }

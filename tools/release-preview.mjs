@@ -6,7 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-export async function preview({backend,front,build=true}){
+export async function preview({backend,front,build=true,mockSms=false}){
  const directory=await mkdtemp(path.join(tmpdir(),'chart-release-')),children=[],origin='http://127.0.0.1:3315',api='http://127.0.0.1:3415',token=randomBytes(32).toString('base64url'),password=randomBytes(32).toString('base64url'),next=createRequire(path.join(front,'package.json')).resolve('next/dist/bin/next');
  // Capture endpoints never run collectors or read the developer's storage/.env secrets.
  const env={PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:process.env.TMPDIR,PYTHON_BIN:path.join(backend,'.venv/bin/python'),CHART_ISOLATED_PREVIEW:process.env.CHART_PREVIEW_INSTALLED_RUNTIME==='true'?'false':'true',NODE_ENV:'test',AUTO_REFRESH:'false',APP_ORIGIN:origin,COOKIE_SECURE:'false',STORAGE_DIR:directory,BOOTSTRAP_TOKEN:token,HOST:'127.0.0.1',PORT:'3415',API_INTERNAL_URL:api,NEXT_DIST_DIR:'.next-release'};
@@ -40,7 +40,7 @@ export async function preview({backend,front,build=true}){
     finally { await app.close(); }
    })().catch(()=>{process.exitCode=1;});
   `],backend);
-  start(process.execPath,['dist/main.js'],backend);await wait(api+'/api/health');
+  start(process.execPath,[mockSms?'test/alert-preview.cjs':'dist/main.js'],backend);await wait(api+'/api/health');
   const r=await fetch(api+'/api/auth/setup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'نمایش آزمایشی انتشار',username:'release_preview',password,bootstrapToken:token})});if(!r.ok)throw Error('PREVIEW_AUTH_FAILED');
   // Reuse the repository's published historical USD archive in the isolated market chart.
   // Convert documented IRR prices to the market cache's IRT unit; do not create a live quote.

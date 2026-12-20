@@ -27,7 +27,7 @@ export async function capture({planFile,out,working=false,build=true}){
  const sourceDigests={front:fingerprint(front),backend:fingerprint(backend)};
  let session,browser,panelFixture,chartChatReady=false;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,sourceDigests,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
  try{
-  session=await preview({backend,front,build});
+  session=await preview({backend,front,build,mockSms:plan.changes.some(c=>c.target==='price-alert')});
   const executable=process.env.BROWSER_EXECUTABLE_PATH||(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium'].find(existsSync));
   browser=await chromium.launch({...(executable?{executablePath:executable}:{}),headless:true});
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'});
@@ -131,6 +131,15 @@ export async function capture({planFile,out,working=false,build=true}){
     await close.click();
     await close.waitFor({state:'hidden'});
     await account.locator('.native-chart-host[data-ready=true]').waitFor();
+   }
+   if(target.id.startsWith('price-alert')){
+    await page.locator('[data-sim-chart=main] .native-chart-host[data-ready=true]').first().waitFor({timeout:110000});
+    if(target.id==='price-alert')await page.locator('.price-alert-sheet').getByRole('button',{name:'+1%',exact:true}).click();
+    else {
+     const canvas=page.locator(target.selector).first();
+     await canvas.scrollIntoViewIfNeeded();
+     await canvas.hover();
+    }
    }
    if(target.id.startsWith('chart-chat')){
     await page.locator('[data-sim-chart=main] .native-chart-host[data-ready=true]').first().waitFor({timeout:110000});

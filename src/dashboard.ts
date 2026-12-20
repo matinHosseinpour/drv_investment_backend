@@ -42,6 +42,7 @@ export class DashboardService implements OnApplicationBootstrap,OnModuleDestroy 
   for(const [id,q] of Object.entries<any>(incoming))if(!previous[id]||q.observedAt>=previous[id].observedAt)previous[id]=q;
   this.save('cdc',previous);
  }
+ alertInput(id:string){return id==='ayar'?this.funds.ayarCard().quote:this.load('cdc')?.[id];}
  private inputs(){
   const board=this.load('cdc')||{},cache=new Map<string,any>();
   let fund:any;

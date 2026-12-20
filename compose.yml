@@ -13,6 +13,7 @@ services:
       APP_ORIGIN: https://${DOMAIN:-gold.darvishipioneers.com}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:?Run npm run init first}
       COOKIE_SECURE: "true"
+      CHART_SMS_TOKEN: ${CHART_SMS_TOKEN:-}
       AUTO_REFRESH: "true"
       TRUST_PROXY: "true"
     volumes:

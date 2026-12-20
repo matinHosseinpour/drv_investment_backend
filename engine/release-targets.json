@@ -146,6 +146,20 @@
     "selector": "[data-trading-account=gold]"
   },
   {
+    "id": "price-alert",
+    "name": "هشدار پیامکی قیمت",
+    "href": "/data/usd?section=price-alert",
+    "permissions": ["usd.chart.read"],
+    "selector": ".price-alert-sheet[open]"
+  },
+  {
+    "id": "price-alert-pick",
+    "name": "انتخاب سطح هشدار روی نمودار",
+    "href": "/data/usd?section=price-alert-pick",
+    "permissions": ["usd.chart.read"],
+    "selector": "[data-sim-chart=main] .alert-levels.picking"
+  },
+  {
     "id": "chart-chat-button",
     "name": "دکمهٔ چت نمودار",
     "href": "/data/usd",
