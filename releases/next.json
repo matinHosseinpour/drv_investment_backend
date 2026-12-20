@@ -1,69 +1,51 @@
 {
-  "version": "1.9.0",
-  "title": "داشبورد من با کارت‌های قیمت، حباب و نمودار هر دارایی",
+  "version": "1.9.1",
+  "title": "خواناتر شدن اعداد محور قیمت نمودارها",
   "base": {
-    "front": "79b33f69513d3ae36d5efe1bf888019e9cb7dd61",
-    "backend": "2afc3161a4a6be2ebb35603f882258e2f95fbe15"
+    "front": "7e99313c18d0ff74740ff5b24ca323124001afa9",
+    "backend": "5a17317f3f9a58adea86b7b7c9fcc335ce93a717"
   },
   "changes": [
     {
-      "target": "personal-charts",
-      "summary": "نمودارهای قبلی و ترتیب آن‌ها در «داشبورد من» حفظ شده‌اند. از بالای صفحه کارت‌های قیمت و حباب را هم به داشبورد اضافه کنید."
-    },
-    {
-      "target": "dashboard-cards",
-      "summary": "نام یا نماد را جست‌وجو کنید، کارت‌ها را تک‌تک یا از مجموعهٔ پیشنهادی انتخاب کنید و ترتیبشان را در چیدمان تغییر دهید. انتخاب‌ها برای حساب شما ذخیره می‌شوند."
-    },
-    {
-      "target": "dashboard-overview",
-      "summary": "نرخ دلار آزاد و هرات، تتر و قیمت طلای ایران به ریال نمایش داده می‌شود. ارزش مثقال فیزیکی 18 عیار از نرخ گرم محاسبه می‌شود. حباب عیار به NAV ابطال همان روز نیاز دارد. مقایسه‌های تقریبی علامت ≈ دارند و زمان تابلو ممکن است با زمان معامله فرق داشته باشد."
-    },
-    {
       "target": "dashboard-usd",
-      "summary": "کارت را لمس کنید تا نمودار، زمان و منبع نرخ را ببینید. در کارت‌های دارای مرجع، می‌توانید بین نمودار قیمت و مقایسه جابه‌جا شوید. اگر سابقه کافی نباشد، پیام آن را می‌بینید."
-    },
-    {
-      "target": "dashboard-permissions",
-      "summary": "مدیر می‌تواند دسترسی به نمادهای جدید و هفت گواهی بورس کالا را برای هر حساب جداگانه تنظیم کند. نمایش حباب به دسترسی به نرخ‌های مرجع هم نیاز دارد."
+      "summary": "در نمودار کارت‌ها عددهای بزرگ روی محور کوتاه شده‌اند. برای نمونه 2,940,000 به صورت 2.94M دیده می‌شود. عدد کامل در نوار بالای نمودار باقی می‌ماند."
     },
     {
       "target": "workspace-detail",
-      "summary": "در نمای مستقل نمودار، پیوند «داشبورد من» شما را به کارت‌ها و چیدمان شخصی برمی‌گرداند."
+      "summary": "با بزرگ‌نمایی عمودی، دقت برچسب‌های محور قیمت بیشتر می‌شود تا بتوانید سطوح نزدیک را از هم تشخیص دهید."
     },
     {
-      "target": "navigation",
-      "summary": "در منوی موبایل و نوار دسکتاپ، «نمودارهای من» به «داشبورد من» تغییر نام داده است."
+      "target": "chart",
+      "summary": "روی نمودار طلا، اعشار اضافی از برچسب‌های قیمت و پیش‌بینی حذف شده‌اند. مقدار هر نقطه را در نوار بالای نمودار بخوانید."
+    },
+    {
+      "target": "usd",
+      "summary": "محور نمودار دلار هم از نشانه‌های کوتاه برای هزار و میلیون استفاده می‌کند. واحد پول و مقادیر محاسباتی ثابت مانده‌اند."
+    },
+    {
+      "target": "iran-gold",
+      "summary": "مقیاس قیمت طلای ایران با حذف صفرهای اضافی فضای کمتری روی موبایل اشغال می‌کند."
+    },
+    {
+      "target": "dataset-chart",
+      "summary": "برای داده‌های کوچک، رقم‌های معنادار روی محور حفظ می‌شوند تا مقدارهای نزدیک صفر قابل تشخیص باشند."
+    },
+    {
+      "target": "iran-fund-flow",
+      "summary": "در نمودارهای جریان پول، مقادیر بزرگ مثبت و منفی با پسوند کوتاه و علامت درست نمایش داده می‌شوند."
     },
     {
       "target": "changes",
-      "summary": "راهنمای کارت‌ها و تصویر نسخهٔ موبایل را از تغییرات نرم‌افزار ببینید. هر بخش با سطح دسترسی حساب شما باز می‌شود."
+      "summary": "در مقیاس نمودارها K نشان‌دهندهٔ هزار، M میلیون، B میلیارد و T هزار میلیارد است. گرد کردن فقط برای نمایش است و داده‌های خروجی را تغییر نمی‌دهد."
     }
   ],
   "coverageOverrides": {
-    "backend/engine/access.cjs": ["dashboard-permissions"],
-    "backend/engine/chart-boards.cjs": ["personal-charts","dashboard-cards"],
-    "backend/engine/dashboard-assets.cjs": ["dashboard-cards","dashboard-permissions"],
-    "backend/engine/dashboard-prices.cjs": ["dashboard-overview","dashboard-usd"],
-    "backend/engine/market-history.cjs": ["dashboard-usd"],
-    "backend/engine/release-targets.json": ["changes","dashboard-cards","dashboard-usd"],
-    "backend/engine/series-catalogue.cjs": ["personal-charts","dashboard-cards"],
     "backend/releases/next.json": ["changes"],
-    "backend/src/dashboard.ts": ["dashboard-overview","dashboard-usd"],
-    "backend/src/gold-funds.ts": ["dashboard-overview"],
-    "backend/src/main.ts": ["dashboard-overview"],
-    "backend/src/markets.ts": ["dashboard-overview"],
-    "backend/test/chart-boards.test.mjs": ["dashboard-cards"],
-    "backend/test/dashboard-cards.test.mjs": ["dashboard-overview","dashboard-permissions"],
-    "backend/test/dashboard-cards-browser.mjs": ["dashboard-cards","dashboard-usd"],
-    "backend/test/desktop-workspace-browser.mjs": ["navigation","personal-charts"],
-    "backend/test/workspace-navigation-browser.mjs": ["navigation","workspace-detail"],
-    "backend/tools/capture-release.mjs": ["dashboard-cards","dashboard-overview","dashboard-usd","dashboard-permissions"],
-    "front/src/app/dashboard.css": ["dashboard-cards","dashboard-overview","dashboard-usd"],
-    "front/src/app/layout.tsx": ["personal-charts"],
-    "front/src/components/DashboardCards.tsx": ["dashboard-cards","dashboard-overview","dashboard-usd"],
-    "front/src/components/DatasetDetail.tsx": ["workspace-detail"],
-    "front/src/components/DesktopWorkspace.tsx": ["navigation"],
-    "front/src/components/PersonalCharts.tsx": ["personal-charts","dashboard-cards"],
-    "front/src/lib/app-version.json": ["changes"]
+    "backend/test/native-axis-labels-browser.mjs": ["dashboard-usd","workspace-detail"],
+    "front/src/lib/app-version.json": ["changes"],
+    "front/src/lib/latin-display.mjs": ["chart","dashboard-usd","dataset-chart"],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": ["chart","usd","workspace-detail","dashboard-usd","iran-gold","dataset-chart","iran-fund-flow"],
+    "front/src/modules/financial-chart/native-axis-labels.mjs": ["chart","usd","workspace-detail","dashboard-usd","iran-gold","dataset-chart","iran-fund-flow"],
+    "front/test/native-axis-labels.test.mjs": ["dashboard-usd","dataset-chart","iran-fund-flow"]
   }
 }
