@@ -1,59 +1,54 @@
 {
-  "version": "1.10.0",
-  "title": "گفت‌وگوی گروهی کنار نمودارها",
+  "version": "1.11.0",
+  "title": "چت در یک صفحه، پاسخ لمسی و نظرسنجی",
   "base": {
-    "front": "1fb23a467fdd4ec628e7bab3efecc343dcdac221",
-    "backend": "2a8c605d7b10fb0be067f055232bc43de95e88c4"
+    "front": "98383c6ba0afd1c5abbeaeb81d9a573cdf07ae35",
+    "backend": "73ee3e9de1b07ea94ec8ff2fa636b71a2aa22bb3"
   },
   "changes": [
     {
-      "target": "chart-chat-button",
-      "summary": "از دکمهٔ چت بالای نمودار وارد گفت‌وگو شوید. تعداد پیام‌های خوانده‌نشدهٔ گروه‌های همین نمودار روی دکمه دیده می‌شود."
-    },
-    {
       "target": "chart-chat",
-      "summary": "در صفحهٔ عریض، گروه‌ها کنار نمودار باز می‌شوند و در موبایل از پایین صفحه. نمودار قیمت و نمودار حباب هر کارت گروه‌های جداگانه دارند."
-    },
-    {
-      "target": "chart-chat-create",
-      "summary": "با «گروه جدید» برای یک نمودار چند گروه خصوصی با اعضای متفاوت بسازید. فقط افراد دارای دسترسی به چت و همان نمودار قابل انتخاب‌اند."
-    },
-    {
-      "target": "chart-chat-settings",
-      "summary": "در تنظیمات گروه، مدیران می‌توانند اعضا و امکان ارسال پیام را مدیریت کنند. اعضای جدید تاریخچهٔ گروه را هم می‌بینند."
+      "summary": "در پنل نمودار، فهرست گروه‌ها جداگانه اسکرول می‌شود. برای پاسخ، یک پیام را به کنار بکشید. جای نوشتن پیام هنگام باز شدن صفحه‌کلید تنظیم می‌شود."
     },
     {
       "target": "chat",
-      "summary": "گروه‌های نمودار در پیام‌رسان هم با نام نمودار مشخص‌اند. برای هر نمودار می‌توانید گروه پیش‌فرض خودتان را انتخاب کنید یا اعلان یک گروه را بی‌صدا کنید."
+      "summary": "با فیلترهای خوانده‌نشده، علاقه‌مندی‌ها و گروه‌ها، گفت‌وگوی دلخواه را پیدا کنید. برای سنجاق، بایگانی یا تغییر وضعیت خواندن، روی ردیف چت نگه دارید یا راست‌کلیک کنید."
+    },
+    {
+      "target": "chat-thread",
+      "summary": "نوار بالا و محل ارسال در یک صفحه جا می‌گیرند. متن پیش‌نویس هنگام جابه‌جایی بین گروه‌ها در همین صفحه می‌ماند. برای رسیدن به پیام تازه از پیکان پایین استفاده کنید."
+    },
+    {
+      "target": "chat-actions",
+      "summary": "با دو ضربه واکنش بفرستید. با نگه داشتن پیام، اطلاعات خواندن، انتخاب چند پیام و سنجاق برای یک، هفت یا سی روز در دسترس است."
+    },
+    {
+      "target": "chat-attachments",
+      "summary": "از گیرهٔ کاغذ برای ارسال فایل یا تصویر استفاده کنید. ضبط صدا با مکث و ادامه، قفل با کشیدن به بالا و لغو با کشیدن به کنار کار می‌کند. در جست‌وجو، رسانه، فایل، صدا و پیوند را جدا ببینید."
+    },
+    {
+      "target": "chat-poll",
+      "summary": "در گروه‌ها و چت خصوصی نظرسنجی تک‌انتخابی یا چندانتخابی بسازید. با لمس مجدد گزینه می‌توانید رأی خود را بردارید. اعضای گفت‌وگو نام رأی‌دهندگان را می‌بینند."
     },
     {
       "target": "changes",
-      "summary": "برای دیدن پیام و پیوست، عضویت و دسترسی به نمودار لازم است. مجوز ساخت گروه جداگانه است و دسترسی حساب‌های فعلی تغییری نکرده است."
+      "summary": "این نسخه امکانات چت اصلی و چت نمودار را به‌روز می‌کند. دسترسی به پیام‌ها، پیوست‌ها و نظرسنجی‌ها همچنان تابع مجوزهای حساب و عضویت در گروه است."
     }
   ],
   "coverageOverrides": {
-    "backend/engine/chart-chat.cjs": ["chart-chat","chart-chat-create"],
     "backend/engine/release-targets.json": ["changes"],
     "backend/releases/next.json": ["changes"],
-    "backend/src/chat.ts": ["chart-chat","chart-chat-create","chart-chat-settings","chat"],
-    "backend/test/messenger.test.mjs": ["chart-chat","chart-chat-settings"],
-    "backend/test/chart-chat-browser.mjs": ["chart-chat-button","chart-chat","chart-chat-create","chart-chat-settings"],
+    "backend/src/chat.ts": ["chat","chat-thread","chat-actions","chat-attachments","chat-poll"],
+    "backend/test/messenger.test.mjs": ["chat","chat-actions","chat-poll"],
+    "backend/test/messenger-browser.mjs": ["chat","chat-thread","chat-actions","chat-poll","chat-attachments"],
     "backend/tools/capture-release.mjs": ["changes"],
-    "backend/tools/store.cjs": ["chart-chat-settings"],
-    "front/src/app/chart-chat.css": ["chart-chat-button","chart-chat","chart-chat-create","chart-chat-settings"],
-    "front/src/app/layout.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/components/BugReportHub.tsx": ["chart-chat-button","chat"],
-    "front/src/components/ChartChat.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/components/DashboardCards.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/components/DatasetChart.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/components/FactorHistory.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/components/FloatingBugButton.tsx": ["chart-chat","chat"],
-    "front/src/components/MarketCards.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/components/Messenger.tsx": ["chart-chat","chart-chat-create","chart-chat-settings","chat"],
-    "front/src/components/PersonalAssetChart.tsx": ["chart-chat-button","chart-chat"],
-    "front/src/lib/app-version.json": ["changes"],
-    "front/test/bug-report-panel-readonly.test.mjs": ["chart-chat-button","chat"],
-    "front/src/lib/chart-unread.ts": ["chart-chat-button"],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": ["chart-chat-button","chart-chat"]
+    "backend/tools/store.cjs": ["chat","chat-actions","chat-poll"],
+    "front/src/app/layout.tsx": ["chat","chart-chat"],
+    "front/src/app/messenger.css": ["chat","chart-chat","chat-thread","chat-attachments","chat-actions","chat-poll"],
+    "front/src/components/ChartChat.tsx": ["chart-chat"],
+    "front/src/components/ChatComposer.tsx": ["chat-attachments","chat-thread","chat-poll"],
+    "front/src/components/ChatInteractions.tsx": ["chat-thread","chat-actions","chat-attachments","chat-poll"],
+    "front/src/components/Messenger.tsx": ["chat","chart-chat","chat-thread","chat-actions","chat-poll","chat-attachments"],
+    "front/src/lib/app-version.json": ["changes"]
   }
 }

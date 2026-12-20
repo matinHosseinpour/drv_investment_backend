@@ -70,6 +70,16 @@ CREATE TABLE IF NOT EXISTS chat_chart_defaults(
  user_id TEXT NOT NULL,chart_key TEXT NOT NULL,thread_id TEXT NOT NULL,
  PRIMARY KEY(user_id,chart_key),FOREIGN KEY(thread_id,user_id) REFERENCES chat_members(thread_id,user_id) ON DELETE CASCADE);
 CREATE TABLE IF NOT EXISTS chat_preferences(thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),archived INTEGER NOT NULL DEFAULT 0,pinned INTEGER NOT NULL DEFAULT 0,muted INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(thread_id,user_id));
+CREATE TABLE IF NOT EXISTS chat_list_flags(
+ thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),
+ favorite INTEGER NOT NULL DEFAULT 0,manual_unread INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(thread_id,user_id));
+CREATE TABLE IF NOT EXISTS chat_pins(
+ message_id INTEGER PRIMARY KEY REFERENCES chat_messages(id),expires_at INTEGER NOT NULL,pinned_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS chat_polls(
+ message_id INTEGER PRIMARY KEY REFERENCES chat_messages(id),options TEXT NOT NULL,multiple INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS chat_votes(
+ message_id INTEGER NOT NULL REFERENCES chat_polls(message_id),user_id TEXT NOT NULL REFERENCES users(id),option_index INTEGER NOT NULL,
+ PRIMARY KEY(message_id,user_id,option_index));
 CREATE TABLE IF NOT EXISTS chat_reactions(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),emoji TEXT NOT NULL,PRIMARY KEY(message_id,user_id));
 CREATE TABLE IF NOT EXISTS chat_hidden(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(message_id,user_id));
 CREATE TABLE IF NOT EXISTS chat_stars(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(message_id,user_id));

@@ -149,10 +149,33 @@ export async function capture({planFile,out,working=false,build=true}){
      }
     }
    }
+   if(['chat-thread','chat-actions','chat-poll','chat-attachments'].includes(target.id)){
+    await page.locator('.chat-thread').filter({hasText:'تحلیل روزانه'}).click();
+    const composer=page.getByRole('textbox',{name:'متن پیام',exact:true});
+    await composer.waitFor();
+    if(target.id==='chat-poll'){
+     await page.getByLabel('افزودن پیوست',{exact:true}).click();
+     await page.getByRole('button',{name:'نظرسنجی',exact:true}).click();
+     await page.getByLabel('پرسش').fill('جلسهٔ بعدی گروه چه زمانی باشد؟');
+     await page.getByLabel('گزینه 1').fill('صبح');
+     await page.getByLabel('گزینه 2').fill('بعدازظهر');
+     await page.getByRole('button',{name:'ارسال نظرسنجی'}).click();
+     await page.locator('.chat-ballot button').filter({hasText:'صبح'}).click();
+     await page.locator('.chat-ballot [aria-pressed=true]').waitFor();
+    }else if(target.id==='chat-attachments')await page.getByLabel('افزودن پیوست',{exact:true}).click();
+    else{
+     await page.locator('.chat-message-menu').first().click();
+     if(target.id==='chat-thread'){
+      await page.getByRole('button',{name:'پاسخ',exact:true}).click();
+      await composer.fill('بازهٔ هفتگی را هم کنار آن می‌گذارم.');
+      await composer.blur();
+     }
+    }
+   }
    if(target.id==='chat'){
-    await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
+    if(!chartChatReady)await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
     if(chartChatReady){
-     await page.getByLabel('فهرست گفت‌وگوها',{exact:true}).click();
+     if(await page.getByLabel('فهرست گفت‌وگوها',{exact:true}).isVisible())await page.getByLabel('فهرست گفت‌وگوها',{exact:true}).click();
      await page.locator('.chat-thread .chart-thread-info').first().waitFor();
     }
    }
