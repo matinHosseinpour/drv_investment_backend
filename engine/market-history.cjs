@@ -2,7 +2,7 @@ const market=require('./markets.cjs');
 // Fetch bounded pages instead of silently treating the newest 10,000 rows as
 // the whole archive. Parsing, source units and candle validation stay shared.
 async function history(instrument,fetchJSON,{now=Date.now(),divisor=10,pageSize=10000,maximumRows=50000}={}){
- if(!/^[a-zA-Z0-9_]+$/.test(instrument)||!Number.isInteger(pageSize)||pageSize<1||pageSize>10000)throw Error('INVALID_MARKET_HISTORY_REQUEST');
+ if(!/^[a-zA-Z0-9_-]+$/.test(instrument)||!Number.isInteger(pageSize)||pageSize<1||pageSize>10000)throw Error('INVALID_MARKET_HISTORY_REQUEST');
  let received=0,total=null,rejected=0;const points=new Map(),pages=[],seenPages=new Set();
  while(total===null||received<total){
   if(received>=maximumRows)throw Error('MARKET_HISTORY_LIMIT');

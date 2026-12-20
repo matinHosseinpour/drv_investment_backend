@@ -67,6 +67,7 @@ export async function capture({planFile,out,working=false,build=true}){
    }
    const adviceAsset=target.action==='simulator-advice-gold'?'gold':target.action==='simulator-advice-usd'?'usd':null;
    const boardResources={'support-report':['gold'],'iran-gold':['gold18'],istanbul:['usd_istanbul'],'usd-aed':['usd_aed'],'archive-coverage':['usd'],'daily-model-settings':['gold'],'financial-silver':['silver'],'financial-copper':['copper'],'support-button':[],'gold-halo':['gold'],'usd-halo':['usd'],chart:['gold'],horizons:['gold'],factors:['gold'],'gold-history':['gold'],'workbench-drawings':['gold'],'workbench-studies':['gold'],usd:['usd'],'usd-horizons':['usd'],'usd-factors':['usd'],'usd-history':['usd'],'chart-sections':['gold','usd'],'board-metals':['copper','rebar'],'personal-charts':[],'chart-picker':[],navigation:[],markets:['silver'],commodities:[],'market-chart':[]};
+   if(['dashboard-cards','dashboard-overview','dashboard-usd'].includes(target.id))boardResources[target.id]=[];
    if(target.id.includes('simulator'))boardResources[target.id]=[target.id.startsWith('usd-')?'usd':'gold'];
    if(target.action==='gold-d1')boardResources[target.id]=['gold'];
    if(target.action==='native-candle-styles')boardResources[target.id]=['gold'];
@@ -77,6 +78,8 @@ export async function capture({planFile,out,working=false,build=true}){
     let board=await fetch(session.origin+'/api/chart-board',{headers}).then(r=>r.json());
     const change=async operation=>{const r=await fetch(session.origin+'/api/chart-board',{method:'PUT',headers,body:JSON.stringify({requestId:randomUUID(),expectedRevision:board.revision,operation})});if(!r.ok)throw Error('BOARD_PREVIEW_SETUP_FAILED');board=await r.json();};
     for(const row of [...board.sections])await change({type:'removeSection',sectionId:row.id});
+    if(board.cards?.length)await change({type:'setCards',ids:[]});
+    if(target.id==='dashboard-overview')await change({type:'setCards',ids:['gold18','usd','usdt','ayar','mithqal18','mithqal']});
     const assets=boardResources[target.id];if(assets.length){await change({type:'addSection',columns:assets.length===2?2:1,resource:assets[0]});if(assets[1])await change({type:'addChart',sectionId:board.sections[0].id,resource:assets[1]});}
    }
 
@@ -86,7 +89,7 @@ export async function capture({planFile,out,working=false,build=true}){
    if(target.id.includes('simulator')){const asset=target.id.startsWith('usd-')?'usd':'gold',headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},current=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json());if(!current.wallet){const r=await fetch(session.origin+'/api/simulator/wallet?asset='+asset,{method:'POST',headers,body:JSON.stringify({initialCash:asset==='usd'?'1000000000':'10000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}if(target.action?.startsWith('paper-orders-')){const snapshot=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json()),price=snapshot.priceHistory.at(-1)?.value;if(!price)throw Error('SIMULATOR_ARCHIVED_REFERENCE_MISSING');const r=await fetch(session.origin+'/api/simulator/pending-orders?asset='+asset,{method:'POST',headers,body:JSON.stringify({side:'buy',type:'limit',productId:asset==='usd'?'usd':'fine',unit:asset==='usd'?'dollar':'ounce',quantity:'1',limitPrice:Number(price).toFixed(6),clientId:randomUUID(),name:'سفارش آزمایشی از نرخ آرشیوی'})});if(!r.ok)throw Error('SIMULATOR_ORDER_PREVIEW_SETUP_FAILED');}}
    // Isolated UI lifecycle evidence: next patch metadata only, never business-data fixtures.
    if(target.action==='pwa-update'){const parts=plan.version.split('.').map(Number);parts[2]++;await page.route('**/app-version.json',route=>route.fulfill({json:{version:parts.join('.')}}));}
-   if(['users','user-create','roles','permissions','paper-permissions','leverage-permissions','user-access','user-profile','user-sessions','user-security','users-audit'].includes(target.id)){
+   if(['dashboard-permissions','users','user-create','roles','permissions','paper-permissions','leverage-permissions','user-access','user-profile','user-sessions','user-security','users-audit'].includes(target.id)){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},existing=await fetch(session.origin+'/api/admin/users?search=release_member',{headers}).then(r=>r.json());
     if(!existing.users.length){const password=randomBytes(24).toString('base64url');for(const [username,name,blocked] of [['release_member','کاربر نمایشی',false],['release_paused','حساب نمایشی مسدود',true]]){const r=await fetch(session.origin+'/api/admin/users',{method:'POST',headers,body:JSON.stringify({username,name,password,roleIds:['viewer']})});if(!r.ok)throw Error('USER_PREVIEW_SETUP_FAILED');const {user}=await r.json();if(blocked)await fetch(session.origin+'/api/admin/users/'+user.id,{method:'PATCH',headers,body:JSON.stringify({disabled:true})});}await fetch(session.origin+'/api/auth/login',{method:'POST',headers:{Origin:session.origin,'Content-Type':'application/json'},body:JSON.stringify({username:'release_member',password})});}
    }
@@ -132,10 +135,13 @@ export async function capture({planFile,out,working=false,build=true}){
      series.semanticRole==='target'&&!series.colorKey&&series.data.some(point=>Number.isFinite(point.value??point.close))
     ),target.selector+' [data-sim-chart=main] .native-chart-host[data-ready=true]');
    }
+   if(target.id==='dashboard-overview')await page.waitForFunction(()=>document.querySelectorAll('.dash-card .dash-value bdi').length===6&&[...document.querySelectorAll('.dash-card .dash-value bdi')].every(e=>/[0-9]/.test(e.textContent)));
+   if(target.id==='dashboard-usd')await page.waitForFunction(()=>document.querySelector('.dash-detail .native-chart-host[data-ready=true]')?.financialChart?.datafeed.describe().main.bars.length>30);
    if(target.action==='workspace-jump')await page.getByRole('button',{name:'پرش به نمودار',exact:true}).click();
    if(target.action?.startsWith('paper-orders-'))await page.locator('.chart-paper-account').evaluate(el=>{el.open=true;});
-   if(['permissions','paper-permissions'].includes(target.action)){
+   if(['permissions','paper-permissions','dashboard-permissions'].includes(target.action)){
     await page.getByRole('button',{name:'مدیریت release_member',exact:true}).click();
+    if(target.action==='dashboard-permissions')await page.getByLabel('جست‌وجوی دسترسی',{exact:true}).fill('گواهی بورس کالا');
     await page.locator('.user-access-editor '+target.selector).waitFor();
    }
    if(target.action==='user-create'){await page.getByRole('button',{name:'افزودن کاربر جدید',exact:true}).click();await page.getByRole('dialog',{name:'افزودن کاربر جدید',exact:true}).getByRole('textbox',{name:'نام و نام خانوادگی',exact:true}).fill('مریم رضایی');await page.waitForFunction(()=>document.querySelector('.create-user-form input[name=username]')?.value==='maryam_rezaei');}

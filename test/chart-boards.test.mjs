@@ -21,3 +21,20 @@ test('daily formula and plot preferences remain independent, scoped and preserve
  assert.throws(()=>change(limited,{type:'preferences',chartId:card.id,patch:{dailyFeatureIds:['Y2']}}),e=>e.code==='PREFERENCES_FORBIDDEN');
  assert.throws(()=>change(a,{type:'preferences',chartId:card.id,patch:{dailyFeatureIds:['BS']}}),e=>e.code==='INVALID_PREFERENCES');
 });
+test('dashboard cards persist per account without mutating existing charts or dropping revoked preferences',()=>{
+ const a=user(['usd.chart.read','herat.chart.read']),b=user();
+ const original=change(a,{type:'addSection',resource:'usd',columns:1});
+ const saved=change(a,{type:'setCards',ids:['herat','usd']});
+ assert.deepEqual(saved.sections,original.sections);
+ assert.deepEqual(new ChartBoards(db).view(a).cards,['herat','usd']);
+ assert.deepEqual(store.view(b).cards,[]);
+ const restricted={...a,access:{permissions:['usd.chart.read']}};
+ assert.deepEqual(store.view(restricted).cards,['usd']);
+ for(const ids of [['herat'],['not-listed'],['usd','usd'],[{}]]){
+  assert.throws(()=>change(restricted,{type:'setCards',ids}));
+ }
+ assert.throws(()=>change({...a,panelView:{mode:'read'}},{type:'setCards',ids:[]}),{code:'RESOURCE_FORBIDDEN'});
+ assert.throws(()=>change(a,{type:'setCards',ids:[]},original.revision),{code:'BOARD_CHANGED'});
+ change(restricted,{type:'setCards',ids:[]});
+ assert.deepEqual(store.view(a).cards,['herat']);
+});

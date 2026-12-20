@@ -48,7 +48,7 @@
   },
   {
     "id": "workspace-jump",
-    "name": "پرش بین نمودارهای من",
+    "name": "پرش بین نمودارهای داشبورد",
     "href": "/",
     "permissions": [
       "gold.chart.read",
@@ -477,10 +477,39 @@
   },
   {
     "id": "personal-charts",
-    "name": "صفحهٔ شخصی نمودارها",
+    "name": "داشبورد من",
     "href": "/?section=personal-charts",
     "permissions": [],
     "selector": ".personal-board"
+  },
+  {
+    "id": "dashboard-cards",
+    "name": "انتخاب کارت‌های قیمت و حباب",
+    "href": "/?section=dashboard-cards",
+    "permissions": ["gold.chart.read","usd.chart.read","gold18.chart.read","gold_funds.read","mithqal.chart.read","usdt.chart.read","btc.chart.read","herat.chart.read"],
+    "selector": ".dash-picker[open]"
+  },
+  {
+    "id": "dashboard-overview",
+    "name": "کارت‌های داشبورد",
+    "href": "/?section=personal-charts",
+    "permissions": ["usd.chart.read","gold.chart.read","gold18.chart.read","gold_funds.read","mithqal.chart.read","usdt.chart.read"],
+    "selector": ".personal-board"
+  },
+  {
+    "id": "dashboard-usd",
+    "name": "نمودار کارت دلار آزاد",
+    "href": "/?section=dashboard-usd",
+    "permissions": ["usd.chart.read"],
+    "selector": ".dash-detail[open]"
+  },
+  {
+    "id": "dashboard-permissions",
+    "name": "دسترسی کارت‌های بورس کالا",
+    "href": "/?view=users",
+    "permissions": ["users.read","users.write"],
+    "selector": "[data-permission=\"gold_coin.chart.read\"]",
+    "action": "dashboard-permissions"
   },
   {
     "id": "chart-picker",

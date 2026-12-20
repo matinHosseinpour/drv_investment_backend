@@ -5,7 +5,7 @@ import {AuthRequest} from './auth';
 import {can,demand} from './access';
 const {marketResource}=require('../engine/access.cjs');
 const market=require('../engine/markets.cjs'),metals=require('../engine/commodities.cjs');
-const allAssets=[...new Map([...market.assets,...metals.commodities,...metals.benchmarks,metals.rebarExchange].map((a:any)=>[a.id,a])).values()] as any[];
+const allAssets=[...new Map([...market.assets,...metals.commodities,...metals.benchmarks,metals.rebarExchange,...require('../engine/dashboard-assets.cjs').extraMarkets].map((a:any)=>[a.id,a])).values()] as any[];
 const cadence=require('../engine/data-cadence.cjs');
 const QUOTE_MS=cadence.policy('quotes').intervalMs,HISTORY_MS=cadence.policy('history').intervalMs,INDUSTRIAL_MS=cadence.policy('industrial').intervalMs;
 const health=require('../engine/data-health.cjs'),archives=require('../engine/market-archive.cjs'),iranSource=require('../engine/iran-market-sources.cjs');
@@ -51,7 +51,9 @@ export class MarketsService implements OnApplicationBootstrap,OnModuleDestroy{
   this.quotes=(async()=>{const attempted=new Date().toISOString();try{
    const raw=await this.fetchJson('https://call1.tgju.org/ajax.json');let valid=0;
    for(const asset of allAssets.filter(a=>a.instrument)){const cached=this.load(asset.id)||{},quote=market.quote(raw,asset);if(quote&&cached.quote&&quote.observedAt<cached.quote.observedAt){this.save(asset.id,{...cached,lastAttemptAt:attempted});continue;}if(!quote){this.recordPrimaryQuoteFailure(asset.id,cached,attempted,'MISSING_QUOTE');continue;}
-    valid++;this.save(asset.id,{quote,error:false,lastAttemptAt:attempted});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'ok',observedThrough:quote.sourceDate});
+    const published=raw.current[asset.instrument],delta=market.number(published.d);
+    const previous=delta&&['high','low'].includes(published.dt)?quote.value+(published.dt==='high'?-1:1)*delta/asset.divisor:null;
+    valid++;this.save(asset.id,{quote,error:false,lastAttemptAt:attempted,previous:previous>0?previous:null});health.record(this.db.sql,{sourceId:asset.id,phase:'quote',status:'ok',observedThrough:quote.sourceDate});
     const sampledAt=this.load(asset.id+':sampleAt');if(!sampledAt||Date.parse(quote.observedAt)-Date.parse(sampledAt)>=30000){const samples=this.load(asset.id+':intraday')||[],last=samples.at(-1);if(!last||Date.parse(quote.observedAt)-Date.parse(last.observedAt)>=30000){samples.push(quote);this.save(asset.id+':intraday',samples.filter((p:any)=>Date.parse(p.observedAt)>Date.now()-7*86400000).slice(-20000));}this.save(asset.id+':sampleAt',last&&Date.parse(last.observedAt)>Date.parse(quote.observedAt)?last.observedAt:quote.observedAt);}
    }
    this.save('quoteSchedule',cadence.checked('quotes',state,valid>0,Date.parse(attempted),valid?null:'MISSING_QUOTE'));

@@ -1,6 +1,7 @@
 // Personal chart arrangement only. Prices, forecasts and grants never come from a board.
 const {randomUUID,createHash}=require('node:crypto');
 const policy=require('./access.cjs');
+const dashboard=require('./dashboard-assets.cjs');
 const series=require('./series-catalogue.cjs');
 class BoardError extends Error{constructor(code,status=400){super(code);this.code=code;this.status=status;}}
 const fail=(code,status)=>{throw new BoardError(code,status);};
@@ -9,10 +10,15 @@ const fields=(b,allowed)=>{if(!b||typeof b!=='object'||Array.isArray(b)||Object.
 const columns=v=>{if(v!==1&&v!==2)fail('INVALID_COLUMNS');return v;};
 class ChartBoards{
  constructor(db){this.db=db;db.exec(`CREATE TABLE IF NOT EXISTS chart_boards(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,payload TEXT NOT NULL,revision INTEGER NOT NULL,updated_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS dashboard_cards(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,ids TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS chart_board_actions(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,request_id TEXT NOT NULL,request_hash TEXT NOT NULL,revision INTEGER NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(user_id,request_id));`);}
  load(user){const row=this.db.prepare('SELECT * FROM chart_boards WHERE user_id=?').get(user.id);return row?{sections:JSON.parse(row.payload),revision:row.revision,updatedAt:row.updated_at}:{sections:[],revision:0,updatedAt:null};}
  permitted(user,resource){if(!series.definition(resource))fail('INVALID_RESOURCE');if(!series.permitted(user,resource))fail('RESOURCE_FORBIDDEN',403);return resource;}
- view(user){const state=this.load(user);return {schema:'personal_chart_board_1',...state,limits:{sections:16,chartsPerSection:2},sections:state.sections.map(s=>({...s,charts:s.charts.map(c=>series.permitted(user,c.resource)?{...c,preferences:policy.can(user,c.resource+'.factors.read')?c.preferences:{}}:{id:c.id,unavailable:true})}))};}
+ cards(user){return JSON.parse(this.db.prepare('SELECT ids FROM dashboard_cards WHERE user_id=?').get(user.id)?.ids||'[]');}
+ view(user){
+  const state=this.load(user),cardOptions=dashboard.catalogue(user);
+  const cards=this.cards(user).filter(id=>dashboard.allowed(user,dashboard.byId.get(id)));
+  return {cards,cardOptions,schema:'personal_chart_board_1',...state,limits:{sections:16,chartsPerSection:2},sections:state.sections.map(s=>({...s,charts:s.charts.map(c=>series.permitted(user,c.resource)?{...c,preferences:policy.can(user,c.resource+'.factors.read')?c.preferences:{}}:{id:c.id,unavailable:true})}))};}
  change(user,b){
   fields(b,['requestId','expectedRevision','operation']);if(typeof b.requestId!=='string'||!/^[a-zA-Z0-9_-]{16,80}$/.test(b.requestId)||!Number.isInteger(b.expectedRevision)||b.expectedRevision<0)fail('INVALID_BOARD_REQUEST');
   const op=b.operation;if(!op||typeof op.type!=='string')fail('INVALID_BOARD_REQUEST');const digest=hash(b);
@@ -21,6 +27,15 @@ class ChartBoards{
    const section=()=>{const s=sections.find(s=>s.id===op.sectionId);if(!s)fail('SECTION_NOT_FOUND',404);return s;};
    const chart=(read=true)=>{for(const s of sections){const c=s.charts.find(c=>c.id===op.chartId);if(c){if(read)this.permitted(user,c.resource);return c;}}fail('CHART_NOT_FOUND',404);};
    switch(op.type){
+    case 'setCards':{
+     fields(op,['type','ids']);
+     if(!Array.isArray(op.ids)||op.ids.length>dashboard.cards.length||new Set(op.ids).size!==op.ids.length)fail('INVALID_BOARD_REQUEST');
+     if(user.panelView?.mode==='read'||op.ids.some(id=>!dashboard.allowed(user,dashboard.byId.get(id))))fail('RESOURCE_FORBIDDEN',403);
+     // A temporarily revoked permission should not erase a saved preference.
+     const retained=this.cards(user).filter(id=>!dashboard.allowed(user,dashboard.byId.get(id)));
+     this.db.prepare('INSERT INTO dashboard_cards(user_id,ids) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET ids=excluded.ids')
+      .run(user.id,JSON.stringify([...op.ids,...retained]));break;
+    }
     case 'addSection':{fields(op,['type','columns','resource']);if(sections.length>=16)fail('BOARD_LIMIT');const s={id:randomUUID(),columns:columns(op.columns),charts:[]};if(op.resource)s.charts.push({id:randomUUID(),resource:this.permitted(user,op.resource),preferences:{}});sections.push(s);break;}
     case 'addChart':{fields(op,['type','sectionId','resource']);const s=section();if(s.charts.length>=s.columns)fail('SECTION_FULL');s.charts.push({id:randomUUID(),resource:this.permitted(user,op.resource),preferences:{}});break;}
     case 'replaceChart':{fields(op,['type','chartId','resource']);const c=chart(false);c.resource=this.permitted(user,op.resource);c.preferences={};break;}

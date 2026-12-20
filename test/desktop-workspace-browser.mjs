@@ -82,8 +82,8 @@ try{
    await page.screenshot({path:path.join(out,`${engine}-${route.includes('users')?'users':route.includes('account')?'account':route.slice(1)}.png`),animations:'disabled'});
   }
   await ready('/?view=users');await page.locator('[data-users-ready=true]').waitFor();
-  await follow(()=>page.getByRole('navigation',{name:'ناوبری اصلی',exact:true}).getByRole('link',{name:'نمودارهای من',exact:true}).click());await page.locator('[data-board-ready=true]').waitFor();await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:120000});
-  assert.equal(await page.getByRole('navigation',{name:'ناوبری اصلی',exact:true}).getByRole('link',{name:'نمودارهای من',exact:true}).getAttribute('aria-current'),'page');
+  await follow(()=>page.getByRole('navigation',{name:'ناوبری اصلی',exact:true}).getByRole('link',{name:'داشبورد من',exact:true}).click());await page.locator('[data-board-ready=true]').waitFor();await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:120000});
+  assert.equal(await page.getByRole('navigation',{name:'ناوبری اصلی',exact:true}).getByRole('link',{name:'داشبورد من',exact:true}).getAttribute('aria-current'),'page');
   const viewer=await browser.newContext({viewport:{width:1440,height:1000},locale:'fa-IR',timezoneId:'Asia/Tehran'}),j=viewerCookie.indexOf('=');await viewer.addCookies([{name:viewerCookie.slice(0,j),value:viewerCookie.slice(j+1),url:session.origin}]);
   const restricted=await viewer.newPage();await restricted.goto(session.origin);await restricted.locator('[data-screen-ready=true]').waitFor({timeout:120000});
   await restricted.getByRole('button',{name:'حساب و سامانه',exact:true}).click();

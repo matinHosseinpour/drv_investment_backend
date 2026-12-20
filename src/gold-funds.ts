@@ -299,6 +299,53 @@ export class GoldFundsService implements OnApplicationBootstrap,OnModuleDestroy 
       checkedAt<=now && now-checkedAt<=2*MARKET_INTERVAL ? 'current' : 'last';
   }
 
+  // Dedicated read model. Never replace the settlement series used by the paper ledger.
+  async refreshAyarCard(){
+    const fund=this.catalogue().items.find(item=>item.slug==='ayar');
+    if(!fund?.instrument||this.stopped)return;
+    const code=fund.instrument,url='https://alanchand.com/gold-fund/ayar';
+    const old=this.cache<any>('ayar-card')||{};
+    const [feed,detail]=await Promise.all([
+      this.fetchExchange(market.quoteUrl(code)).catch(()=>null),
+      Date.now()>=this.navRetryAt&&(!old.checked||Date.now()-old.checked>115000)
+        ?this.fetchBuffer(url,1_000_000).then(body=>market.parseFundDetail(body.toString('utf8'),Date.now(),url)).catch(()=>null):null,
+    ]);
+    if(this.stopped)return;
+    const now=Date.now(),data={...old};
+    if(detail){
+      data.checked=now;
+      data.nav=newerNav(detail.nav,old.nav,now);
+      data.rows=detail.rows.slice(-370);
+    }
+    if(feed?.closingPriceInfo){
+      try{
+        const row=market.exchangeQuote(feed,tehranDay(new Date(now)),{code,now});
+        const last=feed.closingPriceInfo.pDrCotVal;
+        if(row.marketAt&&Number.isSafeInteger(last)&&last>0&&(!old.quote||old.quote.observedAt<=row.marketAt)){
+          data.quote={value:last,previous:row.previousClose?row.previousClose*10:null,sourceDate:row.date,
+            observedAt:row.marketAt,retrievedAt:new Date(now).toISOString(),timePrecision:'second',
+            source:'TSETMC · آخرین معاملهٔ عیار',sourceUrl:market.instrumentUrl(code)};
+        }
+      }catch{/* Leave the last verified trade in place. Its timestamp still governs freshness. */}
+    }
+    if(detail||data.quote!==old.quote)this.save('ayar-card',data);
+  }
+
+  ayarCard(){
+    const fund=this.catalogue().items.find(item=>item.slug==='ayar');
+    if(!fund)return {};
+    const data=this.cache<any>('ayar-card')||{},stored=this.prices(fund);
+    const rows:Price[]=market.mergeRows(data.rows,stored?.rows||[]);
+    const end=rows.at(-1),nav=newerNav(data.nav,stored?.nav);
+    const quote=data.quote&&(!end||data.quote.sourceDate>=end.date)?data.quote:end?{
+      value:end.close*10,previous:rows.length>1?rows.at(-2)!.close*10:null,sourceDate:end.date,
+      timePrecision:'day',source:end.official?'TSETMC · پایانی عیار':'الان چند · آرشیو عیار',
+      sourceUrl:end.official?market.instrumentUrl(fund.instrument):fund.sourceUrl,
+    }:null;
+    return {quote,rows,nav:nav?{value:nav.valueToman*10,observedAt:nav.observedAt,sourceDate:tehranDay(new Date(nav.observedAt)),
+      timePrecision:'minute',retrievedAt:nav.observedAt,source:'الان چند · NAV ابطال',sourceUrl:nav.sourceUrl}:null};
+  }
+
   latestMarketQuote(slug:string, now=Date.now()) {
     const fund = this.catalogue().items.find(item=>item.slug===slug);
     const prices = fund && this.prices(fund);

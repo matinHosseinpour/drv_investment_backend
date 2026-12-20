@@ -150,7 +150,7 @@ try {
     if (capture) await page.screenshot({path: path.join(capture, 'Chart-desktop.png'), animations: 'disabled'});
     await watch.getByRole('button',{name:'اخیر',exact:true}).click();
     await watch.locator('a[href="/data/usd"]').waitFor();
-    await detail.getByRole('link', {name: 'نمودارهای من', exact: true}).click();
+    await detail.getByRole('link', {name: 'داشبورد من', exact: true}).click();
     await page.locator('[data-board-ready=true]').waitFor();
     await page.locator('[data-board-chart][data-resource=usd] a[href="/data/usd"]').click();
     await page.waitForURL('**/data/usd');

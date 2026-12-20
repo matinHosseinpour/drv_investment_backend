@@ -1,82 +1,69 @@
 {
-  "version": "1.8.0",
-  "title": "دیده‌بان بازار، جست‌وجوی سریع و فضای بیشتر برای نمودارها",
+  "version": "1.9.0",
+  "title": "داشبورد من با کارت‌های قیمت، حباب و نمودار هر دارایی",
   "base": {
-    "front": "1b516381c3a5dd63a6d57a4232680c39fa8866f4",
-    "backend": "908bc38249348a546ccefbf34c1e99873873a4bf"
+    "front": "79b33f69513d3ae36d5efe1bf888019e9cb7dd61",
+    "backend": "2afc3161a4a6be2ebb35603f882258e2f95fbe15"
   },
   "changes": [
     {
       "target": "personal-charts",
-      "summary": "در میز کار خالی، با انتخاب نام نماد نمودار را ببینید یا با دکمهٔ + آن را مستقیم به میز کار خود اضافه کنید."
+      "summary": "نمودارهای قبلی و ترتیب آن‌ها در «داشبورد من» حفظ شده‌اند. از بالای صفحه کارت‌های قیمت و حباب را هم به داشبورد اضافه کنید."
     },
     {
-      "target": "workspace-watch",
-      "summary": "دیده‌بان را کنار نمودار یا در پنجرهٔ موبایل باز کنید. ستاره‌ها برای هر حساب در همین مرورگر ذخیره می‌شوند. بخش اخیر، نمودارهای مستقلی را که در همین زبانه دیده‌اید نگه می‌دارد."
+      "target": "dashboard-cards",
+      "summary": "نام یا نماد را جست‌وجو کنید، کارت‌ها را تک‌تک یا از مجموعهٔ پیشنهادی انتخاب کنید و ترتیبشان را در چیدمان تغییر دهید. انتخاب‌ها برای حساب شما ذخیره می‌شوند."
     },
     {
-      "target": "workspace-search",
-      "summary": "با / یا Ctrl+K و در مک با Cmd+K جست‌وجو را باز کنید. با کلیدهای بالا و پایین و Enter به نماد، داده یا ابزار دلخواه بروید. نتیجه‌ها به دسترسی حساب محدودند."
+      "target": "dashboard-overview",
+      "summary": "نرخ دلار آزاد و هرات، تتر و قیمت طلای ایران به ریال نمایش داده می‌شود. ارزش مثقال فیزیکی 18 عیار از نرخ گرم محاسبه می‌شود. حباب عیار به NAV ابطال همان روز نیاز دارد. مقایسه‌های تقریبی علامت ≈ دارند و زمان تابلو ممکن است با زمان معامله فرق داشته باشد."
     },
     {
-      "target": "chart-picker",
-      "summary": "با نوشتن نام یا نماد، انتخاب پنجرهٔ افزودن نمودار با فهرست نتیجه‌ها هماهنگ می‌شود. در جست‌وجوی بی‌نتیجه، افزودن غیرفعال است."
+      "target": "dashboard-usd",
+      "summary": "کارت را لمس کنید تا نمودار، زمان و منبع نرخ را ببینید. در کارت‌های دارای مرجع، می‌توانید بین نمودار قیمت و مقایسه جابه‌جا شوید. اگر سابقه کافی نباشد، پیام آن را می‌بینید."
+    },
+    {
+      "target": "dashboard-permissions",
+      "summary": "مدیر می‌تواند دسترسی به نمادهای جدید و هفت گواهی بورس کالا را برای هر حساب جداگانه تنظیم کند. نمایش حباب به دسترسی به نرخ‌های مرجع هم نیاز دارد."
     },
     {
       "target": "workspace-detail",
-      "summary": "در نمای مستقل می‌توانید نماد را ستاره‌دار کنید، به نمودار دیگری بروید یا به چیدمان شخصی خود برگردید. برای نمودارهای طلا و دلار بدون نمای ذخیره‌شده، بازهٔ اولیه یک سال است."
-    },
-    {
-      "target": "chart-sections",
-      "summary": "کنترل‌های هر نمودار در یک نوار قرار گرفته‌اند. از منوی چیدمان، جای بخش را تغییر دهید. پیش از حذف یک نمودار یا بخش، برنامه از شما تأیید می‌گیرد."
-    },
-    {
-      "target": "workspace-jump",
-      "summary": "در موبایل از دکمهٔ کنار افزودن نمودار و در دسکتاپ از نام هر نمودار در بالای میز کار به آن بروید."
-    },
-    {
-      "target": "calendar",
-      "summary": "در دسکتاپ تقویم و فهرست رویدادها کنار هم قرار دارند. می‌توانید همهٔ فیلترها را با هم پاک کنید و روز انتخاب‌شده را نگه دارید."
+      "summary": "در نمای مستقل نمودار، پیوند «داشبورد من» شما را به کارت‌ها و چیدمان شخصی برمی‌گرداند."
     },
     {
       "target": "navigation",
-      "summary": "نوار بالای سامانه فشرده‌تر شده است. در موبایل، تغییر ظاهر و خروج از میز کار در منوی اصلی در دسترس‌اند."
-    },
-    {
-      "target": "login",
-      "summary": "فرم ورود با ظاهر تازهٔ میز کار هماهنگ شده و در موبایل مستقیماً زیر نشان برنامه قرار دارد."
-    },
-    {
-      "target": "registration",
-      "summary": "فرم ثبت‌نام با دعوت هم از چیدمان و رنگ‌بندی جدید صفحهٔ ورود استفاده می‌کند."
+      "summary": "در منوی موبایل و نوار دسکتاپ، «نمودارهای من» به «داشبورد من» تغییر نام داده است."
     },
     {
       "target": "changes",
-      "summary": "نسخهٔ 1.8.0 دیده‌بان، منتخب‌ها و جست‌وجوی ابزارها را به میز کار اضافه می‌کند."
+      "summary": "راهنمای کارت‌ها و تصویر نسخهٔ موبایل را از تغییرات نرم‌افزار ببینید. هر بخش با سطح دسترسی حساب شما باز می‌شود."
     }
   ],
   "coverageOverrides": {
+    "backend/engine/access.cjs": ["dashboard-permissions"],
+    "backend/engine/chart-boards.cjs": ["personal-charts","dashboard-cards"],
+    "backend/engine/dashboard-assets.cjs": ["dashboard-cards","dashboard-permissions"],
+    "backend/engine/dashboard-prices.cjs": ["dashboard-overview","dashboard-usd"],
+    "backend/engine/market-history.cjs": ["dashboard-usd"],
+    "backend/engine/release-targets.json": ["changes","dashboard-cards","dashboard-usd"],
+    "backend/engine/series-catalogue.cjs": ["personal-charts","dashboard-cards"],
     "backend/releases/next.json": ["changes"],
-    "backend/engine/release-targets.json": ["workspace-watch"],
-    "backend/test/workspace-navigation-browser.mjs": ["workspace-search", "workspace-watch", "chart-picker", "calendar", "personal-charts"],
-    "backend/test/personal-board-browser.mjs": ["chart-sections"],
-    "front/src/app/analysis-desk.css": ["navigation", "workspace-search", "workspace-watch", "personal-charts", "workspace-detail", "chart-sections", "chart-picker", "login", "registration", "calendar"],
-    "front/src/components/CalendarWorkspace.tsx": ["calendar"],
-    "front/src/app/layout.tsx": ["navigation", "workspace-detail"],
+    "backend/src/dashboard.ts": ["dashboard-overview","dashboard-usd"],
+    "backend/src/gold-funds.ts": ["dashboard-overview"],
+    "backend/src/main.ts": ["dashboard-overview"],
+    "backend/src/markets.ts": ["dashboard-overview"],
+    "backend/test/chart-boards.test.mjs": ["dashboard-cards"],
+    "backend/test/dashboard-cards.test.mjs": ["dashboard-overview","dashboard-permissions"],
+    "backend/test/dashboard-cards-browser.mjs": ["dashboard-cards","dashboard-usd"],
+    "backend/test/desktop-workspace-browser.mjs": ["navigation","personal-charts"],
+    "backend/test/workspace-navigation-browser.mjs": ["navigation","workspace-detail"],
+    "backend/tools/capture-release.mjs": ["dashboard-cards","dashboard-overview","dashboard-usd","dashboard-permissions"],
+    "front/src/app/dashboard.css": ["dashboard-cards","dashboard-overview","dashboard-usd"],
+    "front/src/app/layout.tsx": ["personal-charts"],
+    "front/src/components/DashboardCards.tsx": ["dashboard-cards","dashboard-overview","dashboard-usd"],
     "front/src/components/DatasetDetail.tsx": ["workspace-detail"],
-    "front/src/components/DesktopWorkspace.tsx": ["navigation", "workspace-search", "workspace-watch"],
-    "front/src/components/FloatingBugButton.tsx": ["workspace-detail", "chart-sections"],
-    "front/src/components/Login.tsx": ["login", "registration"],
-    "front/src/components/MarketWatch.tsx": ["workspace-watch"],
-    "front/src/components/ModelChart.tsx": ["workspace-detail", "chart-sections"],
-    "front/src/modules/financial-chart/native-range.mjs": ["workspace-detail", "chart-sections"],
-    "front/src/components/PersonalCharts.tsx": ["personal-charts", "chart-sections", "workspace-jump"],
-    "front/src/components/ReleaseFocus.tsx": ["workspace-watch"],
-    "front/src/components/SeriesPicker.tsx": ["chart-picker"],
-    "front/src/components/Workspace.tsx": ["personal-charts", "workspace-detail", "workspace-watch"],
-    "front/src/components/WorkspaceSearch.tsx": ["workspace-search"],
-    "front/src/components/WorkspaceSymbols.tsx": ["workspace-watch", "workspace-search", "chart-picker"],
-    "front/src/lib/app-version.json": ["changes"],
-    "front/src/lib/workspace-search.mjs": ["workspace-search", "chart-picker"]
+    "front/src/components/DesktopWorkspace.tsx": ["navigation"],
+    "front/src/components/PersonalCharts.tsx": ["personal-charts","dashboard-cards"],
+    "front/src/lib/app-version.json": ["changes"]
   }
 }
