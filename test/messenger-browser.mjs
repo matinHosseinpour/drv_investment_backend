@@ -97,7 +97,22 @@ async function check(engine, name) {
     const row = page.locator('.chat-thread').filter({hasText: title});
     await row.waitFor();
     await inspect(page, 'inbox');
-    await row.click({button: 'right'});
+    const touch = engine === chromium ? await c.newCDPSession(page) : null;
+    async function gesture(el, dx, dy, delay = 0) {
+      const p = await el.boundingBox();
+      assert(p);
+      const send = (type, m = 0) =>
+        touch.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{x: p.x + p.width / 2 + dx * m, y: p.y + p.height / 2 + dy * m}],
+        });
+      await send('touchStart');
+      if (delay) await page.waitForTimeout(delay);
+      if (dx || dy) for (const m of [0.15, 0.3, 0.5, 0.75, 1]) await send('touchMove', m);
+      await send('touchEnd');
+    }
+    if (touch) await gesture(row, 100, 0);
+    else await row.click({button: 'right'});
     await button('افزودن به علاقه‌مندی‌ها').click();
     await row.locator('b svg').waitFor();
     await button('علاقه‌مندی‌ها').click();
@@ -113,28 +128,33 @@ async function check(engine, name) {
     await input.waitFor();
     assert.equal(await input.inputValue(), 'این متن پیش‌نویس شخصی من است');
     await input.fill('');
-    await last.locator('p').dblclick();
+    if (touch) {
+      await input.blur();
+      await page.waitForTimeout(820);
+      await last.locator('p').tap();
+      await last.locator('p').tap();
+    } else await last.locator('p').dblclick();
     await page.locator('.chat-reaction-picker').getByText('❤️', {exact: true}).click();
     await last.locator('.chat-reactions').waitFor();
-    const pos = await last.locator('p').boundingBox();
-    await page.mouse.move(pos.x + pos.width / 2, pos.y + pos.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(600);
-    await page.mouse.up();
+    if (touch) {
+      // On release the synthetic click can land on a dialog action under the finger.
+      await page.waitForTimeout(500);
+      await gesture(last.locator('p'), 0, 0, 660);
+      await page.waitForTimeout(350);
+      assert.equal(await last.count(), 1);
+      assert.ok(await button('سنجاق پیام').isVisible());
+    } else {
+      const pos = await last.locator('p').boundingBox();
+      await page.mouse.move(pos.x + pos.width / 2, pos.y + pos.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(600);
+      await page.mouse.up();
+    }
     await button('سنجاق پیام').click();
     await button('7 روز').click();
     await page.locator('.chat-pinned-message').waitFor();
-    if (engine === chromium) {
-      const touch = await c.newCDPSession(page),
-        p = await last.locator('p').boundingBox();
-      const send = (type, dx = 0) =>
-        touch.send('Input.dispatchTouchEvent', {
-          type,
-          touchPoints: type === 'touchEnd' ? [] : [{x: p.x + p.width / 2 + dx, y: p.y + p.height / 2}],
-        });
-      await send('touchStart');
-      for (const dx of [18, 35, 60, 78]) await send('touchMove', dx);
-      await send('touchEnd');
+    if (touch) {
+      await gesture(last.locator('p'), 78, 0);
     } else {
       await last.locator('.chat-message-menu').click();
       await button('پاسخ').click();
@@ -143,6 +163,17 @@ async function check(engine, name) {
     await input.fill('خط اول\nخط دوم\n'.repeat(6));
     await button('ایموجی').click();
     for (const [w, h] of [
+      [280, 653],
+      [360, 640],
+      [412, 915],
+      [600, 400],
+      [667, 375],
+      [768, 1024],
+      [912, 1368],
+      [950, 470],
+      [951, 470],
+      [1280, 720],
+      [1920, 1080],
       [320, 568],
       [844, 390],
       [1024, 500],
@@ -215,6 +246,24 @@ async function check(engine, name) {
       await button('پایان ضبط ویس').click();
       await page.locator('.chat-voice-preview').waitFor();
       await button('حذف ویس').click();
+      const mic = button('ضبط ویس');
+      await mic.waitFor();
+      await gesture(mic, 110, 0, 780);
+      await mic.waitFor();
+      assert.equal(await page.locator('.chat-voice-preview').count(), 0);
+      await gesture(mic, 0, -89, 780);
+      await button('مکث ضبط').waitFor();
+      await button('لغو ضبط ویس').click();
+      await mic.waitFor();
+      await gesture(mic, 0, 0, 1050);
+      await page.locator('.chat-voice-player').waitFor();
+      await inspect(page, 'voice');
+      await button('افزودن پیوست').click();
+      const chooser = page.waitForEvent('filechooser');
+      await button('دوربین').click();
+      const picker = await chooser;
+      assert.equal(await picker.element().getAttribute('capture'), 'environment');
+      await picker.setFiles([]);
     }
     assert.deepEqual(errors, []);
     console.log(

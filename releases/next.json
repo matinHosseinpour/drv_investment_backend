@@ -1,54 +1,43 @@
 {
-  "version": "1.11.0",
-  "title": "چت در یک صفحه، پاسخ لمسی و نظرسنجی",
+  "version": "1.11.1",
+  "title": "انتخاب مطمئن گزینه‌ها پس از لمس طولانی",
   "base": {
-    "front": "98383c6ba0afd1c5abbeaeb81d9a573cdf07ae35",
-    "backend": "73ee3e9de1b07ea94ec8ff2fa636b71a2aa22bb3"
+    "front": "776888d9ae14174f0fceeaaaf657637d8f4ac47c",
+    "backend": "8865bed8367229c80eb283ce907190a5deaa6c76"
   },
   "changes": [
     {
       "target": "chart-chat",
-      "summary": "در پنل نمودار، فهرست گروه‌ها جداگانه اسکرول می‌شود. برای پاسخ، یک پیام را به کنار بکشید. جای نوشتن پیام هنگام باز شدن صفحه‌کلید تنظیم می‌شود."
+      "summary": "در گروه‌های هر نمودار، با نگه داشتن انگشت روی نام گروه می‌توانید گزینه‌ها را باز کنید. برای انتخاب، یک بار دیگر روی گزینهٔ مورد نظر بزنید."
     },
     {
       "target": "chat",
-      "summary": "با فیلترهای خوانده‌نشده، علاقه‌مندی‌ها و گروه‌ها، گفت‌وگوی دلخواه را پیدا کنید. برای سنجاق، بایگانی یا تغییر وضعیت خواندن، روی ردیف چت نگه دارید یا راست‌کلیک کنید."
-    },
-    {
-      "target": "chat-thread",
-      "summary": "نوار بالا و محل ارسال در یک صفحه جا می‌گیرند. متن پیش‌نویس هنگام جابه‌جایی بین گروه‌ها در همین صفحه می‌ماند. برای رسیدن به پیام تازه از پیکان پایین استفاده کنید."
+      "summary": "کشیدن یا نگه داشتن ردیف چت، منوی مدیریت آن را باز می‌کند. رها کردن انگشت گزینه‌ای را انتخاب نمی‌کند."
     },
     {
       "target": "chat-actions",
-      "summary": "با دو ضربه واکنش بفرستید. با نگه داشتن پیام، اطلاعات خواندن، انتخاب چند پیام و سنجاق برای یک، هفت یا سی روز در دسترس است."
-    },
-    {
-      "target": "chat-attachments",
-      "summary": "از گیرهٔ کاغذ برای ارسال فایل یا تصویر استفاده کنید. ضبط صدا با مکث و ادامه، قفل با کشیدن به بالا و لغو با کشیدن به کنار کار می‌کند. در جست‌وجو، رسانه، فایل، صدا و پیوند را جدا ببینید."
-    },
-    {
-      "target": "chat-poll",
-      "summary": "در گروه‌ها و چت خصوصی نظرسنجی تک‌انتخابی یا چندانتخابی بسازید. با لمس مجدد گزینه می‌توانید رأی خود را بردارید. اعضای گفت‌وگو نام رأی‌دهندگان را می‌بینند."
+      "summary": "پس از لمس طولانی پیام یا دو ضربه برای واکنش، اجرای هر گزینه به یک لمس جداگانه نیاز دارد. به این ترتیب هنگام برداشتن انگشت، پیام ناخواسته حذف نمی‌شود."
     },
     {
       "target": "changes",
-      "summary": "این نسخه امکانات چت اصلی و چت نمودار را به‌روز می‌کند. دسترسی به پیام‌ها، پیوست‌ها و نظرسنجی‌ها همچنان تابع مجوزهای حساب و عضویت در گروه است."
+      "summary": "رفتار منوهای لمسی در چت اصلی و چت نمودار اصلاح شد. میان‌برهای صفحه‌کلید همچنان در دسترس هستند."
     }
   ],
   "coverageOverrides": {
-    "backend/engine/release-targets.json": ["changes"],
-    "backend/releases/next.json": ["changes"],
-    "backend/src/chat.ts": ["chat","chat-thread","chat-actions","chat-attachments","chat-poll"],
-    "backend/test/messenger.test.mjs": ["chat","chat-actions","chat-poll"],
-    "backend/test/messenger-browser.mjs": ["chat","chat-thread","chat-actions","chat-poll","chat-attachments"],
-    "backend/tools/capture-release.mjs": ["changes"],
-    "backend/tools/store.cjs": ["chat","chat-actions","chat-poll"],
-    "front/src/app/layout.tsx": ["chat","chart-chat"],
-    "front/src/app/messenger.css": ["chat","chart-chat","chat-thread","chat-attachments","chat-actions","chat-poll"],
-    "front/src/components/ChartChat.tsx": ["chart-chat"],
-    "front/src/components/ChatComposer.tsx": ["chat-attachments","chat-thread","chat-poll"],
-    "front/src/components/ChatInteractions.tsx": ["chat-thread","chat-actions","chat-attachments","chat-poll"],
-    "front/src/components/Messenger.tsx": ["chat","chart-chat","chat-thread","chat-actions","chat-poll","chat-attachments"],
-    "front/src/lib/app-version.json": ["changes"]
+    "front/src/components/ChatInteractions.tsx": [
+      "chart-chat",
+      "chat",
+      "chat-actions"
+    ],
+    "front/src/lib/app-version.json": [
+      "changes"
+    ],
+    "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/test/messenger-browser.mjs": [
+      "chat",
+      "chat-actions"
+    ]
   }
 }
