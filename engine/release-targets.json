@@ -146,6 +146,34 @@
     "selector": "[data-trading-account=gold]"
   },
   {
+    "id": "chart-chat-button",
+    "name": "دکمهٔ چت نمودار",
+    "href": "/data/usd",
+    "permissions": ["usd.chart.read", "chat.read"],
+    "selector": "[data-sim-chart=main] .chart-chat-launch"
+  },
+  {
+    "id": "chart-chat",
+    "name": "گروه‌های نمودار",
+    "href": "/data/usd?section=chart-chat",
+    "permissions": ["usd.chart.read", "chat.read"],
+    "selector": ".chart-chat-panel[open]"
+  },
+  {
+    "id": "chart-chat-create",
+    "name": "ساخت گروه نمودار",
+    "href": "/data/usd?section=chart-chat-create",
+    "permissions": ["usd.chart.read", "chat.groups.create"],
+    "selector": ".chart-chat-panel .chat-modal[open]"
+  },
+  {
+    "id": "chart-chat-settings",
+    "name": "تنظیمات گروه نمودار",
+    "href": "/data/usd?section=chart-chat",
+    "permissions": ["usd.chart.read", "chat.groups.manage"],
+    "selector": ".chart-chat-panel .chat-modal[open]"
+  },
+  {
     "id": "chat",
     "name": "چت و گزارش پشتیبانی",
     "href": "/?view=chat",

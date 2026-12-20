@@ -57,12 +57,18 @@ if(!db.prepare('PRAGMA table_info(chat_threads)').all().some(c=>c.name==='kind')
   if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('Chat migration integrity failed');
  })();}finally{db.pragma('foreign_keys = ON');}
 }
+if(!db.prepare('PRAGMA table_info(chat_threads)').all().some(c=>c.name==='chart_key'))
+ db.exec("ALTER TABLE chat_threads ADD COLUMN chart_key TEXT CHECK(chart_key IS NULL OR kind='group')");
+db.exec('CREATE INDEX IF NOT EXISTS chat_chart_key ON chat_threads(chart_key,updated_at) WHERE chart_key IS NOT NULL');
 const messageColumns=new Set(db.prepare('PRAGMA table_info(chat_messages)').all().map(c=>c.name));
 for(const [name,type] of [['reply_to','INTEGER REFERENCES chat_messages(id)'],['edited_at','TEXT'],['deleted_at','TEXT'],['forwarded','INTEGER NOT NULL DEFAULT 0']])if(!messageColumns.has(name))db.exec('ALTER TABLE chat_messages ADD COLUMN '+name+' '+type);
 if(!db.prepare('PRAGMA table_info(chat_attachments)').all().some(c=>c.name==='filename'))db.exec("ALTER TABLE chat_attachments ADD COLUMN filename TEXT NOT NULL DEFAULT ''");
 db.exec(`
 CREATE TABLE IF NOT EXISTS chat_members(thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','admin','member')),joined_at TEXT NOT NULL,PRIMARY KEY(thread_id,user_id));
 CREATE INDEX IF NOT EXISTS chat_members_user ON chat_members(user_id,thread_id);
+CREATE TABLE IF NOT EXISTS chat_chart_defaults(
+ user_id TEXT NOT NULL,chart_key TEXT NOT NULL,thread_id TEXT NOT NULL,
+ PRIMARY KEY(user_id,chart_key),FOREIGN KEY(thread_id,user_id) REFERENCES chat_members(thread_id,user_id) ON DELETE CASCADE);
 CREATE TABLE IF NOT EXISTS chat_preferences(thread_id TEXT NOT NULL REFERENCES chat_threads(id),user_id TEXT NOT NULL REFERENCES users(id),archived INTEGER NOT NULL DEFAULT 0,pinned INTEGER NOT NULL DEFAULT 0,muted INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(thread_id,user_id));
 CREATE TABLE IF NOT EXISTS chat_reactions(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),emoji TEXT NOT NULL,PRIMARY KEY(message_id,user_id));
 CREATE TABLE IF NOT EXISTS chat_hidden(message_id INTEGER NOT NULL REFERENCES chat_messages(id),user_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(message_id,user_id));

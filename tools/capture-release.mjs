@@ -25,7 +25,7 @@ export async function capture({planFile,out,working=false,build=true}){
  if(plan.changes.some(c=>!engine.target(c.target)))throw Error('UNKNOWN_TARGET');
  const fingerprint=repo=>execFileSync('python3',[path.join(backend,'deploy/actions_release.py'),repo,...(working?['--working']:[])],{encoding:'utf8'}).trim();
  const sourceDigests={front:fingerprint(front),backend:fingerprint(backend)};
- let session,browser,panelFixture;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,sourceDigests,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
+ let session,browser,panelFixture,chartChatReady=false;const images=[],manifest={schema:1,id:'release-'+plan.version,version:plan.version,title:plan.title,preview:working,sourceDigests,commits:{front:a.head,backend:b.head},base:plan.base,changes:[],requiredTargets:required.targets,coverage:required.files,capturedAt:new Date().toISOString()};
  try{
   session=await preview({backend,front,build});
   const executable=process.env.BROWSER_EXECUTABLE_PATH||(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium'].find(existsSync));
@@ -85,6 +85,24 @@ export async function capture({planFile,out,working=false,build=true}){
 
    // The markets capture must show a published market archive, not an empty board.
    // Show the actual conversation/composer, even in the empty isolated store.
+   if(target.id.startsWith('chart-chat')&&!chartChatReady){
+    // This fixture exists only in release-preview's disposable database.
+    const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
+    const local=async(route,body)=>{
+     const response=await fetch(session.origin+'/api/chat/'+route,{headers,method:body?'POST':'GET',body:body&&JSON.stringify(body)});
+     if(!response.ok)throw Error('CHART_CHAT_PREVIEW_FAILED');
+     return response.json();
+    };
+    const username='chart_demo';
+    const member=await fetch(session.origin+'/api/admin/users',{headers,method:'POST',body:JSON.stringify({name:'همکار آزمایشی',username,password:randomBytes(24).toString('base64url'),roleIds:['chat-member'],allow:['usd.chart.read']})});
+    if(!member.ok)throw Error('CHART_MEMBER_PREVIEW_FAILED');
+    const {users}=await local('directory?chartKey=usd&q='+username);
+    for(const [title,text] of [['بازار ارز','نمودار هفتگی را هم بررسی کنیم.'],['تحلیل روزانه','بازهٔ امروز را روی نمودار مشخص کنیم.']]){
+     const {id}=await local('groups',{title,memberIds:[users[0].id],chartKey:'usd'});
+     await local('threads/'+id+'/messages',{text,clientId:randomUUID()});
+    }
+    chartChatReady=true;
+   }
    if(target.id==='chat'){const r=await fetch(session.origin+'/api/chat/threads',{method:'POST',headers:{Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('CHAT_PREVIEW_SETUP_FAILED');}
    if(target.id.includes('simulator')){const asset=target.id.startsWith('usd-')?'usd':'gold',headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'},current=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json());if(!current.wallet){const r=await fetch(session.origin+'/api/simulator/wallet?asset='+asset,{method:'POST',headers,body:JSON.stringify({initialCash:asset==='usd'?'1000000000':'10000',feeBps:10,spreadBps:5,clientId:randomUUID()})});if(!r.ok)throw Error('SIMULATOR_PREVIEW_SETUP_FAILED');}if(target.action?.startsWith('paper-orders-')){const snapshot=await fetch(session.origin+'/api/simulator?asset='+asset,{headers}).then(r=>r.json()),price=snapshot.priceHistory.at(-1)?.value;if(!price)throw Error('SIMULATOR_ARCHIVED_REFERENCE_MISSING');const r=await fetch(session.origin+'/api/simulator/pending-orders?asset='+asset,{method:'POST',headers,body:JSON.stringify({side:'buy',type:'limit',productId:asset==='usd'?'usd':'fine',unit:asset==='usd'?'dollar':'ounce',quantity:'1',limitPrice:Number(price).toFixed(6),clientId:randomUUID(),name:'سفارش آزمایشی از نرخ آرشیوی'})});if(!r.ok)throw Error('SIMULATOR_ORDER_PREVIEW_SETUP_FAILED');}}
    // Isolated UI lifecycle evidence: next patch metadata only, never business-data fixtures.
@@ -114,7 +132,30 @@ export async function capture({planFile,out,working=false,build=true}){
     await close.waitFor({state:'hidden'});
     await account.locator('.native-chart-host[data-ready=true]').waitFor();
    }
-   if(target.id==='chat')await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
+   if(target.id.startsWith('chart-chat')){
+    await page.locator('[data-sim-chart=main] .native-chart-host[data-ready=true]').first().waitFor({timeout:110000});
+    if(target.id==='chart-chat-create'){
+     const form=page.locator(target.selector);
+     await form.getByLabel('نام گروه').fill('مرور هفتگی');
+     await form.locator('.chat-directory button').filter({hasText:'همکار آزمایشی'}).click();
+    }else if(target.id!=='chart-chat-button'){
+     const group=page.locator('.chart-chat-panel .chat-thread').filter({hasText:'تحلیل روزانه'});
+     await group.waitFor();
+     if(target.id==='chart-chat-settings'){
+      await group.click();
+      await page.getByLabel('تنظیمات گروه',{exact:true}).click();
+      await page.locator('.chart-group-default').click();
+      await page.locator('.chart-group-default[aria-pressed=true]').waitFor();
+     }
+    }
+   }
+   if(target.id==='chat'){
+    await page.getByRole('textbox',{name:'متن پیام',exact:true}).waitFor();
+    if(chartChatReady){
+     await page.getByLabel('فهرست گفت‌وگوها',{exact:true}).click();
+     await page.locator('.chat-thread .chart-thread-info').first().waitFor();
+    }
+   }
    if(target.action==='more'){
     const menu=page.locator('.mobile-menu-dialog[open]');
     // ReleaseFocus opens this modal on the deep link. A second click races
@@ -186,7 +227,7 @@ export async function capture({planFile,out,working=false,build=true}){
     await page.locator('[data-board-chart][data-resource=gold]').getByRole('button',{name:'درخت اشیای نمودار',exact:true}).click();
    }
    const keepSupportButton=['support-button','support-report','navigation'].includes(target.id);
-   const captureReportMove=target.id==='chat'&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
+   const captureReportMove=target.id==='chat'&&!chartChatReady&&changed.some(f=>f.repo==='front'&&f.path==='src/components/FloatingBugButton.tsx');
    const captureExport=changed.some(f=>f.repo==='front'&&f.path==='src/components/ChartExport.tsx')&&['chart','horizons','usd','backtest','gold-history'].includes(target.id);
    if(target.id==='backtest'){
     await page.getByRole('button',{name:'اجرای بک‌تست 63 جلسه‌ای',exact:true}).click();

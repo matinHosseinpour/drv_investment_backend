@@ -1,51 +1,59 @@
 {
-  "version": "1.9.1",
-  "title": "خواناتر شدن اعداد محور قیمت نمودارها",
+  "version": "1.10.0",
+  "title": "گفت‌وگوی گروهی کنار نمودارها",
   "base": {
-    "front": "7e99313c18d0ff74740ff5b24ca323124001afa9",
-    "backend": "5a17317f3f9a58adea86b7b7c9fcc335ce93a717"
+    "front": "1fb23a467fdd4ec628e7bab3efecc343dcdac221",
+    "backend": "2a8c605d7b10fb0be067f055232bc43de95e88c4"
   },
   "changes": [
     {
-      "target": "dashboard-usd",
-      "summary": "در نمودار کارت‌ها عددهای بزرگ روی محور کوتاه شده‌اند. برای نمونه 2,940,000 به صورت 2.94M دیده می‌شود. عدد کامل در نوار بالای نمودار باقی می‌ماند."
+      "target": "chart-chat-button",
+      "summary": "از دکمهٔ چت بالای نمودار وارد گفت‌وگو شوید. تعداد پیام‌های خوانده‌نشدهٔ گروه‌های همین نمودار روی دکمه دیده می‌شود."
     },
     {
-      "target": "workspace-detail",
-      "summary": "با بزرگ‌نمایی عمودی، دقت برچسب‌های محور قیمت بیشتر می‌شود تا بتوانید سطوح نزدیک را از هم تشخیص دهید."
+      "target": "chart-chat",
+      "summary": "در صفحهٔ عریض، گروه‌ها کنار نمودار باز می‌شوند و در موبایل از پایین صفحه. نمودار قیمت و نمودار حباب هر کارت گروه‌های جداگانه دارند."
     },
     {
-      "target": "chart",
-      "summary": "روی نمودار طلا، اعشار اضافی از برچسب‌های قیمت و پیش‌بینی حذف شده‌اند. مقدار هر نقطه را در نوار بالای نمودار بخوانید."
+      "target": "chart-chat-create",
+      "summary": "با «گروه جدید» برای یک نمودار چند گروه خصوصی با اعضای متفاوت بسازید. فقط افراد دارای دسترسی به چت و همان نمودار قابل انتخاب‌اند."
     },
     {
-      "target": "usd",
-      "summary": "محور نمودار دلار هم از نشانه‌های کوتاه برای هزار و میلیون استفاده می‌کند. واحد پول و مقادیر محاسباتی ثابت مانده‌اند."
+      "target": "chart-chat-settings",
+      "summary": "در تنظیمات گروه، مدیران می‌توانند اعضا و امکان ارسال پیام را مدیریت کنند. اعضای جدید تاریخچهٔ گروه را هم می‌بینند."
     },
     {
-      "target": "iran-gold",
-      "summary": "مقیاس قیمت طلای ایران با حذف صفرهای اضافی فضای کمتری روی موبایل اشغال می‌کند."
-    },
-    {
-      "target": "dataset-chart",
-      "summary": "برای داده‌های کوچک، رقم‌های معنادار روی محور حفظ می‌شوند تا مقدارهای نزدیک صفر قابل تشخیص باشند."
-    },
-    {
-      "target": "iran-fund-flow",
-      "summary": "در نمودارهای جریان پول، مقادیر بزرگ مثبت و منفی با پسوند کوتاه و علامت درست نمایش داده می‌شوند."
+      "target": "chat",
+      "summary": "گروه‌های نمودار در پیام‌رسان هم با نام نمودار مشخص‌اند. برای هر نمودار می‌توانید گروه پیش‌فرض خودتان را انتخاب کنید یا اعلان یک گروه را بی‌صدا کنید."
     },
     {
       "target": "changes",
-      "summary": "در مقیاس نمودارها K نشان‌دهندهٔ هزار، M میلیون، B میلیارد و T هزار میلیارد است. گرد کردن فقط برای نمایش است و داده‌های خروجی را تغییر نمی‌دهد."
+      "summary": "برای دیدن پیام و پیوست، عضویت و دسترسی به نمودار لازم است. مجوز ساخت گروه جداگانه است و دسترسی حساب‌های فعلی تغییری نکرده است."
     }
   ],
   "coverageOverrides": {
+    "backend/engine/chart-chat.cjs": ["chart-chat","chart-chat-create"],
+    "backend/engine/release-targets.json": ["changes"],
     "backend/releases/next.json": ["changes"],
-    "backend/test/native-axis-labels-browser.mjs": ["dashboard-usd","workspace-detail"],
+    "backend/src/chat.ts": ["chart-chat","chart-chat-create","chart-chat-settings","chat"],
+    "backend/test/messenger.test.mjs": ["chart-chat","chart-chat-settings"],
+    "backend/test/chart-chat-browser.mjs": ["chart-chat-button","chart-chat","chart-chat-create","chart-chat-settings"],
+    "backend/tools/capture-release.mjs": ["changes"],
+    "backend/tools/store.cjs": ["chart-chat-settings"],
+    "front/src/app/chart-chat.css": ["chart-chat-button","chart-chat","chart-chat-create","chart-chat-settings"],
+    "front/src/app/layout.tsx": ["chart-chat-button","chart-chat"],
+    "front/src/components/BugReportHub.tsx": ["chart-chat-button","chat"],
+    "front/src/components/ChartChat.tsx": ["chart-chat-button","chart-chat"],
+    "front/src/components/DashboardCards.tsx": ["chart-chat-button","chart-chat"],
+    "front/src/components/DatasetChart.tsx": ["chart-chat-button","chart-chat"],
+    "front/src/components/FactorHistory.tsx": ["chart-chat-button","chart-chat"],
+    "front/src/components/FloatingBugButton.tsx": ["chart-chat","chat"],
+    "front/src/components/MarketCards.tsx": ["chart-chat-button","chart-chat"],
+    "front/src/components/Messenger.tsx": ["chart-chat","chart-chat-create","chart-chat-settings","chat"],
+    "front/src/components/PersonalAssetChart.tsx": ["chart-chat-button","chart-chat"],
     "front/src/lib/app-version.json": ["changes"],
-    "front/src/lib/latin-display.mjs": ["chart","dashboard-usd","dataset-chart"],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": ["chart","usd","workspace-detail","dashboard-usd","iran-gold","dataset-chart","iran-fund-flow"],
-    "front/src/modules/financial-chart/native-axis-labels.mjs": ["chart","usd","workspace-detail","dashboard-usd","iran-gold","dataset-chart","iran-fund-flow"],
-    "front/test/native-axis-labels.test.mjs": ["dashboard-usd","dataset-chart","iran-fund-flow"]
+    "front/test/bug-report-panel-readonly.test.mjs": ["chart-chat-button","chat"],
+    "front/src/lib/chart-unread.ts": ["chart-chat-button"],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": ["chart-chat-button","chart-chat"]
   }
 }

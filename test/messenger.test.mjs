@@ -67,3 +67,60 @@ test('support reports from scoped chart/detail screens remain usable; directory 
  db.sql.transaction(()=>{for(let n=0;n<105;n++)db.sql.prepare('INSERT INTO users(id,username,name,password,role,created_at) VALUES(?,?,?,?,?,?)').run(randomUUID(),'no_chat_'+n,'000 no chat '+n,'unused','user',new Date().toISOString());})();
  assert.ok(chat.directory(a).users.some(u=>u.id===b.id));assert.equal(chat.directory(a).users.some(u=>u.username.startsWith('no_chat_')),false);
 });
+test('chart groups enforce instrument, membership, creation and individual settings independently',()=>{
+ function grant(u,charts,role='chat-organizer'){
+  access.assign(u.id,{roleIds:[role],allow:charts.map(key=>key+'.chart.read'),deny:[]});
+  return auth.present(u);
+ }
+ const parent=grant(user('chart_owner'),['usd','gold']),guest=grant(user('chart_guest'),['usd','gold'],'chat-member');
+ const other=grant(user('chart_other'),['usd']),gold=grant(user('chart_gold'),['gold']);
+ const create=(chartKey,title,member=guest)=>chat.group(parent,{title,chartKey,memberIds:[member.id]}).id;
+ for(const invalid of ['','not-a-chart',null,{},'premium:usd','factor.gold.Y2','gold_funds','__proto__'])assert.throws(()=>create(invalid,'invalid'));
+ assert.throws(()=>create('usd','wrong grant',gold));
+ assert.throws(()=>chat.list(gold,undefined,'usd'));
+ assert.throws(()=>chat.directory(gold,'','usd'));
+ assert.throws(()=>chat.group(guest,{title:'no',chartKey:'usd',memberIds:[parent.id]}));
+ const directory=chat.directory(parent,'chart_','usd').users;
+ assert.ok(directory.some(u=>u.id===guest.id));assert.ok(!directory.some(u=>u.id===gold.id));
+ const one=create('usd','one'),two=create('usd','two'),three=create('gold','three');
+ assert.throws(()=>chat.details(other,one));assert.throws(()=>chat.messages(root,one));
+ assert.deepEqual(chat.list(guest,undefined,'gold').threads.map(t=>t.id),[three]);
+ assert.equal(chat.details(parent,one).myRole,'owner');
+ const revision=chat.details(parent,one).revision;
+ assert.throws(()=>chat.updateGroup(parent,one,{revision,chartKey:'gold'}));
+ assert.throws(()=>chat.updateGroup(parent,one,{revision,add:[gold.id]}));
+ assert.throws(()=>chat.updateGroup(guest,one,{revision,add:[other.id]}));
+ chat.updateGroup(parent,one,{revision,add:[other.id]});
+ const pic=chat.upload(parent,'image','image/png',png);
+ send(parent,one,'first',{attachmentIds:[pic.id]});send(parent,two,'second');send(parent,three,'third');
+ assert.deepEqual(chat.list(guest).chartUnread,{usd:2,gold:1});
+ chat.preferences(guest,one,{preferred:true,muted:true});
+ chat.preferences(guest,three,{preferred:true});
+ chat.preferences(other,one,{preferred:true});
+ assert.equal(chat.list(guest,undefined,'usd').threads[0].id,one);
+ assert.deepEqual(chat.list(guest).chartUnread,{usd:1,gold:1});
+ assert.equal(chat.details(parent,one).preferred,false);
+ chat.preferences(guest,two,{preferred:true});
+ assert.equal(chat.details(guest,one).preferred,false);
+ assert.equal(chat.details(guest,three).preferred,true);
+ chat.preferences(guest,two,{archived:true});
+ assert.equal(chat.details(guest,two).preferred,false);
+ assert.ok(chat.attachment(guest,pic.id));
+ const revoked=grant(guest,['gold'],'chat-member');
+ assert.equal(chat.list(revoked).unread,1);assert.deepEqual(chat.list(revoked).chartUnread,{gold:1});
+ assert.deepEqual(chat.list(revoked).threads.map(t=>t.id),[three]);
+ for(const read of [()=>chat.attachment(revoked,pic.id),()=>chat.messages(revoked,one),()=>chat.details(revoked,one),()=>send(revoked,one,'blocked'),()=>chat.preferences(revoked,one,{preferred:true})])assert.throws(read);
+ chat.updateGroup(parent,one,{revision:chat.details(parent,one).revision,remove:[other.id]});
+ assert.throws(()=>chat.messages(other,one));
+ assert.equal(db.sql.prepare('SELECT count(*) n FROM chat_chart_defaults WHERE user_id=?').get(other.id).n,0);
+ assert.equal(db.sql.prepare('PRAGMA foreign_key_check').all().length,0);
+});
+test('chart identities cover market cards, premiums and catalogue grants without accepting arbitrary chart keys',()=>{
+ const {chartFor}=require('../engine/chart-chat.cjs'),{cards}=require('../engine/dashboard-assets.cjs');
+ for(const card of cards){
+  assert.ok(chartFor(root,card.id)?.name,card.id);
+  assert.equal(!!chartFor(root,'premium:'+card.id),!!card.reference,card.id);
+ }
+ for(const id of ['factor.gold.v24.Y2','factor.usd.'+require('../engine/usd-models.cjs').factors[0].id,'market.silver_world','gold_funds','gold_fund_flow_iran'])assert.ok(chartFor(root,id)?.name,id);
+ assert.equal(chartFor(a,'usd'),null);
+});
