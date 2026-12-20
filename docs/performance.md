@@ -27,31 +27,29 @@ own endpoints and permissions.
 
 ## Viewport continuity in 1.6.3
 
-Both chart engines save signed-in users' viewports in local storage on the
-same origin and browser profile.
+All chart surfaces use Advanced Charts. The signed-in account, panel context,
+resource and surface isolate the 24 most recent symbol/interval views in
+local storage on this origin and browser profile. A view includes the visible
+time window, its anchored bar, fractional spacing and offset, price scale mode,
+inversion and manual bounds. Changing layout autosave does not disable zoom
+persistence.
 
-- Advanced Charts keys by account, panel context, resource and surface.
-  `front/src/modules/financial-chart/native-viewport.mjs` retains up to 24
-  symbol and resolution entries per key. Each entry holds the visible range,
-  time anchor, fractional bar spacing and offset, and the main price scale
-  settings and manual bounds. `AdvancedChart.tsx` saves after a 120 ms
-  debounce and on page exit or unmount. It restores after data is ready and
-  when returning to a saved symbol and resolution.
-- `front/src/components/Chart.tsx` keys by account, panel context, resource,
-  surface, time mode, workspace, label and slot. The saved view holds the time
-  anchor, fractional logical range and manual axes for each pane. It saves
-  after a 180 ms debounce and on page exit or unmount, skipping replay and
-  transient restores. It restores with the first data and reapplies the
-  saved view after layout settles.
+The first daily view starts a Persian calendar month before today in Tehran
+and ends 14 days ahead. No prices are added to fill the forward space. Sparse
+or older archives open on recent published observations. Second-resolution
+archives stop at the most recent observation to avoid empty future seconds.
+A new view uses native automatic price scaling. Explicit price bounds return
+after the time window and studies settle. An untouched initial view stays
+relative to today. User adjustments persist on pointer release, after an
+80 ms horizontal debounce, on price-only changes, hide, blur or unmount.
+The fund-flow range buttons apply only when chosen.
 
 The price and forecast views check for prepared data every 60 seconds and
 when the page becomes visible. Advanced Charts delivers changes to the last
 bar and newly appended bars through `subscribeBars`. A changed forecast
 updates the study that owns it. A historical correction reloads data on the
 existing widget and restores its viewport. Holding the previous frame during
-that reload requires a native chart screenshot. Lightweight Charts updates
-series on the existing instance and restores its anchored range and manual
-axes.
+that reload requires a native chart screenshot.
 
 ## Verification
 
@@ -59,12 +57,11 @@ axes.
 checks scheduling, reuse, stale and cold responses and selection isolation.
 Frontend `test/native-datafeed.test.mjs` covers selective forecast study
 updates, last-bar changes, appends and historical corrections.
-`node test/native-viewport-browser.mjs` exercises Advanced Charts and the
-limited-access Lightweight Charts view in an isolated Chromium desktop and
-mobile-width WebKit preview. It checks reopening, viewport preservation
-through background updates and the absence of a busy state during the
-Advanced forecast repaint. The Advanced price range is compared within
-one pixel.
+`node test/chart-zoom-browser.mjs` tests the initial date window and OHLC
+bounds, touch zoom, an isolated Chromium profile after browser shutdown,
+screen rotation and WebKit archive restoration. It compares price limits
+within one rendered pixel. `node test/workspace-navigation-browser.mjs`
+covers the restricted account on the same renderer.
 
 Production acceptance requires matching both live revisions to the release,
 checking HTTPS health and sign-in, and confirming a completed forecast round

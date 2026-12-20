@@ -349,6 +349,10 @@ export async function capture({planFile,out,working=false,build=true}){
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
    if(target.action==='panel-read')await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(target.action==='fund-flow'){
+    await area.locator('.native-chart-host[data-ready=true]').first().waitFor({timeout:60000});
+    await area.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   }
    const screen=await page.screenshot({fullPage:false,type:'png',animations:'disabled'}),size=engine.pngSize(screen),id=target.id+'-mobile';
    if(captureReportMove)await page.mouse.up();
    images.push({id,target:target.id,...size,sha256:engine.sha(screen),data:screen.toString('base64')});manifest.changes.push({target:target.id,summary:change.summary,images:[id]});await page.close();if(captureContext!==context)await captureContext.close();console.log('Captured mobile area:',target.id);

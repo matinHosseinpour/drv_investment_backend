@@ -1,43 +1,78 @@
 {
-  "version": "1.11.1",
-  "title": "انتخاب مطمئن گزینه‌ها پس از لمس طولانی",
+  "version": "1.11.2",
+  "title": "حفظ زوم نمودار و تنظیم خودکار محور قیمت",
   "base": {
-    "front": "776888d9ae14174f0fceeaaaf657637d8f4ac47c",
-    "backend": "8865bed8367229c80eb283ce907190a5deaa6c76"
+    "front": "c7a175265767f35b8045f0ac01740465bc012f06",
+    "backend": "12c1d643d1cfc2f18cbc201899956ddf3c98e51a"
   },
   "changes": [
     {
-      "target": "chart-chat",
-      "summary": "در گروه‌های هر نمودار، با نگه داشتن انگشت روی نام گروه می‌توانید گزینه‌ها را باز کنید. برای انتخاب، یک بار دیگر روی گزینهٔ مورد نظر بزنید."
+      "target": "workspace-detail",
+      "summary": "نمودار در اولین بازدید از یک ماه شمسی قبل تا 14 روز بعد از امروز باز می‌شود. در آرشیوهای قدیمی یا کم‌تعداد آخرین مشاهدات موجود را می‌بینید."
     },
     {
-      "target": "chat",
-      "summary": "کشیدن یا نگه داشتن ردیف چت، منوی مدیریت آن را باز می‌کند. رها کردن انگشت گزینه‌ای را انتخاب نمی‌کند."
+      "target": "chart",
+      "summary": "پس از تغییر زوم یا جابه‌جایی، بازهٔ زمانی و مقیاس قیمت هر نمودار در همان مرورگر حفظ می‌شود. تنظیم دستی محور قیمت هم پس از بستن و باز کردن برنامه برمی‌گردد."
     },
     {
-      "target": "chat-actions",
-      "summary": "پس از لمس طولانی پیام یا دو ضربه برای واکنش، اجرای هر گزینه به یک لمس جداگانه نیاز دارد. به این ترتیب هنگام برداشتن انگشت، پیام ناخواسته حذف نمی‌شود."
+      "target": "dashboard-usd",
+      "summary": "مقیاس خودکار قیمت با داده‌های داخل بازه تنظیم می‌شود. زوم کارت‌های داشبورد مستقل از صفحهٔ اصلی نمودار است."
+    },
+    {
+      "target": "iran-fund-flow",
+      "summary": "در نمودار جریان پول صندوق‌های ایران، بازهٔ آماده فقط با انتخاب خودتان اعمال می‌شود تا زوم ذخیره‌شده تغییر نکند."
+    },
+    {
+      "target": "global-fund-flow",
+      "summary": "در نمودارهای ماهانه و فصلی صندوق‌های جهانی، وقتی ماه اخیر دادهٔ کافی ندارد، نمودار چند مشاهدهٔ آخر را نمایش می‌دهد."
     },
     {
       "target": "changes",
-      "summary": "رفتار منوهای لمسی در چت اصلی و چت نمودار اصلاح شد. میان‌برهای صفحه‌کلید همچنان در دسترس هستند."
+      "summary": "تنظیمات زوم هر حساب، نماد و دورهٔ زمانی جداگانه در این مرورگر ذخیره می‌شود. اگر زوم را تغییر ندهید، بازهٔ اولیه با تاریخ امروز به‌روز می‌ماند."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/ChatInteractions.tsx": [
-      "chart-chat",
-      "chat",
-      "chat-actions"
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "workspace-detail",
+      "chart",
+      "dashboard-usd"
     ],
-    "front/src/lib/app-version.json": [
+    "front/src/modules/financial-chart/native-viewport.mjs": [
+      "workspace-detail",
+      "chart",
+      "dashboard-usd"
+    ],
+    "front/src/modules/financial-chart/opening-range.mjs": [
+      "workspace-detail",
+      "chart",
+      "dashboard-usd"
+    ],
+    "front/test/opening-viewport.test.mjs": [
+      "workspace-detail",
+      "chart",
+      "dashboard-usd"
+    ],
+    "backend/test/chart-zoom-browser.mjs": [
+      "workspace-detail",
+      "chart",
+      "dashboard-usd"
+    ],
+    "front/src/components/FundFlowChart.tsx": [
+      "iran-fund-flow",
+      "global-fund-flow"
+    ],
+    "backend/docs/performance.md": [
       "changes"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/test/messenger-browser.mjs": [
-      "chat",
-      "chat-actions"
+    "front/src/lib/app-version.json": [
+      "changes"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "iran-fund-flow",
+      "global-fund-flow"
     ]
   }
 }
