@@ -154,3 +154,72 @@ test('Invalid report stays quarantined by sheet. Only a newer parser replays cac
  assert.equal(e.list().issues,1);
  sql.close();
 });
+test('Server recovers without a participating device. Probes keep the shared lease, back off and respect bans',()=>{
+ const sql=new Database(':memory:'),e=exchange(sql),t=Date.now(),job=e.claim('server',t);
+ e.complete('server',job.token,null,-1,0,t);
+ assert.equal(e.claim('server',t+59999),null);
+ const probe=e.claim('server',t+60000);
+ assert.equal(probe.url,job.url);
+ assert.equal(e.claim('user',t+60000),null);
+ e.complete('server',probe.token,null,502,0,t+60000);
+ assert.equal(e.claim('server',t+179999),null);
+ const check=e.claim('server',t+180000);
+ e.complete('server',check.token,index,0,0,t+180000);
+ assert.equal(e.list().fallback,false);
+ assert.equal(e.claim('user',t+180000+GAP),null);
+ const direct=e.claim('server',t+180000+GAP);
+ e.complete('server',direct.token,null,429,2*PERIOD,t+180000+GAP);
+ assert.equal(e.claim('server',t+180000+GAP+PERIOD),null);
+ assert.equal(e.claim('user',t+180000+GAP+PERIOD),null);
+ sql.close();
+});
+
+// Minimal, isolated grids using the observed addresses and report totals. No network.
+function filing({symbol,id,type,period=1,date='1405/09/30',year='1405/12/29',alias,values,description=null}){
+ const cells=Object.entries(values).map(([address,value])=>({address,value,periodEndToDate:date,columnSequence:address.charCodeAt(0),cellGroupName:'Header'}));
+ const d={periodEndToDate:date,yearEndToDate:year,tracingNo:id,type,period,sheets:[{tables:[{aliasName:alias,description,cells}]}]};
+ return {item:{id,type,symbol,title:'گزارش منتهی به '+date},html:'<span id="ctl00_lblDisplaySymbol">'+symbol+'</span><p id="ctl00_pPriceNote">کلیه مبالغ به میلیون ریال است</p><script>var datasource = '+JSON.stringify(d)+';</script>'};
+}
+test('Either Codal symbol field is valid. Conflicting or absent symbols and conflicting units are rejected',()=>{
+ const {item,html}=filing({symbol:'جمکو',id:1589315,type:6,period:12,date:'1403/09/30',year:'1403/09/30',
+  alias:'IncomeStatement',description:'میلیون ریال',values:{B1:'دوره منتهی به 1403/09/30',A21:'سود (زیان) خالص',B21:'1293417'}});
+ assert.equal(report.parse(html,item,1).net,1293417);
+ for(const text of [html.replace('جمکو','دیگر'),html.replace('جمکو',''),'<span id="ctl00_txbSymbol">دیگر</span>'+html]){
+  assert.throws(()=>report.parse(text,item,1),/symbol/);
+ }
+ assert.throws(()=>report.parse(html.replace(':"میلیون ریال"',':"هزار ریال"'),item,1),/unit/);
+ const m=filing({symbol:'مایکت',id:1657626,type:6,period:6,date:'1405/06/31',
+  alias:'IncomeStatement',values:{B1:'دوره منتهی به 1405/06/31',A21:'سود (زیان) خالص',B21:'11646586'}});
+ assert.equal(report.parse(m.html,m.item,1).net,11646586);
+ assert.throws(()=>report.parse(m.html.replace('میلیون ریال','ریال'),m.item,1),/unit/);
+ assert.throws(()=>report.parse(m.html.replace('دوره منتهی به 1405/06','دوره منتهی به 1405/05'),m.item,1),/layout/);
+});
+test('Reported sales fractions reconcile to one rial without treating invalid numbers as zero',()=>{
+ assert.equal(report.number('(۹۹٫۵۵)'),-99.55);
+ assert.equal(report.number('۴٬۰۸۰٬۴۳۶٫۴۵'),4080436.45);
+ assert.equal(report.number('0.000001'),0.000001);
+ for(const v of ['0.0000001','99.5.5','55,44','۱۲٪','',null,'9007199254740992'])assert.equal(report.number(v),null);
+ const {item,html}=filing({symbol:'فالوم',id:1659297,type:58,year:'1406/06/31',alias:'ProductionAndSales',
+  values:{N1:'یک ماهه',R1:'از ابتدای سال',Q2:'مبلغ فروش (میلیون ریال)',U2:'مبلغ فروش (میلیون ریال)',
+   A10:'جمع فروش داخلی',Q10:'2705594',U10:'6147747',A16:'جمع فروش صادراتی',Q16:'1321226',U16:'2717814',
+   A27:'جمع درآمد ارائه خدمات',Q27:'53716',U27:'141685',A39:'جمع برگشت از فروش',Q39:'-99.55',U39:'-316.55',
+   A40:'تخفیفات',Q40:'0',U40:'0',A41:'جمع',M41:'4926493',Q41:'4080436.45',U41:'9006929.45'}});
+ const r=report.parse(html,item,-1);
+ assert.deepEqual([r.current,r.cumulative,r.components.returns.current],[4080436.45,9006929.45,-99.55]);
+ assert.throws(()=>report.parse(html.replace('9006929.45','9006929.450001'),item,-1),/total/);
+ assert.throws(()=>report.parse(html.replace('-99.55','-99.54'),item,-1),/total/);
+});
+test('Realized income is found by header and sum rows, separately from construction pre-sales',()=>{
+ for(const [id,symbol,row,prior,current,ytd] of [[1659612,'ثشرق',101,267964,280773,548737],[1661655,'ثنوسا',33,0,0,0],[1661525,'ثشهر',102,25974471,1574128,27548599]]){
+  const start=row-9;
+  const {item,html}=filing({symbol,id,type:58,year:'1406/06/31',alias:'RealizedOperatingIncome',
+   values:{['A'+start]:'شرح',['D'+start]:'درآمد محقق شده تا پایان قبل اصلاح شده',['E'+start]:'درآمد محقق شده طی دوره یک ماهه منتهی به 1405/09/30',
+    ['F'+start]:'جمع درآمد محقق شده از ابتدای سال مالی تا 1405/09/30',['A'+(row-1)]:'جزء آزمایشی',['E'+(row-1)]:current,['F'+(row-1)]:ytd,
+    ['A'+row]:'جمع',['D'+row]:prior,['E'+row]:current,['F'+row]:ytd}});
+  const v=report.parse(html,item,-1);
+  assert.deepEqual([v.current,v.cumulative,v.currentCell,v.cumulativeCell],[current,ytd,'E'+row,'F'+row]);
+  assert.throws(()=>report.parse(html.replace('RealizedOperatingIncome','AssignedPropertiesProjects'),item,-1),/table/);
+  assert.throws(()=>report.parse(html.replace('یک ماهه','سه ماهه'),item,-1),/layout/);
+  assert.throws(()=>report.parse(html.replace('"D'+row+'","value":'+prior,'"D'+row+'","value":1'),item,-1),/total/);
+ }
+});

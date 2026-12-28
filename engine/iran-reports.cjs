@@ -5,8 +5,26 @@ const clean=value=>String(value??'').replace(/[۰-۹٠-٩]/g,c=>String(c.charCod
  .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u00ad\u200c-\u200f\u202a-\u202e]/g,' ').replace(/\s+/g,' ').trim();
 const key=s=>clean(s).replace(/[\s():،‌-]/g,'');
 function number(v){
- const text=clean(v).replace(/[,٬]/g,'').replace(/^\((\d+)\)$/,'-$1');
- return /^-?\d+$/.test(text)&&Number.isSafeInteger(+text)?+text:null;
+ const raw=clean(v).replace(/٫/g,'.').replace(/^\(([\d.,٬]+)\)$/,'-$1');
+ if(!/^-?(?:\d+|\d{1,3}(?:[,٬]\d{3})+)(?:\.\d+)?$/.test(raw))return null;
+ const text=raw.replace(/[,٬]/g,'');
+ const [whole,fraction='']=text.split('.');
+ const digits=fraction.replace(/0+$/,'');
+ if(!digits)return Number.isSafeInteger(+whole)?+whole:null;
+ // A million-rial amount can contain fractions down to an individual rial.
+ // Never round a published amount to make a reconciliation pass.
+ if(digits.length>6||!Number.isSafeInteger(Number(whole+digits)))return null;
+ const result=Number(text);
+ const normalized=(text.startsWith('-')?'-':'')+Math.abs(Number(whole))+'.'+digits;
+ return String(result)===normalized?result:null;
+}
+function reconciles(parts,total){
+ if(![total,...parts].every(Number.isFinite))return false;
+ const fixed=value=>{
+  const [whole,decimal='']=String(value).split('.');
+  return BigInt(whole+decimal.padEnd(6,'0'));
+ };
+ return parts.reduce((sum,value)=>sum+fixed(value),0n)===fixed(total);
 }
 const validDate=s=>/^1[34]\d\d\/\d\d\/\d\d$/.test(s)&&jalaliISO(...s.split('/').map(Number));
 const month=s=>+s.slice(0,4)*12 + +s.slice(5,7);
@@ -40,7 +58,7 @@ function sales(t,d){
  if(product?(m!=='Q'||y!=='U'||!key(value('N1')).includes('یکماهه')||!key(value('R1')).includes('ازابتدایسال')):(m!=='G'||y!=='H'))fail('layout');
  const current=read(m,total),cumulative=read(y,total),corrected=read(before,total);
  if(current==null||cumulative==null)fail('missing');
- if(corrected!=null&&corrected+current!==cumulative)fail('total');
+ if(corrected!=null&&!reconciles([corrected,current],cumulative))fail('total');
  const months=12-(month(d.yearEndToDate)-month(d.periodEndToDate));
  if(months<1||months>12||d.period!==1)fail('period');
  const components={};
@@ -52,7 +70,7 @@ function sales(t,d){
   }
   for(const metric of ['current','cumulative']){
    const parts=Object.values(components).map(c=>c[metric]);
-   if(parts.every(Number.isFinite)&&parts.reduce((a,b)=>a+b,0)!==(metric==='current'?current:cumulative))fail('total');
+   if(parts.every(Number.isFinite)&&!reconciles(parts,metric==='current'?current:cumulative))fail('total');
   }
  }
  const products=t.cells.filter(c=>/^A\d+$/.test(c.address)&&c.value&&
@@ -64,6 +82,38 @@ function sales(t,d){
  return {kind:'sales',current,cumulative,months,components,products,currentCell:m+total,cumulativeCell:y+total,
   priorYtd:priorDate&&month(priorDate)===month(d.periodEndToDate)-12?read(prior,total):null,
   previousYear:priorDate&&month(priorDate)===month(d.yearEndToDate)-12?read(prior,total):null};
+}
+// Construction issuers publish realised revenue below other tables. The
+// starting row moves when projects are added, so locate the dated headers.
+function propertyIncome(t,d){
+ const {find,read,value,cells}=grid(t);
+ const total=find(/^جمع$/);
+ const header=find(/^شرح$/);
+ if(!header||!total||+total<=+header)fail('layout');
+ const period=value('E'+header),year=value('F'+header);
+ if(!key(period).includes('درآمدمحققشده')||!key(period).includes('یکماهه')||
+    !key(year).includes('ازابتدایسالمالی')||!key(value('D'+header)).includes('اصلاح')||
+    ![period,year].every(text=>text.includes(d.periodEndToDate))||
+    !['E','F'].every(col=>cells.get(col+header)?.periodEndToDate===d.periodEndToDate))fail('layout');
+ const months=12-month(d.yearEndToDate)+month(d.periodEndToDate);
+ if(months<1||months>12||d.period!==1)fail('period');
+ const current=read('E',total),cumulative=read('F',total),before=read('D',total);
+ if(current==null||cumulative==null||before==null)fail('missing');
+ if(!reconciles([before,current],cumulative))fail('total');
+ const products=[];
+ for(const cell of t.cells){
+  if(!/^A\d+$/.test(cell.address))continue;
+  const row=cell.address.slice(1);
+  if(+row<=+header||+row>=+total||!clean(cell.value))continue;
+  products.push({name:clean(cell.value),row,current:read('E',row),cumulative:read('F',row)});
+ }
+ if(!products.length)fail('layout');
+ for(const field of ['current','cumulative']){
+  const amounts=products.map(r=>r[field]);
+  if(amounts.every(Number.isFinite)&&!reconciles(amounts,field==='current'?current:cumulative))fail('total');
+ }
+ return {kind:'sales',months,current,cumulative,currentCell:'E'+total,cumulativeCell:'F'+total,
+  components:{},products,metric:'درآمد عملیاتی محقق‌شدهٔ پروژه‌ها'};
 }
 function special(t,d){
  const {find,read,value}=grid(t),insurance=t.aliasName==='MonthlyPerformance';
@@ -79,7 +129,7 @@ function special(t,d){
   .filter(r=>r.current!=null||r.cumulative!=null);
  const sum=col=>bank?products.every(r=>r[col]!=null)&&products.length===5?products.reduce((v,r)=>v+r[col],0):null:read(col==='current'?m:y,total);
  const current=sum('current'),cumulative=sum('cumulative');
- if(current==null||cumulative==null||(!bank&&read(b,total)!=null&&read(b,total)+current!==cumulative))fail('total');
+ if(current==null||cumulative==null||(!bank&&read(b,total)!=null&&!reconciles([read(b,total),current],cumulative)))fail('total');
  return {kind:'sales',months,current,cumulative,products,components:{},metric:insurance?'حق بیمه صادره':bank?'جمع 5 قلم درآمد بانک':'درآمد محقق‌شده',
   currentCell:bank?'E2:E6':m+total,cumulativeCell:bank?'F2:F6':y+total,claims:insurance?read('N',total):null,special:insurance||bank};
 }
@@ -90,7 +140,10 @@ const mappings={
 };
 function statement(t,d){
  const {find,read,value}=grid(t);
- if(!(value('B1')+' '+value('B2')).includes(d.periodEndToDate)||!key(t.description).includes('میلیونریال'))fail('layout');
+ if(!(value('B1')+' '+value('B2')).includes(d.periodEndToDate))fail('layout');
+ // The page-wide unit is mandatory in parse(). A missing duplicate table
+ // note is fine, but an explicitly different table unit is a hard failure.
+ if(key(t.description)&&!key(t.description).includes('میلیونریال'))fail('unit');
  const facts={},addresses={},prior={},annual={};
  for(const [name,re] of Object.entries(mappings[t.aliasName])){
   const row=find(re);
@@ -103,7 +156,7 @@ function statement(t,d){
   }
  }
  if(!Object.values(facts).some(Number.isFinite))fail('fields');
- if([facts.assets,facts.debts,facts.equity].every(Number.isFinite)&&facts.assets!==facts.debts+facts.equity)fail('total');
+ if([facts.assets,facts.debts,facts.equity].every(Number.isFinite)&&!reconciles([facts.debts,facts.equity],facts.assets))fail('total');
  return {kind:t.aliasName,months:d.period,...facts,addresses,prior,annual};
 }
 function portfolio(t){
@@ -138,14 +191,21 @@ function parse(html,notice,sheet){
  const field=id=>clean(head.match(new RegExp('id="ctl00_'+id+'"[^>]*>([\\s\\S]{0,400}?)</(?:span|p)>'))?.[1]?.replace(/<[^>]*>/g,''));
  if(d.tracingNo!==notice.id)fail('tracing');
  if(d.type!==notice.type)fail('type');
- if(key(field('txbSymbol'))!==key(notice.symbol))fail('symbol');
+ const symbols=[field('txbSymbol'),field('lblDisplaySymbol')].filter(Boolean);
+ if(!symbols.length||symbols.some(s=>key(s)!==key(notice.symbol)))fail('symbol');
  if(!validDate(d.periodEndToDate)||!notice.title.includes(d.periodEndToDate))fail('date');
  if(!validDate(d.yearEndToDate))fail('year');
  if(!key(field('pPriceNote')).includes('میلیونریال'))fail('unit');
- const expected=notice.type===58?['ProductionAndSales','ServicesAndSale','MonthlyOperatingRevenues','MonthlyPerformance','AchievedRevenue']:notice.type===8?['PeriodicPortfoAccepted']:[{0:'BalanceSheet',1:'IncomeStatement',9:'CashFlow'}[sheet]];
+ const expected=notice.type===58?['ProductionAndSales','ServicesAndSale','MonthlyOperatingRevenues','MonthlyPerformance','AchievedRevenue','RealizedOperatingIncome']:notice.type===8?['PeriodicPortfoAccepted']:[{0:'BalanceSheet',1:'IncomeStatement',9:'CashFlow'}[sheet]];
  const tables=d.sheets.flatMap(s=>s.tables).filter(t=>expected.includes(t.aliasName));
  if(tables.length!==1)fail('table');
- const t=tables[0],fact=notice.type===58?(['MonthlyPerformance','AchievedRevenue'].includes(t.aliasName)?special(t,d):sales(t,d)):notice.type===8?portfolio(t):statement(t,d);
+ const t=tables[0];
+ let fact;
+ if(notice.type===8)fact=portfolio(t);
+ else if(notice.type!==58)fact=statement(t,d);
+ else if(t.aliasName==='RealizedOperatingIncome')fact=propertyIncome(t,d);
+ else if(['MonthlyPerformance','AchievedRevenue'].includes(t.aliasName))fact=special(t,d);
+ else fact=sales(t,d);
  return {...fact,date:d.periodEndToDate,yearEnd:d.yearEndToDate,isic:field('lblISIC'),audited:d.isAudited,table:t.aliasName,
   // Keep every published cell, including footnotes and non-core tables, without executing report scripts.
   grids:d.sheets.flatMap(s=>s.tables.map(block=>({name:clean(block.title_Fa||block.aliasName),cells:block.cells.filter(c=>c.value!=null&&c.value!=='').map(c=>[c.address,clean(c.value)])})))};

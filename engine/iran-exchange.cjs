@@ -5,7 +5,7 @@ const {clean,key,parse,validDate,ReportError}=require('./iran-reports.cjs');
 const {analyze}=require('./iran-analysis.cjs');
 const PERIOD=4*3600_000, GAP=6000, LIMIT=12*1024*1024;
 const base='https://www.codal.ir';
-const PARSER_REVISION=2;
+const PARSER_REVISION=3;
 const MAX_CACHE=96*1024*1024;
 function storedNotice(row){
  return notice({TracingNo:row.id,Symbol:row.symbol,CompanyName:row.name,Title:row.title,PublishDateTime:row.published,Url:row.url});
@@ -232,7 +232,10 @@ function exchange(db,seed=[],issuers=[]){
   if(lease?.until>now||now<get('after')||now<get('leasedUntil'))return null;
   if(lease){lease=null;set('after',now+GAP);return null;}
   if(via!=='server'&&now>=get('fallback'))return null;
-  if(via==='server'&&now<get('fallback'))return null;
+  // A single broken response must not freeze unrelated filings for 15
+  // minutes if there is no participating browser. Only probe with a real
+  // queued task, sharing the same lease, retry limits and global cooldown.
+  if(via==='server'&&now<get('fallback')&&now<get('probe'))return null;
   schedule(now);
   const phase=get('phase')%5;
   // Do not starve either the archive or reports while a new listing is being paginated.
@@ -265,12 +268,20 @@ function exchange(db,seed=[],issuers=[]){
      if(via!=='server')put('verify:'+k,{...job,verify:true},5,now+PERIOD);
     }
    })();
+   if(via==='server'){
+    set('fallback',0);set('probe',0);set('outages',0);
+   }
    set('failed',0);
   }catch{
    set('failed',get('failed')+1);
    const blocked=error===429||error===403||retry>0;
    const fallback=!blocked&&via==='server'&&(error===-1||error===502||error===503||get('failed')>=3);
-   if(fallback)set('fallback',now+15*60_000);
+   if(fallback){
+    const outages=Math.min(5,get('outages')+1);
+    set('outages',outages);
+    set('fallback',now+15*60_000);
+    set('probe',now+Math.min(15*60_000,60000*2**(outages-1)));
+   }
    const pause=blocked?Math.max(retry,PERIOD):fallback?GAP:Math.min(PERIOD,30000*2**Math.min(tries,9));
    if(blocked)set('fallback',0);
    if(blocked||get('failed')>=3&&!fallback)set('after',now+pause);
@@ -306,7 +317,7 @@ function exchange(db,seed=[],issuers=[]){
   return {items:db.prepare('SELECT c.*,max(f.day) day,count(f.id) reports FROM ir_issuers c LEFT JOIN ir_facts f ON f.symbol=c.symbol GROUP BY c.symbol ORDER BY day DESC,reports DESC,c.market,c.symbol').all(),
    failures,recovered:db.prepare('SELECT count(*) n FROM ir_recovery WHERE resolved IS NOT NULL').get().n,
    checked:checked||null,next:get('next')||null,stale:!checked||Date.now()-checked>PERIOD,provisional:!!get('fromClient'),
-   fallback:get('fallback')>Date.now(),paused:get('after')>Date.now()+GAP?get('after'):null,
+   probe:get('probe')||null,fallback:get('fallback')>Date.now(),paused:get('after')>Date.now()+GAP?get('after'):null,
    pending:db.prepare('SELECT count(*) n FROM ir_jobs').get().n,issues:db.prepare('SELECT count(*) n FROM ir_issues').get().n,
    pages:get('cursor')?get('cursor')-1:0,historyDone:!!get('historyDone')};
  }
