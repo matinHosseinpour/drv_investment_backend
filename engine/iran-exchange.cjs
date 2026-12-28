@@ -3,6 +3,7 @@ const {createHash,randomUUID}=require('node:crypto');
 const {gzipSync,gunzipSync}=require('node:zlib');
 const {clean,key,parse,validDate,ReportError}=require('./iran-reports.cjs');
 const {analyze}=require('./iran-analysis.cjs');
+const {overview}=require('./iran-overview.cjs');
 const PERIOD=4*3600_000, GAP=6000, LIMIT=12*1024*1024;
 const base='https://www.codal.ir';
 const PARSER_REVISION=3;
@@ -108,9 +109,9 @@ function exchange(db,seed=[],issuers=[]){
   }
   resolved(id,sheet,now);
  }
- if(seed.length&&!get('seed1'))db.transaction(()=>{
+ if(seed.length&&!get('seed2'))db.transaction(()=>{
   for(const fact of seed){record(fact,'server');save(fact,'server');}
-  set('seed1',1);
+  set('seed2',1);
  })();
  // Retry each previous parser generation once. Use the original queue and
  // revalidate URLs from the index. Never issue a new request for cached HTML.
@@ -191,7 +192,15 @@ function exchange(db,seed=[],issuers=[]){
      (!letters.length&&!job.symbol&&job.page===1))throw Error('index');
   const batch=letters.map(notice).filter(Boolean);
   if(letters.length&&!batch.length)throw Error('index');
+  // A symbol lookup also needs historical payouts. Keep only the latest
+  // filing per fiscal year for the four years displayed in the overview.
+  const assemblies=new Set();
   for(const n of batch){
+   if(job.symbol&&job.letter===20){
+    const year=n.title.match(/1[34]\d\d\/\d\d\/\d\d/)?.[0];
+    if(key(job.symbol)!==key(n.symbol)||!year||!n.sheets.length||![20,2020].includes(n.type)||assemblies.has(year)||assemblies.size>=4)continue;
+    assemblies.add(year);
+   }
    if(job.symbol&&key(job.symbol)!==key(n.symbol))continue;
    if(issuers.length&&!db.prepare('SELECT 1 FROM ir_issuers WHERE symbol=?').get(n.symbol))continue;
    const fresh=record(n,via);
@@ -312,7 +321,7 @@ function exchange(db,seed=[],issuers=[]){
   if(get('lookup:'+symbol)>now-PERIOD)return;
   if(db.prepare('SELECT count(*) n FROM ir_jobs WHERE priority<=2').get().n>150)throw Error('busy');
   set('lookup:'+symbol,now);
-  for(const letter of [0,58,6])put('symbol:'+symbol+':'+letter,{symbol,page:1,letter},1);
+  for(const letter of [0,58,6,20])put('symbol:'+symbol+':'+letter,{symbol,page:1,letter},1);
  }
  function list(){
   const checked=get('checked');
@@ -328,10 +337,14 @@ function exchange(db,seed=[],issuers=[]){
    issues:db.prepare('SELECT count(*) n FROM ir_issues').get().n,
    pages:get('cursor')?get('cursor')-1:0,historyDone:!!get('historyDone')};
  }
+ function grids(id,sheet){
+  const r=db.prepare('SELECT data FROM ir_grids WHERE id=? AND sheet=?').get(id,sheet);
+  return r?JSON.parse(gunzipSync(r.data)):null;
+ }
  function detail(symbol){
   const rows=db.prepare('SELECT data,via FROM ir_facts WHERE symbol=? ORDER BY day DESC LIMIT 480').all(symbol).map(r=>({...JSON.parse(r.data),provisional:r.via!=='server'}));
   const issuer=db.prepare('SELECT * FROM ir_issuers WHERE symbol=?').get(symbol);
-  const quotes=rows.length?db.prepare('SELECT data,via FROM ir_quotes WHERE name=? ORDER BY day DESC,id DESC LIMIT 200').all(key(issuer?.name||rows[0].name)).map(r=>({...JSON.parse(r.data),provisional:r.via!=='server'})):[];
+  const quotes=issuer||rows.length?db.prepare('SELECT data,via FROM ir_quotes WHERE name=? ORDER BY day DESC,id DESC LIMIT 200').all(key(issuer?.name||rows[0].name)).map(r=>({...JSON.parse(r.data),provisional:r.via!=='server'})):[];
   const byDay=new Map();
   for(const quote of quotes){
    const q=byDay.get(quote.date);
@@ -339,7 +352,8 @@ function exchange(db,seed=[],issuers=[]){
    else if(q.provisional===quote.provisional&&q.cap!==quote.cap)q.cap=null;
   }
   const notices=db.prepare('SELECT n.*,group_concat(i.reason) issue FROM ir_notices n LEFT JOIN ir_issues i ON i.id=n.id WHERE n.symbol=? GROUP BY n.id ORDER BY published DESC LIMIT 120').all(symbol).map(({via,...r})=>({...r,provisional:via!=='server'}));
-  return {symbol,issuer,notices,...analyze(rows,[...byDay.values()])};
+  const analysis=analyze(rows,[...byDay.values()]);
+  return {symbol,issuer,notices,...analysis,overview:overview(analysis,rows,id=>grids(id,1))};
  }
  function group(symbol){
   const primary=db.prepare("SELECT day, json_extract(data,'$.table') AS template FROM ir_facts WHERE symbol=? AND kind='sales' ORDER BY day DESC,(via='server') DESC,id DESC LIMIT 1").get(symbol);
@@ -361,9 +375,6 @@ function exchange(db,seed=[],issuers=[]){
   }
   return {peers:entries.filter(r=>r.date===primary.day),industry:[...totals.values()]};
  }
- return {list,detail,group,claim,complete,upload,prioritize,replay,grids:(id,sheet)=>{
-  const r=db.prepare('SELECT data FROM ir_grids WHERE id=? AND sheet=?').get(id,sheet);
-  return r?JSON.parse(gunzipSync(r.data)):null;
- }};
+ return {list,detail,group,claim,complete,upload,prioritize,replay,grids};
 }
 module.exports={exchange,extract,notice,urlFor,reportUrl,PERIOD,GAP,LIMIT};

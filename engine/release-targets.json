@@ -7,6 +7,27 @@
     "selector": "[data-iran-ready]"
   },
   {
+    "id": "iran-overview",
+    "name": "تحلیل بنیادی نماد",
+    "href": "/iran-stocks?tab=overview&symbol=%D9%81%D8%A7%DB%8C%D8%B1%D8%A7",
+    "permissions": ["iran_stocks.read"],
+    "selector": "[data-iran-overview] .iov-intro"
+  },
+  {
+    "id": "iran-overview-trends",
+    "name": "روند فروش و حاشیهٔ سود",
+    "href": "/iran-stocks?tab=overview&symbol=%D8%A2%D8%B1%DB%8C%D8%A7",
+    "permissions": ["iran_stocks.read"],
+    "selector": "[data-iran-overview] .iov-chart:nth-child(3)"
+  },
+  {
+    "id": "iran-overview-profit",
+    "name": "مقایسهٔ فروش و اجزای سود",
+    "href": "/iran-stocks?tab=overview&symbol=%D9%81%D8%A7%DB%8C%D8%B1%D8%A7",
+    "permissions": ["iran_stocks.read"],
+    "selector": "[data-iran-overview] .iov-components"
+  },
+  {
     "id": "iran-technical",
     "name": "نمودار تکنیکال سهام ایران",
     "href": "/iran-stocks?tab=technical&symbol=%D9%81%D9%85%D9%84%DB%8C",

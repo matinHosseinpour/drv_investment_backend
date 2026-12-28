@@ -1,89 +1,86 @@
 {
-  "version": "1.14.0",
-  "title": "نمودار تکنیکال سهام بورس و فرابورس",
+  "version": "1.15.0",
+  "title": "نمای کلی تحلیل بنیادی هر نماد بورس ایران",
   "base": {
-    "front": "d042ece7db10fa09c6f54bbb711c328c8d93ce21",
-    "backend": "012188859a215c4c0337d13d49268af819ebef27"
+    "front": "4dca09db1e2f5d67c7e584a10c8c4173b7a12808",
+    "backend": "40e91bc008edd79c017b6a40b81434d881b46ee3"
   },
   "changes": [
     {
       "target": "iran-stocks",
-      "summary": "با انتخاب تب تکنیکال کنار عملکرد، نمودار همان سهم باز می‌شود. با تغییر نماد می‌توانید در این تب بمانید."
+      "summary": "نمای کلی، اولین تب هر نماد است. تب‌های قبلی و دسترسی جداگانه به نمودار تکنیکال حفظ شده‌اند."
     },
     {
-      "target": "iran-technical",
-      "summary": "کندل‌های روزانه و حجم معاملات را در TradingView بررسی کنید. قیمت پایانی و آخرین معامله جدا هستند و تاریخ دریافت از آرشیو بورس تهران نمایش داده می‌شود."
+      "target": "iran-overview",
+      "summary": "حاشیهٔ بازسازی‌شدهٔ FIS را کنار حاشیهٔ عملیاتی کدال ببینید. نسبت مطالبات، میانگین تقسیم سود و سهم صادرات هم با داده‌های موجود هر شرکت نمایش داده می‌شوند."
     },
     {
-      "target": "user-access",
-      "summary": "مدیر می‌تواند دسترسی مشاهدهٔ نمودار تکنیکال سهام ایران، ذخیرهٔ ترسیم و دریافت خروجی را جداگانه تعیین کند."
+      "target": "iran-overview-trends",
+      "summary": "روی هر ماه یا فصل بزنید تا مبلغ فروش، تغییر ماهانه و حاشیهٔ همان دوره را با سند کدال بررسی کنید."
+    },
+    {
+      "target": "iran-overview-profit",
+      "summary": "مقایسهٔ فروش، روند تقسیم سود و ارزش بازار مستند به پرتفوی کدال را ببینید. برآورد عملیات اصلی و سناریوی مستقل سود خالص جداگانه مشخص شده‌اند."
     },
     {
       "target": "changes",
-      "summary": "دریافت تاریخچه بین کاربران مشترک است. هنگام محدودیت منبع، آخرین نسخهٔ معتبر با تاریخ دریافت در دسترس می‌ماند."
+      "summary": "مبنای محاسبات و پیوند اسناد در پایین نمای کلی هر نماد آمده است. برای ارقام فاقد سند کافی خط تیره نمایش داده می‌شود."
     }
   ],
   "coverageOverrides": {
-    "front/src/app/iran-stocks/iran-stocks.css": [
+    "backend/docs/iran-stocks.md": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "backend/engine/iran-overview.cjs": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "backend/engine/iran-exchange.cjs": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "backend/test/iran-overview.test.mjs": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "backend/seed/iran-stocks.json.gz": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "backend/engine/release-targets.json": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "front/src/components/IranStockOverview.tsx": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "front/src/app/iran-stocks/overview.css": [
+      "iran-overview",
+      "iran-overview-trends",
+      "iran-overview-profit"
+    ],
+    "front/src/app/iran-stocks/page.tsx": [
       "iran-stocks",
-      "iran-technical"
-    ],
-    "front/src/components/Chart.tsx": [
-      "iran-technical"
-    ],
-    "front/src/components/IranStockTechnical.tsx": [
-      "iran-technical"
+      "iran-overview"
     ],
     "front/src/components/IranStocks.tsx": [
       "iran-stocks",
-      "iran-technical"
+      "iran-overview"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "iran-technical"
-    ],
-    "front/src/modules/financial-chart/native-datafeed.mjs": [
-      "iran-technical"
-    ],
-    "front/src/modules/financial-chart/native-selection-points.mjs": [
-      "iran-technical"
-    ],
-    "front/test/native-datafeed.test.mjs": [
-      "iran-technical"
-    ],
-    "backend/docs/iran-stocks.md": [
-      "iran-technical"
-    ],
-    "backend/engine/access.cjs": [
-      "user-access",
-      "iran-technical"
-    ],
-    "backend/engine/iran-technical.cjs": [
-      "iran-technical"
-    ],
-    "backend/engine/release-targets.json": [
-      "iran-technical"
-    ],
-    "backend/engine/series-catalogue.cjs": [
-      "iran-technical"
-    ],
     "backend/releases/next.json": [
       "changes"
-    ],
-    "backend/seed/iran-technical.json.gz": [
-      "iran-technical"
-    ],
-    "backend/src/iran-stocks.ts": [
-      "iran-technical"
-    ],
-    "backend/test/iran-technical.test.mjs": [
-      "iran-technical"
-    ],
-    "backend/tools/capture-release.mjs": [
-      "user-access",
-      "iran-technical"
     ]
   }
 }
