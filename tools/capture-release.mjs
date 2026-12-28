@@ -36,18 +36,32 @@ export async function capture({planFile,out,working=false,build=true}){
    const target=engine.target(change.target),panelCapture=target.action?.startsWith('panel-'),captureContext=(panelCapture||['anonymous','pwa-update'].includes(target.action))?await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:1,locale:'fa-IR',timezoneId:'Asia/Tehran',reducedMotion:'reduce'}):context,page=await captureContext.newPage();
    if(panelCapture){panelFixture||=await panelPreview(session);await captureContext.addCookies([{name:session.cookie.slice(0,split),value:session.cookie.slice(split+1),url:session.origin,httpOnly:true,sameSite:'Lax'}]);}
    const leverageAsset=target.action==='leverage-gold'?'gold':target.action==='leverage-usd'?'usd':null;
-   if(leverageAsset||target.action==='gold-funds-paper'){
+   const stockPreview=target.action==='iran-paper';
+   if(leverageAsset||target.action==='gold-funds-paper'||stockPreview){
     const headers={Cookie:session.cookie,Origin:session.origin,'Content-Type':'application/json'};
     const auth=await fetch(session.origin+'/api/auth/me',{headers});
     if(!auth.ok)throw Error('PAPER_PREVIEW_AUTH_FAILED');
     const {user}=await auth.json(),db=require('./store.cjs').openStore(session.directory);
     try{
      const row=db.prepare('SELECT allow FROM user_access WHERE user_id=?').get(user.id);
-     const permission=leverageAsset ? leverageAsset+'.simulator.leverage' : 'gold_funds.trade';
+     const permission=stockPreview ? 'iran_stocks.trade' : leverageAsset ? leverageAsset+'.simulator.leverage' : 'gold_funds.trade';
      const grants=require('../engine/access.cjs').normalize([...JSON.parse(row?.allow||'[]'),permission]);
      db.prepare("INSERT INTO user_access(user_id,allow,deny) VALUES(?,?,'[]') ON CONFLICT(user_id) DO UPDATE SET allow=excluded.allow,revision=revision+1")
       .run(user.id,JSON.stringify(grants));
     }finally{db.close();}
+    if(stockPreview&&target.id==='iran-paper-portfolio'){
+     // Only the isolated release user. A stale or absent observation leaves an empty portfolio.
+     const base=session.origin+'/api/iran-stocks/paper',symbol='فملی';
+     const state=await fetch(base+'?symbol='+encodeURIComponent(symbol),{headers});
+     if(!state.ok)throw Error('STOCK_PREVIEW_ACCOUNT_FAILED');
+     const {quoteId}=await state.json();
+     if(quoteId){
+      const order=await fetch(base+'/orders',{method:'POST',headers,body:JSON.stringify({
+       symbol,quoteId,side:'buy',quantity:'100',clientId:randomUUID(),
+      })});
+      if(!order.ok)throw Error('STOCK_PREVIEW_ORDER_FAILED');
+     }
+    }
     if(leverageAsset){
      const credit=await fetch(session.origin+'/api/leverage/'+leverageAsset+'/credit',{method:'POST',headers,
       body:JSON.stringify({clientId:randomUUID(),amountMinor:leverageAsset==='gold'?'500000':'1000000000'})});
@@ -221,6 +235,10 @@ export async function capture({planFile,out,working=false,build=true}){
    else if(target.action?.startsWith('user-')){await page.getByRole('button',{name:'مدیریت release_member',exact:true}).click();const tab=target.action.slice(5);await page.getByRole('dialog',{name:'مدیریت release_member',exact:true}).getByRole('button',{name:({access:'دسترسی‌ها',profile:'اطلاعات حساب',sessions:'نشست‌ها',security:'امنیت حساب'})[tab],exact:true}).click();await page.locator('.admin-user-dialog [aria-busy=true]').waitFor({state:'hidden',timeout:15000}).catch(()=>{});}
    if(target.action==='users-audit')await page.getByRole('button',{name:'تاریخچهٔ مدیریت',exact:true}).click();
    if(target.id==='users')await page.locator('[data-users-ready=true]').waitFor();if(target.id==='roles')await page.locator('[data-users-ready=true]').waitFor();if(target.action==='user-access')await page.locator('.user-access-editor .permission-row').first().waitFor();if(target.action==='user-sessions')await page.locator('.session-grid[aria-busy=false]').waitFor();if(target.action==='users-audit')await page.locator('.admin-audit-list article').first().waitFor();
+   if(target.id==='user-access'&&plan.changes.some(c=>c.target==='iran-paper')){
+    await page.getByLabel('جست‌وجوی دسترسی',{exact:true}).fill('آزمایشی سهام ایران');
+    await page.locator('[data-permission="iran_stocks.trade"]').waitFor();
+   }
    if(target.id==='user-access'&&plan.changes.some(c=>c.target==='iran-technical')){
     await page.getByLabel('جست‌وجوی دسترسی',{exact:true}).fill('تکنیکال سهام ایران');
     await page.locator('[data-permission="iran_equities.chart.read"]').waitFor();
@@ -362,6 +380,7 @@ export async function capture({planFile,out,working=false,build=true}){
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
    if(target.action==='panel-read')await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(stockPreview)await area.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
    if(target.id==='iran-technical'){
     const plotted=await area.locator('.native-chart-host').evaluate(async el=>{
      const h=el.financialChart,chart=h.nativeWidget.activeChart(),main=h.datafeed.describe().main;

@@ -5,6 +5,7 @@ import {ScheduleModule} from '@nestjs/schedule';
 import cookieParser from 'cookie-parser';
 import {json,raw} from 'express';
 import helmet from 'helmet';
+import {IranPaperController,IranPaperService} from './iran-paper';
 import {IranStocks,IranStocksController} from './iran-stocks';
 import {PriceAlerts,PriceAlertsController} from './price-alerts';
 import {HamsafarSms} from './sms';
@@ -32,7 +33,7 @@ import {auditContext} from './panel-context';
 import {origin} from './config';import {UsersController,AccessController} from './users';
 @Controller()
 class HealthController{@Public() @Get('health') health(){return {ok:true,service:'gpp-gold',revision:/^[a-f0-9]{40}$/.test(process.env.APP_REVISION||'')?process.env.APP_REVISION:null};}}
-@Module({imports:[ScheduleModule.forRoot()],providers:[IranStocks,PriceAlerts,HamsafarSms,DashboardService,GoldFundsService,GoldFundsPaperService,IranGoldService,SeriesService,ChartBoardsService,ChartWorkspacesService,UsdModelsService,SimulatorService,LeverageService,CalendarService,Db,AccessService,MarketsService,AuthService,ModelsService,RefreshService,SourceCollector,ForecastScheduler,GoldD1Refresh,ChatService,TechnicalService,{provide:APP_GUARD,useClass:AuthGuard}],controllers:[IranStocksController,PriceAlertsController,DashboardController,GoldFundsController,GoldFundsPaperController,GoldOptionsController,IranGoldController,SeriesController,ChartBoardsController,ChartWorkspacesController,UsdModelsController,ChangesController,SimulatorController,LeverageController,CalendarController,AccessController,MarketsController,HealthController,AuthController,ModelsController,RefreshController,UsersController,ChatController,TechnicalController,MonitoringController]})
+@Module({imports:[ScheduleModule.forRoot()],providers:[IranStocks,IranPaperService,PriceAlerts,HamsafarSms,DashboardService,GoldFundsService,GoldFundsPaperService,IranGoldService,SeriesService,ChartBoardsService,ChartWorkspacesService,UsdModelsService,SimulatorService,LeverageService,CalendarService,Db,AccessService,MarketsService,AuthService,ModelsService,RefreshService,SourceCollector,ForecastScheduler,GoldD1Refresh,ChatService,TechnicalService,{provide:APP_GUARD,useClass:AuthGuard}],controllers:[IranStocksController,IranPaperController,PriceAlertsController,DashboardController,GoldFundsController,GoldFundsPaperController,GoldOptionsController,IranGoldController,SeriesController,ChartBoardsController,ChartWorkspacesController,UsdModelsController,ChangesController,SimulatorController,LeverageController,CalendarController,AccessController,MarketsController,HealthController,AuthController,ModelsController,RefreshController,UsersController,ChatController,TechnicalController,MonitoringController]})
 export class AppModule{}
 export async function bootstrap(){const app=await NestFactory.create(AppModule,{logger:['error','warn','log'],bodyParser:false});app.setGlobalPrefix('api');app.enableShutdownHooks();const express=app.getHttpAdapter().getInstance();express.disable('x-powered-by');
  // Only the deployment's trusted reverse proxy may supply client-address headers.

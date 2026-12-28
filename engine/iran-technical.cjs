@@ -99,10 +99,13 @@ function technical(db,seed,{request=getArchive,now=Date.now,signal=new AbortCont
    put.run(symbol,name,snapshot.isin,encode(snapshot.history),snapshot.received,snapshot.received+4*hour);
   }
  }).immediate();
- function read(symbol,enabled){
+ // Portfolio reads need only the last validated bar. Never retain full histories per holding.
+ const metadata=db.prepare('SELECT symbol,name,isin,due,received,queued,failure FROM ir_technical WHERE symbol=?');
+ const tails=new Map();
+ function read(symbol,enabled,lastOnly=false){
   const name=issuer.get(symbol)?.name;
   if(!name)return null;
-  let record=entry.get(symbol);
+  let record=(lastOnly?metadata:entry).get(symbol);
   const time=now(),state=gate.get(),id=lookup(symbol,name);
   if(record?.name!==name||id&&record?.isin!==id){
    record={name,symbol,isin:id,due:0};
@@ -113,7 +116,20 @@ function technical(db,seed,{request=getArchive,now=Date.now,signal=new AbortCont
    db.prepare('UPDATE ir_technical SET queued=? WHERE symbol=? AND queued IS NULL').run(time,symbol);
    record.queued=time;
   }
-  const {rows,rejected}=record.archive?decode(record.archive):{rows:[],rejected:0};
+  let data;
+  if(lastOnly&&record.received){
+   const tail=tails.get(symbol);
+   if(tail?.received===record.received&&tail.isin===record.isin) data=tail;
+   else record=entry.get(symbol);
+  }
+  if(!data){
+   data=record.archive?decode(record.archive):{rows:[],rejected:0};
+   if(lastOnly){
+    data={received:record.received,isin:record.isin,rows:data.rows.slice(-1),rejected:data.rejected};
+    if(record.received)tails.set(symbol,data);
+   }
+  }
+  const {rows,rejected}=data;
   const latest=rows.at(-1)?.date;
   const status=!enabled?'offline':paused?'paused':record.queued!=null?'queued':record.failure||'ready';
   return {symbol,isin:record.isin,source:record.isin?archiveUrl(record.isin):null,rows,rejected,status,
@@ -173,6 +189,6 @@ function technical(db,seed,{request=getArchive,now=Date.now,signal=new AbortCont
    }
   }).immediate();
  }
- return {read,tick};
+ return {read,tick,latest:(symbol,enabled)=>read(symbol,enabled,true)};
 }
 module.exports={history,technical,identify,validId};

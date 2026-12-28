@@ -28,6 +28,30 @@
     "selector": "[data-iran-overview] .iov-components"
   },
   {
+    "id": "iran-paper",
+    "name": "معامله آزمایشی سهام ایران",
+    "href": "/iran-stocks?tab=paper&symbol=%D9%81%D9%85%D9%84%DB%8C",
+    "permissions": ["iran_stocks.read", "iran_stocks.trade"],
+    "selector": "[data-iran-paper] section:first-child",
+    "action": "iran-paper"
+  },
+  {
+    "id": "iran-paper-portfolio",
+    "name": "پرتفوی سهام ایران",
+    "href": "/paper-portfolio?account=stocks",
+    "permissions": ["iran_stocks.read", "iran_stocks.trade"],
+    "selector": "[data-paper-portfolio-ready=true] [data-paper-account=stocks]",
+    "action": "iran-paper"
+  },
+  {
+    "id": "iran-paper-capital",
+    "name": "گردش و سرمایهٔ سهام ایران",
+    "href": "/paper-portfolio?account=stocks",
+    "permissions": ["iran_stocks.read", "iran_stocks.trade"],
+    "selector": "[data-paper-portfolio-ready=true] [data-paper-capital]",
+    "action": "iran-paper"
+  },
+  {
     "id": "iran-technical",
     "name": "نمودار تکنیکال سهام ایران",
     "href": "/iran-stocks?tab=technical&symbol=%D9%81%D9%85%D9%84%DB%8C",
