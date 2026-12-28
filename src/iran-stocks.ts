@@ -8,11 +8,14 @@ import {AuthRequest} from './auth';
 import {Require} from './access';
 import {backendRoot} from './config';
 const {exchange}=require('../engine/iran-exchange.cjs');
+const {technical}=require('../engine/iran-technical.cjs');
 const {clean}=require('../engine/iran-reports.cjs');
 
 @Injectable()
 export class IranStocks {
  readonly data;
+ readonly prices;
+ private priceTask?:Promise<void>;
  private stop=new AbortController();
  private active?:Promise<void>;
  private users=new Map<string,number>();
@@ -20,6 +23,17 @@ export class IranStocks {
   const seed=JSON.parse(gunzipSync(readFileSync(join(backendRoot,'seed/iran-stocks.json.gz'))).toString('utf8'));
   const issuers=JSON.parse(gunzipSync(readFileSync(join(backendRoot,'seed/iran-issuers.json.gz'))).toString('utf8'));
   this.data=exchange(db.sql,seed,issuers);
+  const archive=JSON.parse(gunzipSync(readFileSync(join(backendRoot,'seed/iran-technical.json.gz'))).toString('utf8'));
+  this.prices=technical(db.sql,archive,{signal:this.stop.signal});
+ }
+ get pricesEnabled(){
+  return !this.stop.signal.aborted&&process.env.NODE_ENV!=='test'&&process.env.LIVE_MARKETS!=='false'&&
+   process.env.AUTO_REFRESH!=='false'&&process.env.IRAN_STOCKS_ENABLED!=='false';
+ }
+ @Interval(2000)
+ refreshPrices(){
+  if(!this.pricesEnabled||this.priceTask)return;
+  this.priceTask=this.prices.tick().catch(()=>console.warn('TSE archive worker failed')).finally(()=>{this.priceTask=undefined;});
  }
  @Interval(2000)
  tick(){
@@ -58,13 +72,20 @@ export class IranStocks {
   try{this.data.prioritize(symbol);this.users.set(user,Date.now()+60000);}
   catch{throw new BadRequestException('نماد معتبر نیست یا ظرفیت صف تکمیل است.');}
  }
- async onModuleDestroy(){this.stop.abort();await this.active;}
+ async onModuleDestroy(){this.stop.abort();await Promise.all([this.active,this.priceTask]);}
 }
 @Controller('iran-stocks')
 @Require('iran_stocks.read')
 export class IranStocksController {
  constructor(@Inject(IranStocks) private service:IranStocks){}
  @Get() list(){return this.service.data.list();}
+ @Get('technical') @Require('iran_stocks.read','iran_equities.chart.read')
+ technical(@Req() req:AuthRequest,@Query('symbol') symbol:string){
+  if(typeof symbol!=='string'||!symbol||symbol.length>100)throw new BadRequestException();
+  const result=this.service.prices.read(clean(symbol),this.service.pricesEnabled&&!req.user.panelView);
+  if(!result)throw new NotFoundException('نماد در فهرست ناشران نیست.');
+  return result;
+ }
  @Get('detail') detail(@Query('symbol') symbol:string){
   if(typeof symbol!=='string'||!symbol||symbol.length>100)throw new BadRequestException();
   return {...this.service.data.detail(clean(symbol)),...this.service.data.group(clean(symbol))};

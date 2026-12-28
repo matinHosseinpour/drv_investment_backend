@@ -221,6 +221,10 @@ export async function capture({planFile,out,working=false,build=true}){
    else if(target.action?.startsWith('user-')){await page.getByRole('button',{name:'مدیریت release_member',exact:true}).click();const tab=target.action.slice(5);await page.getByRole('dialog',{name:'مدیریت release_member',exact:true}).getByRole('button',{name:({access:'دسترسی‌ها',profile:'اطلاعات حساب',sessions:'نشست‌ها',security:'امنیت حساب'})[tab],exact:true}).click();await page.locator('.admin-user-dialog [aria-busy=true]').waitFor({state:'hidden',timeout:15000}).catch(()=>{});}
    if(target.action==='users-audit')await page.getByRole('button',{name:'تاریخچهٔ مدیریت',exact:true}).click();
    if(target.id==='users')await page.locator('[data-users-ready=true]').waitFor();if(target.id==='roles')await page.locator('[data-users-ready=true]').waitFor();if(target.action==='user-access')await page.locator('.user-access-editor .permission-row').first().waitFor();if(target.action==='user-sessions')await page.locator('.session-grid[aria-busy=false]').waitFor();if(target.action==='users-audit')await page.locator('.admin-audit-list article').first().waitFor();
+   if(target.id==='user-access'&&plan.changes.some(c=>c.target==='iran-technical')){
+    await page.getByLabel('جست‌وجوی دسترسی',{exact:true}).fill('تکنیکال سهام ایران');
+    await page.locator('[data-permission="iran_equities.chart.read"]').waitFor();
+   }
    if(['dataset-detail','series-compare'].includes(target.action))await page.locator('[data-dataset-ready=true] .native-chart-host[data-ready=true]').waitFor({timeout:60000});
    if(target.action==='series-compare'){await page.locator('.native-chart-host[data-ready=true]').waitFor({timeout:60000});const frame=page.frameLocator('.native-chart-host iframe'),search=frame.getByPlaceholder('Search',{exact:true});if(!await search.isVisible())await frame.getByRole('button',{name:/Compare/}).click();await search.fill('دوساله');await frame.getByText('بازده اوراق 2ساله',{exact:false}).first().waitFor({timeout:30000});}
    if(['fund-flow','gold-options'].includes(target.action))await page.locator('[data-flow-ready=true]').first().waitFor({timeout:60000});
@@ -358,6 +362,16 @@ export async function capture({planFile,out,working=false,build=true}){
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
    if(target.action==='panel-read')await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(target.id==='iran-technical'){
+    const plotted=await area.locator('.native-chart-host').evaluate(async el=>{
+     const h=el.financialChart,chart=h.nativeWidget.activeChart(),main=h.datafeed.describe().main;
+     const series=await chart.exportData({includeSeries:true}),last=series.data.at(-1),bar=main.bars.at(-1);
+     return main.ohlc&&chart.chartType()===1&&last?.[0]===bar.time/1000&&
+      [bar.open,bar.high,bar.low,bar.close].every((value,i)=>value===last[i+1])&&last.includes(bar.volume);
+    });
+    if(!plotted)throw Error('IRAN_EQUITY_OHLCV_MISMATCH');
+    await area.locator('.ir-quote').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   }
    if(target.action==='fund-flow'){
     await area.locator('.native-chart-host[data-ready=true]').first().waitFor({timeout:60000});
     await area.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));

@@ -7,6 +7,13 @@
     "selector": "[data-iran-ready]"
   },
   {
+    "id": "iran-technical",
+    "name": "نمودار تکنیکال سهام ایران",
+    "href": "/iran-stocks?tab=technical&symbol=%D9%81%D9%85%D9%84%DB%8C",
+    "permissions": ["iran_stocks.read","iran_equities.chart.read"],
+    "selector": "[data-iran-technical]:has(.native-chart-host[data-ready=true])"
+  },
+  {
     "id": "changes",
     "name": "تغییرات نرم‌افزار",
     "href": "/changes",

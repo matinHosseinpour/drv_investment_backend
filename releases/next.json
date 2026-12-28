@@ -1,38 +1,89 @@
 {
-  "version": "1.13.3",
-  "title": "اصلاح ترتیب دریافت مجدد از کدال",
+  "version": "1.14.0",
+  "title": "نمودار تکنیکال سهام بورس و فرابورس",
   "base": {
-    "front": "cee2166449ed041d227801658ca13924a738211b",
-    "backend": "f2ee039f6b1d91c6b6d74a7b00b00862477174a8"
+    "front": "d042ece7db10fa09c6f54bbb711c328c8d93ce21",
+    "backend": "012188859a215c4c0337d13d49268af819ebef27"
   },
   "changes": [
     {
       "target": "iran-stocks",
-      "summary": "درخواست‌های ناموفق پس از پایان مهلت انتظار در صف آرشیو نوبت می‌گیرند. تعدادشان در پنل پایش از خطاهای استخراج جدا شده است."
+      "summary": "با انتخاب تب تکنیکال کنار عملکرد، نمودار همان سهم باز می‌شود. با تغییر نماد می‌توانید در این تب بمانید."
+    },
+    {
+      "target": "iran-technical",
+      "summary": "کندل‌های روزانه و حجم معاملات را در TradingView بررسی کنید. قیمت پایانی و آخرین معامله جدا هستند و تاریخ دریافت از آرشیو بورس تهران نمایش داده می‌شود."
+    },
+    {
+      "target": "user-access",
+      "summary": "مدیر می‌تواند دسترسی مشاهدهٔ نمودار تکنیکال سهام ایران، ذخیرهٔ ترسیم و دریافت خروجی را جداگانه تعیین کند."
     },
     {
       "target": "changes",
-      "summary": "در صورت تکرار اختلال برای یک سند، فاصلهٔ بین تلاش‌ها بیشتر می‌شود. توقف سراسری کدال برای همهٔ مسیرها رعایت می‌شود."
+      "summary": "دریافت تاریخچه بین کاربران مشترک است. هنگام محدودیت منبع، آخرین نسخهٔ معتبر با تاریخ دریافت در دسترس می‌ماند."
     }
   ],
   "coverageOverrides": {
-    "backend/releases/next.json": [
-      "changes"
+    "front/src/app/iran-stocks/iran-stocks.css": [
+      "iran-stocks",
+      "iran-technical"
+    ],
+    "front/src/components/Chart.tsx": [
+      "iran-technical"
+    ],
+    "front/src/components/IranStockTechnical.tsx": [
+      "iran-technical"
     ],
     "front/src/components/IranStocks.tsx": [
-      "iran-stocks"
+      "iran-stocks",
+      "iran-technical"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
+    "front/src/modules/financial-chart/AdvancedChart.tsx": [
+      "iran-technical"
+    ],
+    "front/src/modules/financial-chart/native-datafeed.mjs": [
+      "iran-technical"
+    ],
+    "front/src/modules/financial-chart/native-selection-points.mjs": [
+      "iran-technical"
+    ],
+    "front/test/native-datafeed.test.mjs": [
+      "iran-technical"
+    ],
     "backend/docs/iran-stocks.md": [
-      "iran-stocks"
+      "iran-technical"
     ],
-    "backend/engine/iran-exchange.cjs": [
-      "iran-stocks"
+    "backend/engine/access.cjs": [
+      "user-access",
+      "iran-technical"
     ],
-    "backend/test/iran-stocks.test.mjs": [
-      "iran-stocks"
+    "backend/engine/iran-technical.cjs": [
+      "iran-technical"
+    ],
+    "backend/engine/release-targets.json": [
+      "iran-technical"
+    ],
+    "backend/engine/series-catalogue.cjs": [
+      "iran-technical"
+    ],
+    "backend/releases/next.json": [
+      "changes"
+    ],
+    "backend/seed/iran-technical.json.gz": [
+      "iran-technical"
+    ],
+    "backend/src/iran-stocks.ts": [
+      "iran-technical"
+    ],
+    "backend/test/iran-technical.test.mjs": [
+      "iran-technical"
+    ],
+    "backend/tools/capture-release.mjs": [
+      "user-access",
+      "iran-technical"
     ]
   }
 }
