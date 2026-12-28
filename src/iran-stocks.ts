@@ -27,6 +27,7 @@ export class IranStocks {
   this.active=this.run().catch(()=>{console.warn('Iran stocks collector paused: local processing failed');}).finally(()=>{this.active=undefined;});
  }
  private async run(){
+  this.data.replay();
   const task=this.data.claim('server');
   if(!task)return;
   let error=-1,retry=0,body='';

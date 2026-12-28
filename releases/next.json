@@ -1,110 +1,41 @@
 {
-  "version": "1.13.0",
-  "title": "بورس ایران و تحلیل گزارش‌های کدال",
+  "version": "1.13.1",
+  "title": "بازیابی و پیگیری خطاهای استخراج کدال",
   "base": {
-    "front": "117ea689e5a0a27938fd08d82269bd49eda6e7ef",
-    "backend": "5f36049850fd3f1d3febb0fbeea3cedb4e3d5222"
+    "front": "462d4eb163ee7fb0e377cf2f9aa132f590c5e77a",
+    "backend": "dba01fcb67118c48cc807e5d62b7a09bf1d61f04"
   },
   "changes": [
     {
       "target": "iran-stocks",
-      "summary": "نماد را جست‌وجو کنید و فروش ماهانه، رشد، صورت‌های مالی، پرتفوی و سناریوی سود را کنار سند کدال ببینید. داده‌ها به تدریج تکمیل می‌شوند. موارد بدون ورودی معتبر خالی می‌مانند."
-    },
-    {
-      "target": "users",
-      "summary": "مشاهدهٔ بورس ایران، درخواست گزارش و دریافت از دستگاه کاربر دسترسی‌های مجزا دارند. مسیر دستگاه به فعال‌سازی افزونه توسط خود کاربر نیاز دارد."
-    },
-    {
-      "target": "navigation",
-      "summary": "گزینهٔ بورس ایران برای حساب‌های مجاز به منوی بازار و معاملات اضافه شد."
+      "summary": "نوار وضعیت را باز کنید تا علت، نماد و کد پیگیری هر شیت ناموفق و نتیجهٔ بازیابی آن را ببینید."
     },
     {
       "target": "changes",
-      "summary": "آرشیو کدال فهرست گزارش‌ها را هر 4 ساعت بررسی می‌کند. تاریخ بررسی و پوشش گزارش‌ها در صفحهٔ بورس ایران دیده می‌شوند."
+      "summary": "گزارش‌های ناموفق قبلی دوباره در صف بررسی قرار می‌گیرند. برای کاهش درخواست به کدال، نسخهٔ موجود سند در اولویت است."
     }
   ],
   "coverageOverrides": {
-    "front/src/components/AccessSettings.tsx": [
-      "users"
+    "backend/releases/next.json": [
+      "changes"
     ],
-    "front/tools/codal-extension/collector.js": [
-      "iran-stocks"
-    ],
-    "front/public/codal-extension.zip": [
-      "iran-stocks"
-    ],
-    "front/src/app/iran-stocks/iran-stocks.css": [
-      "iran-stocks"
-    ],
-    "front/tools/package-codal.py": [
-      "iran-stocks"
-    ],
-    "front/tools/codal-extension/popup.js": [
-      "iran-stocks"
-    ],
-    "front/tools/codal-extension/worker.js": [
-      "iran-stocks"
-    ],
-    "front/src/app/iran-stocks/page.tsx": [
+    "front/src/components/IranStocks.tsx": [
       "iran-stocks"
     ],
     "front/src/lib/app-version.json": [
       "changes"
     ],
-    "front/tools/codal-extension/popup.html": [
-      "iran-stocks"
-    ],
-    "front/src/components/IranStocks.tsx": [
-      "iran-stocks"
-    ],
-    "front/tools/codal-extension/manifest.json": [
-      "iran-stocks"
-    ],
-    "front/src/components/DesktopWorkspace.tsx": [
-      "navigation"
-    ],
-    "front/test/iran-stocks-extension.test.mjs": [
-      "iran-stocks"
-    ],
-    "backend/seed/iran-stocks.json.gz": [
-      "iran-stocks"
-    ],
-    "backend/compose.yml": [
-      "iran-stocks"
-    ],
-    "backend/releases/next.json": [
-      "changes"
-    ],
-    "backend/src/main.ts": [
-      "iran-stocks"
-    ],
-    "backend/engine/access.cjs": [
-      "users",
-      "iran-stocks"
-    ],
-    "backend/seed/iran-issuers.json.gz": [
-      "iran-stocks"
-    ],
-    "backend/src/iran-stocks.ts": [
+    "backend/docs/iran-stocks.md": [
       "iran-stocks"
     ],
     "backend/engine/iran-exchange.cjs": [
       "iran-stocks"
     ],
-    "backend/docs/iran-stocks.md": [
-      "iran-stocks"
-    ],
-    "backend/.env.example": [
-      "iran-stocks"
-    ],
     "backend/engine/iran-reports.cjs": [
       "iran-stocks"
     ],
-    "backend/engine/iran-analysis.cjs": [
+    "backend/src/iran-stocks.ts": [
       "iran-stocks"
-    ],
-    "backend/engine/release-targets.json": [
-      "changes"
     ],
     "backend/test/iran-stocks.test.mjs": [
       "iran-stocks"

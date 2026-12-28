@@ -15,7 +15,8 @@ const growth=(a,b)=>a!=null&&b>0?(a-b)*100/b:null;
 const toman=v=>v==null?null:v/10000;
 const round=v=>v==null?null:Math.sign(v)*Math.round(Math.abs(v));
 const amount=v=>round(toman(v));
-const fail=code=>{throw new Error(code)};
+class ReportError extends Error {}
+const fail=code=>{throw new ReportError(code)};
 function grid(t){
  const cells=new Map(t.cells.map(c=>[c.address,c]));
  const value=a=>clean(cells.get(a)?.value);
@@ -101,7 +102,7 @@ function statement(t,d){
    if(date&&month(date)===month(d.yearEndToDate)-12)annual[name]=read(col,row);
   }
  }
- if(!Object.values(facts).some(Number.isFinite))fail('layout');
+ if(!Object.values(facts).some(Number.isFinite))fail('fields');
  if([facts.assets,facts.debts,facts.equity].every(Number.isFinite)&&facts.assets!==facts.debts+facts.equity)fail('total');
  return {kind:t.aliasName,months:d.period,...facts,addresses,prior,annual};
 }
@@ -132,18 +133,21 @@ function assembly(html,notice){
 function parse(html,notice,sheet){
  if([20,2020].includes(notice.type))return assembly(html,notice);
  const match=/var\s+datasource\s*=\s*(\{[\s\S]*?\})\s*;\s*<\/script>/.exec(html);
- if(!match)fail('layout');
+ if(!match)fail('document');
  const d=JSON.parse(match[1]),head=html.slice(0,match.index);
  const field=id=>clean(head.match(new RegExp('id="ctl00_'+id+'"[^>]*>([\\s\\S]{0,400}?)</(?:span|p)>'))?.[1]?.replace(/<[^>]*>/g,''));
- if(d.tracingNo!==notice.id||d.type!==notice.type||key(field('txbSymbol'))!==key(notice.symbol)||
-    !validDate(d.periodEndToDate)||!validDate(d.yearEndToDate)||!notice.title.includes(d.periodEndToDate))fail('identity');
+ if(d.tracingNo!==notice.id)fail('tracing');
+ if(d.type!==notice.type)fail('type');
+ if(key(field('txbSymbol'))!==key(notice.symbol))fail('symbol');
+ if(!validDate(d.periodEndToDate)||!notice.title.includes(d.periodEndToDate))fail('date');
+ if(!validDate(d.yearEndToDate))fail('year');
  if(!key(field('pPriceNote')).includes('میلیونریال'))fail('unit');
  const expected=notice.type===58?['ProductionAndSales','ServicesAndSale','MonthlyOperatingRevenues','MonthlyPerformance','AchievedRevenue']:notice.type===8?['PeriodicPortfoAccepted']:[{0:'BalanceSheet',1:'IncomeStatement',9:'CashFlow'}[sheet]];
  const tables=d.sheets.flatMap(s=>s.tables).filter(t=>expected.includes(t.aliasName));
- if(tables.length!==1)fail('layout');
+ if(tables.length!==1)fail('table');
  const t=tables[0],fact=notice.type===58?(['MonthlyPerformance','AchievedRevenue'].includes(t.aliasName)?special(t,d):sales(t,d)):notice.type===8?portfolio(t):statement(t,d);
  return {...fact,date:d.periodEndToDate,yearEnd:d.yearEndToDate,isic:field('lblISIC'),audited:d.isAudited,table:t.aliasName,
   // Keep every published cell, including footnotes and non-core tables, without executing report scripts.
   grids:d.sheets.flatMap(s=>s.tables.map(block=>({name:clean(block.title_Fa||block.aliasName),cells:block.cells.filter(c=>c.value!=null&&c.value!=='').map(c=>[c.address,clean(c.value)])})))};
 }
-module.exports={parse,key,clean,month,number,ratio,growth,round,amount,toman,validDate};
+module.exports={ReportError,parse,key,clean,month,number,ratio,growth,round,amount,toman,validDate};

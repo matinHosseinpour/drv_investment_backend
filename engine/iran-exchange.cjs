@@ -1,10 +1,15 @@
 'use strict';
 const {createHash,randomUUID}=require('node:crypto');
 const {gzipSync,gunzipSync}=require('node:zlib');
-const {clean,key,parse,validDate}=require('./iran-reports.cjs');
+const {clean,key,parse,validDate,ReportError}=require('./iran-reports.cjs');
 const {analyze}=require('./iran-analysis.cjs');
 const PERIOD=4*3600_000, GAP=6000, LIMIT=12*1024*1024;
 const base='https://www.codal.ir';
+const PARSER_REVISION=2;
+const MAX_CACHE=96*1024*1024;
+function storedNotice(row){
+ return notice({TracingNo:row.id,Symbol:row.symbol,CompanyName:row.name,Title:row.title,PublishDateTime:row.published,Url:row.url});
+}
 function notice(row){
  const id=row.TracingNo,symbol=clean(row.Symbol),title=clean(row.Title),published=clean(row.PublishDateTime);
  if(typeof row.Url!=='string'||row.Url.length>700||!Number.isSafeInteger(id)||id<=0||!symbol||symbol.length>100||!title||title.length>700||
@@ -57,6 +62,9 @@ function exchange(db,seed=[],issuers=[]){
  CREATE INDEX IF NOT EXISTS ir_isic ON ir_facts(isic,symbol);
  CREATE TABLE IF NOT EXISTS ir_grids(id INTEGER,sheet INTEGER,data BLOB,PRIMARY KEY(id,sheet));
  CREATE TABLE IF NOT EXISTS ir_issues(id INTEGER,sheet INTEGER,reason TEXT,PRIMARY KEY(id,sheet));
+ CREATE TABLE IF NOT EXISTS ir_recovery(id INTEGER,sheet INTEGER,revision INTEGER,attempted INTEGER,attempts INTEGER,
+  original TEXT,resolved INTEGER,PRIMARY KEY(id,sheet));
+ CREATE TABLE IF NOT EXISTS ir_rejected(id INTEGER,sheet INTEGER,html BLOB,digest TEXT,PRIMARY KEY(id,sheet));
  CREATE TABLE IF NOT EXISTS ir_quotes(name TEXT,day TEXT,id INTEGER,data TEXT,via TEXT,PRIMARY KEY(name,day,id));
  `);
  const get=k=>db.prepare('SELECT v FROM ir_state WHERE k=?').get(k)?.v||0;
@@ -77,7 +85,14 @@ function exchange(db,seed=[],issuers=[]){
   return db.prepare("INSERT INTO ir_notices VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET symbol=excluded.symbol,name=excluded.name,title=excluded.title,url=excluded.url,published=excluded.published,via=excluded.via WHERE ir_notices.via!='server' AND excluded.via='server'")
    .run(n.id,n.symbol,n.name,n.published,n.title,n.url,via).changes;
  }
- function save(row,via){
+ // An issue stays visible until the exact ticket and sheet pass validation.
+ function resolved(id,sheet,now){
+  if(db.prepare('DELETE FROM ir_issues WHERE id=? AND sheet=?').run(id,sheet).changes){
+   db.prepare('DELETE FROM ir_rejected WHERE id=? AND sheet=?').run(id,sheet);
+   db.prepare('UPDATE ir_recovery SET resolved=? WHERE id=? AND sheet=?').run(now,id,sheet);
+  }
+ }
+ function save(row,via,now=Date.now()){
   const {grids,...fact}=row;
   const {id,sheet,symbol,isic,date,kind,holdings}=fact;
   const inserted=db.prepare("INSERT INTO ir_facts VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id,sheet) DO UPDATE SET symbol=excluded.symbol,isic=excluded.isic,day=excluded.day,kind=excluded.kind,data=excluded.data,via=excluded.via WHERE ir_facts.via!='server' AND excluded.via='server'")
@@ -90,12 +105,75 @@ function exchange(db,seed=[],issuers=[]){
     db.prepare('INSERT OR IGNORE INTO ir_quotes VALUES(?,?,?,?,?)').run(key(h.name),date,id,JSON.stringify({...h,id,date,symbol,url:fact.url}),via);
    }
   }
-  db.prepare('DELETE FROM ir_issues WHERE id=? AND sheet=?').run(id,sheet);
+  resolved(id,sheet,now);
  }
  if(seed.length&&!get('seed1'))db.transaction(()=>{
   for(const fact of seed){record(fact,'server');save(fact,'server');}
   set('seed1',1);
  })();
+ // Retry each previous parser generation once. Use the original queue and
+ // revalidate URLs from the index. Never issue a new request for cached HTML.
+ if(get('repairVersion')<PARSER_REVISION)db.transaction(()=>{
+  const rows=db.prepare(`SELECT i.sheet,i.reason,n.* FROM ir_issues i JOIN ir_notices n USING(id)
+   ORDER BY row_number() OVER (PARTITION BY i.reason,i.sheet ORDER BY i.rowid),i.rowid`).all();
+  for(const row of rows){
+   const {id,sheet}=row,n=storedNotice(row);
+   if(!n?.sheets.includes(sheet))continue;
+   db.prepare('INSERT OR IGNORE INTO ir_recovery VALUES(?,?,1,NULL,0,?,NULL)').run(id,sheet,row.reason);
+   if(!db.prepare('SELECT 1 FROM ir_rejected WHERE id=? AND sheet=?').get(id,sheet)){
+    put('report:'+id+':'+sheet,{notice:n,sheet},3);
+   }
+  }
+  set('repairVersion',PARSER_REVISION);
+ })();
+ function processReport(job,body,via,now,tries,cached=false){
+  const {notice:n,sheet}=job;
+  let row;
+  try{row=extract(body,n,sheet);}
+  catch(e){
+   if(!(e instanceof ReportError||e instanceof SyntaxError))throw e;
+   if(!body.includes('var datasource')&&!body.includes('ucAssemblyPRetainedEarning')&&tries<2)throw Error('document');
+   const reason=e instanceof ReportError?e.message:'json';
+   db.prepare('INSERT OR REPLACE INTO ir_issues VALUES(?,?,?)').run(n.id,sheet,reason);
+   db.prepare(`INSERT INTO ir_recovery VALUES(?,?,?,?,1,?,NULL) ON CONFLICT(id,sheet)
+    DO UPDATE SET attempted=excluded.attempted,attempts=attempts+1,revision=excluded.revision,resolved=NULL`)
+    .run(n.id,sheet,PARSER_REVISION,now,reason);
+   if(!cached&&via==='server'){
+    db.prepare('DELETE FROM ir_rejected WHERE id=? AND sheet=?').run(n.id,sheet);
+    if(body.includes('var datasource')||body.includes('ucAssemblyPRetainedEarning')){
+     const blob=gzipSync(body,{level:1});
+     let bytes=db.prepare('SELECT coalesce(sum(length(html)),0) n FROM ir_rejected').get().n;
+     const oldest=db.prepare('SELECT rowid,length(html) size FROM ir_rejected ORDER BY rowid LIMIT 1');
+     while(bytes+blob.length>MAX_CACHE&&bytes>0){
+      const entry=oldest.get();
+      db.prepare('DELETE FROM ir_rejected WHERE rowid=?').run(entry.rowid);
+      bytes-=entry.size;
+     }
+     db.prepare('INSERT INTO ir_rejected VALUES(?,?,?,?)').run(n.id,sheet,blob,createHash('sha256').update(body).digest('hex'));
+    }
+   }
+   return;
+  }
+  save(row,via,now);
+ }
+ // One offline replay per worker tick. No network call or change to the
+ // shared cooldown, even if a second worker or a device currently has a lease.
+ const replay=db.transaction((now=Date.now())=>{
+  const entry=db.prepare(`SELECT n.*,c.sheet,c.html,c.digest FROM ir_rejected c
+   JOIN ir_recovery r USING(id,sheet) JOIN ir_notices n USING(id)
+   WHERE r.revision<? AND r.resolved IS NULL ORDER BY c.rowid LIMIT 1`).get(PARSER_REVISION);
+  if(!entry)return false;
+  const n=storedNotice(entry),{sheet,id}=entry;
+  db.prepare('UPDATE ir_recovery SET revision=? WHERE id=? AND sheet=?').run(PARSER_REVISION,id,sheet);
+  if(!n?.sheets.includes(sheet))return true;
+  let body;
+  try{body=gunzipSync(entry.html,{maxOutputLength:LIMIT}).toString('utf8');}catch{}
+  if(!body||createHash('sha256').update(body).digest('hex')!==entry.digest){
+   db.prepare('DELETE FROM ir_rejected WHERE id=? AND sheet=?').run(id,sheet);
+   put('report:'+id+':'+sheet,{notice:n,sheet},3);
+  }else processReport({notice:n,sheet},body,'server',now,2,true);
+  return true;
+ });
  function schedule(now){
   if(get('next')<=now){
    put('directory',{directory:true},1);
@@ -183,15 +261,8 @@ function exchange(db,seed=[],issuers=[]){
     if(job.directory)directory(JSON.parse(body));
     else if(!job.notice)index(job,body,via,now);
     else{
-     try{
-      save(extract(body,job.notice,job.sheet),via);
-      if(via!=='server')put('verify:'+k,{...job,verify:true},5,now+PERIOD);
-     }
-     catch(e){
-      if(!['layout','missing','identity','unit','period','total'].includes(e.message)&&e.name!=='SyntaxError')throw e;
-      if(!body.includes('var datasource')&&!body.includes('ucAssemblyPRetainedEarning')&&tries<2)throw Error('document');
-      db.prepare('INSERT OR REPLACE INTO ir_issues VALUES(?,?,?)').run(job.notice.id,job.sheet,['layout','missing','identity','unit','period','total'].includes(e.message)?e.message:'layout');
-     }
+     processReport(job,body,via,now,tries);
+     if(via!=='server')put('verify:'+k,{...job,verify:true},5,now+PERIOD);
     }
    })();
    set('failed',0);
@@ -228,7 +299,12 @@ function exchange(db,seed=[],issuers=[]){
  }
  function list(){
   const checked=get('checked');
+  const failures=db.prepare(`SELECT i.id,i.sheet,n.symbol,n.url,i.reason,r.attempted,
+   EXISTS(SELECT 1 FROM ir_jobs j WHERE j.k='report:'||i.id||':'||i.sheet OR j.k='verify:report:'||i.id||':'||i.sheet) queued
+   FROM ir_issues i JOIN ir_notices n USING(id) LEFT JOIN ir_recovery r USING(id,sheet)
+   ORDER BY i.rowid DESC LIMIT 50`).all();
   return {items:db.prepare('SELECT c.*,max(f.day) day,count(f.id) reports FROM ir_issuers c LEFT JOIN ir_facts f ON f.symbol=c.symbol GROUP BY c.symbol ORDER BY day DESC,reports DESC,c.market,c.symbol').all(),
+   failures,recovered:db.prepare('SELECT count(*) n FROM ir_recovery WHERE resolved IS NOT NULL').get().n,
    checked:checked||null,next:get('next')||null,stale:!checked||Date.now()-checked>PERIOD,provisional:!!get('fromClient'),
    fallback:get('fallback')>Date.now(),paused:get('after')>Date.now()+GAP?get('after'):null,
    pending:db.prepare('SELECT count(*) n FROM ir_jobs').get().n,issues:db.prepare('SELECT count(*) n FROM ir_issues').get().n,
@@ -267,7 +343,7 @@ function exchange(db,seed=[],issuers=[]){
   }
   return {peers:entries.filter(r=>r.date===primary.day),industry:[...totals.values()]};
  }
- return {list,detail,group,claim,complete,upload,prioritize,grids:(id,sheet)=>{
+ return {list,detail,group,claim,complete,upload,prioritize,replay,grids:(id,sheet)=>{
   const r=db.prepare('SELECT data FROM ir_grids WHERE id=? AND sheet=?').get(id,sheet);
   return r?JSON.parse(gunzipSync(r.data)):null;
  }};
