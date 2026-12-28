@@ -1,86 +1,113 @@
 {
-  "version": "1.12.0",
-  "title": "هشدار پیامکی روی نمودار قیمت",
+  "version": "1.13.0",
+  "title": "بورس ایران و تحلیل گزارش‌های کدال",
   "base": {
-    "front": "76df47d732c7a5a94960ad4b72ec55272b926bb5",
-    "backend": "8c495e1ffd3c12aec899de015fdf3df50389f3d9"
+    "front": "117ea689e5a0a27938fd08d82269bd49eda6e7ef",
+    "backend": "5f36049850fd3f1d3febb0fbeea3cedb4e3d5222"
   },
   "changes": [
     {
-      "target": "price-alert-pick",
-      "summary": "زنگ بالای نمودار را بزنید و «انتخاب روی نمودار» را انتخاب کنید. روی سطح دلخواه بزنید تا قیمت وارد فرم شود. روی رایانه با راست‌کلیک هم می‌توانید سطح را انتخاب کنید."
+      "target": "iran-stocks",
+      "summary": "نماد را جست‌وجو کنید و فروش ماهانه، رشد، صورت‌های مالی، پرتفوی و سناریوی سود را کنار سند کدال ببینید. داده‌ها به تدریج تکمیل می‌شوند. موارد بدون ورودی معتبر خالی می‌مانند."
     },
     {
-      "target": "price-alert",
-      "summary": "قیمت هدف، جهت و مدت اعتبار را مشخص کنید. میان‌برهای 1 و 5 درصد بر اساس آخرین قیمت نمایش‌داده‌شده هستند. پس از تأیید شمارهٔ حساب با کد پیامکی، هر هشدار با رسیدن نرخ تازه به سطح تعیین‌شده یک بار برای ارسال ثبت می‌شود."
+      "target": "users",
+      "summary": "مشاهدهٔ بورس ایران، درخواست گزارش و دریافت از دستگاه کاربر دسترسی‌های مجزا دارند. مسیر دستگاه به فعال‌سازی افزونه توسط خود کاربر نیاز دارد."
+    },
+    {
+      "target": "navigation",
+      "summary": "گزینهٔ بورس ایران برای حساب‌های مجاز به منوی بازار و معاملات اضافه شد."
     },
     {
       "target": "changes",
-      "summary": "از «هشدارهای من» هشدارها را ویرایش، متوقف، دوباره فعال یا حذف کنید و وضعیت ارسال را ببینید. بررسی هشدارها پس از بستن صفحه ادامه دارد و به زمان انتشار نرخ هر بازار وابسته است."
+      "summary": "آرشیو کدال فهرست گزارش‌ها را هر 4 ساعت بررسی می‌کند. تاریخ بررسی و پوشش گزارش‌ها در صفحهٔ بورس ایران دیده می‌شوند."
     }
   ],
   "coverageOverrides": {
-    "front/src/app/layout.tsx": [
-      "price-alert",
-      "price-alert-pick"
+    "front/src/components/AccessSettings.tsx": [
+      "users"
     ],
-    "front/src/app/price-alerts.css": [
-      "price-alert",
-      "price-alert-pick"
+    "front/tools/codal-extension/collector.js": [
+      "iran-stocks"
     ],
-    "front/src/components/PriceAlerts.tsx": [
-      "price-alert",
-      "price-alert-pick"
+    "front/public/codal-extension.zip": [
+      "iran-stocks"
     ],
-    "front/src/modules/financial-chart/AdvancedChart.tsx": [
-      "price-alert",
-      "price-alert-pick"
+    "front/src/app/iran-stocks/iran-stocks.css": [
+      "iran-stocks"
     ],
-    "backend/.env.example": [
-      "price-alert"
+    "front/tools/package-codal.py": [
+      "iran-stocks"
+    ],
+    "front/tools/codal-extension/popup.js": [
+      "iran-stocks"
+    ],
+    "front/tools/codal-extension/worker.js": [
+      "iran-stocks"
+    ],
+    "front/src/app/iran-stocks/page.tsx": [
+      "iran-stocks"
+    ],
+    "front/src/lib/app-version.json": [
+      "changes"
+    ],
+    "front/tools/codal-extension/popup.html": [
+      "iran-stocks"
+    ],
+    "front/src/components/IranStocks.tsx": [
+      "iran-stocks"
+    ],
+    "front/tools/codal-extension/manifest.json": [
+      "iran-stocks"
+    ],
+    "front/src/components/DesktopWorkspace.tsx": [
+      "navigation"
+    ],
+    "front/test/iran-stocks-extension.test.mjs": [
+      "iran-stocks"
+    ],
+    "backend/seed/iran-stocks.json.gz": [
+      "iran-stocks"
     ],
     "backend/compose.yml": [
-      "price-alert"
-    ],
-    "backend/src/config.ts": [
-      "price-alert"
-    ],
-    "backend/src/dashboard.ts": [
-      "price-alert"
-    ],
-    "backend/src/main.ts": [
-      "price-alert"
-    ],
-    "backend/src/price-alerts.ts": [
-      "price-alert"
-    ],
-    "backend/src/sms.ts": [
-      "price-alert"
-    ],
-    "backend/test/alert-preview.cjs": [
-      "price-alert"
-    ],
-    "backend/test/price-alerts.test.mjs": [
-      "price-alert"
-    ],
-    "backend/test/price-alerts-browser.mjs": [
-      "price-alert",
-      "price-alert-pick"
-    ],
-    "backend/engine/release-targets.json": [
-      "changes"
+      "iran-stocks"
     ],
     "backend/releases/next.json": [
       "changes"
     ],
-    "backend/tools/capture-release.mjs": [
+    "backend/src/main.ts": [
+      "iran-stocks"
+    ],
+    "backend/engine/access.cjs": [
+      "users",
+      "iran-stocks"
+    ],
+    "backend/seed/iran-issuers.json.gz": [
+      "iran-stocks"
+    ],
+    "backend/src/iran-stocks.ts": [
+      "iran-stocks"
+    ],
+    "backend/engine/iran-exchange.cjs": [
+      "iran-stocks"
+    ],
+    "backend/docs/iran-stocks.md": [
+      "iran-stocks"
+    ],
+    "backend/.env.example": [
+      "iran-stocks"
+    ],
+    "backend/engine/iran-reports.cjs": [
+      "iran-stocks"
+    ],
+    "backend/engine/iran-analysis.cjs": [
+      "iran-stocks"
+    ],
+    "backend/engine/release-targets.json": [
       "changes"
     ],
-    "backend/tools/release-preview.mjs": [
-      "changes"
-    ],
-    "front/src/lib/app-version.json": [
-      "changes"
+    "backend/test/iran-stocks.test.mjs": [
+      "iran-stocks"
     ]
   }
 }

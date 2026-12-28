@@ -15,6 +15,7 @@ services:
       COOKIE_SECURE: "true"
       CHART_SMS_TOKEN: ${CHART_SMS_TOKEN:-}
       AUTO_REFRESH: "true"
+      IRAN_STOCKS_ENABLED: ${IRAN_STOCKS_ENABLED:-true}
       TRUST_PROXY: "true"
     volumes:
       - gold-data:/app/storage

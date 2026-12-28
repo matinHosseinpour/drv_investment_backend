@@ -1,5 +1,12 @@
 [
   {
+    "id": "iran-stocks",
+    "name": "بورس ایران",
+    "href": "/iran-stocks",
+    "permissions": ["iran_stocks.read"],
+    "selector": "[data-iran-ready]"
+  },
+  {
     "id": "changes",
     "name": "تغییرات نرم‌افزار",
     "href": "/changes",
