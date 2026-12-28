@@ -55,6 +55,7 @@ function exchange(db,seed=[],issuers=[]){
  CREATE TABLE IF NOT EXISTS ir_state(k TEXT PRIMARY KEY,v INTEGER);
  CREATE TABLE IF NOT EXISTS ir_jobs(k TEXT PRIMARY KEY,body TEXT,priority INTEGER,due INTEGER,tries INTEGER DEFAULT 0);
  CREATE INDEX IF NOT EXISTS ir_due ON ir_jobs(priority,due);
+ CREATE INDEX IF NOT EXISTS ir_retry_due ON ir_jobs(due) WHERE tries>0;
  CREATE TABLE IF NOT EXISTS ir_notices(id INTEGER PRIMARY KEY,symbol TEXT,name TEXT,published TEXT,title TEXT,url TEXT,via TEXT);
  CREATE INDEX IF NOT EXISTS ir_n_symbol ON ir_notices(symbol,published);
  CREATE TABLE IF NOT EXISTS ir_facts(id INTEGER,sheet INTEGER,symbol TEXT,isic TEXT,day TEXT,kind TEXT,data TEXT,via TEXT,PRIMARY KEY(id,sheet));
@@ -242,7 +243,12 @@ function exchange(db,seed=[],issuers=[]){
   const row=db.prepare("SELECT * FROM ir_jobs WHERE due<=? AND (? OR (k!='directory' AND k NOT LIKE 'verify:%')) ORDER BY priority,due,rowid LIMIT 1").get(now,via==='server'?1:0);
   if(!row)return null;
   const verify=via==='server'&&phase===1&&row.priority===4&&db.prepare('SELECT * FROM ir_jobs WHERE priority=5 AND due<=? LIMIT 1').get(now);
-  const chosen=verify||(row.priority===4&&phase!==0?db.prepare('SELECT * FROM ir_jobs WHERE due<=? AND priority=6 ORDER BY priority,due,rowid LIMIT 1').get(now)||row:row);
+  // Newly discovered jobs have due=0. Without a turn of their own, past-due
+  // retries sort behind an ever-growing archive. Keep verification server-only.
+  const retry=phase===2&&row.priority>=4&&db.prepare(`SELECT * FROM ir_jobs
+   WHERE tries>0 AND due<=? AND priority>=4 AND (? OR (k!='directory' AND k NOT LIKE 'verify:%'))
+   ORDER BY due,rowid LIMIT 1`).get(now,via==='server'?1:0);
+  const chosen=retry||verify||(row.priority===4&&phase!==0?db.prepare('SELECT * FROM ir_jobs WHERE due<=? AND priority=6 ORDER BY priority,due,rowid LIMIT 1').get(now)||row:row);
   const job=JSON.parse(chosen.body);
   set('phase',phase+1);set('leasedUntil',now+120000);
   lease={...chosen,job,via,token:randomUUID(),until:now+120000,chunks:[]};
@@ -282,7 +288,7 @@ function exchange(db,seed=[],issuers=[]){
     set('fallback',now+15*60_000);
     set('probe',now+Math.min(15*60_000,60000*2**(outages-1)));
    }
-   const pause=blocked?Math.max(retry,PERIOD):fallback?GAP:Math.min(PERIOD,30000*2**Math.min(tries,9));
+   const pause=blocked?Math.max(retry,PERIOD):fallback&&tries===0?GAP:Math.min(PERIOD,30000*2**Math.min(tries,9));
    if(blocked)set('fallback',0);
    if(blocked||get('failed')>=3&&!fallback)set('after',now+pause);
    db.prepare('UPDATE ir_jobs SET due=?,tries=tries+1 WHERE k=?').run(now+pause,k);
@@ -318,7 +324,8 @@ function exchange(db,seed=[],issuers=[]){
    failures,recovered:db.prepare('SELECT count(*) n FROM ir_recovery WHERE resolved IS NOT NULL').get().n,
    checked:checked||null,next:get('next')||null,stale:!checked||Date.now()-checked>PERIOD,provisional:!!get('fromClient'),
    probe:get('probe')||null,fallback:get('fallback')>Date.now(),paused:get('after')>Date.now()+GAP?get('after'):null,
-   pending:db.prepare('SELECT count(*) n FROM ir_jobs').get().n,issues:db.prepare('SELECT count(*) n FROM ir_issues').get().n,
+   pending:db.prepare('SELECT count(*) n FROM ir_jobs').get().n,retrying:db.prepare('SELECT count(*) n FROM ir_jobs WHERE tries>0').get().n,
+   issues:db.prepare('SELECT count(*) n FROM ir_issues').get().n,
    pages:get('cursor')?get('cursor')-1:0,historyDone:!!get('historyDone')};
  }
  function detail(symbol){

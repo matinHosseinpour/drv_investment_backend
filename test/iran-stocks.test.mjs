@@ -223,3 +223,37 @@ test('Realized income is found by header and sum rows, separately from construct
   assert.throws(()=>report.parse(html.replace('"D'+row+'","value":'+prior,'"D'+row+'","value":1'),item,-1),/total/);
  }
 });
+test('An overdue download gets a turn ahead of new history, without racing the server or retrying early',()=>{
+ const sql=new Database(':memory:'),e=exchange(sql),t=Date.now(),task=e.claim('server',t);
+ e.complete('server',task.token,index,0,0,t);
+ sql.exec("DELETE FROM ir_jobs WHERE k='directory'; UPDATE ir_jobs SET priority=6 WHERE k LIKE 'report:%'");
+ const first=e.claim('server',t+GAP);
+ assert.match(first.url,/MonthlyActivity/);
+ e.complete('server',first.token,null,-1,0,t+GAP);
+ assert.equal(e.list().retrying,1);
+ assert.equal(e.list().issues,0);
+ const put=sql.prepare('INSERT INTO ir_jobs VALUES(?,?,?,?,?)');
+ const body=sql.prepare("SELECT body FROM ir_jobs WHERE k LIKE 'report:%'").get().body;
+ for(let i=0;i<300;i++)put.run('report:archive:'+i,body.replace('QPOMCAt0','ARCHIVE0'),6,0,0);
+ put.run('verify:report:test',body.replace('QPOMCAt0','CHECKNOW'),5,t,1);
+ put.run('report:future',body.replace('QPOMCAt0','NOTDUE00'),6,t+PERIOD,2);
+ const relay=e.claim('device',t+2*GAP);
+ assert.equal(relay.url,first.url);
+ assert.equal(e.claim('server',t+60000+GAP),null);
+ e.complete('device',relay.token,null,-1,0,t+2*GAP);
+ const tick=t+60000+GAP;
+ const fresh=e.claim('server',tick);
+ assert.match(fresh.url,/ARCHIVE0/);
+ e.complete('server',fresh.token,fixture(),0,0,tick);
+ sql.exec("UPDATE ir_state SET v=2 WHERE k='phase'");
+ const verification=e.claim('server',tick+GAP);
+ assert.match(verification.url,/CHECKNOW/);
+ e.complete('server',verification.token,fixture(),0,0,tick+GAP);
+ sql.exec("UPDATE ir_state SET v=2 WHERE k='phase'");
+ const retried=e.claim('server',tick+2*GAP);
+ assert.equal(retried.url,first.url);
+ e.complete('server',retried.token,fixture(),0,0,tick+2*GAP);
+ assert.equal(e.list().retrying,1);
+ assert.equal(sql.prepare("SELECT k FROM ir_jobs WHERE tries>0").get().k,'report:future');
+ sql.close();
+});
